@@ -27,7 +27,7 @@
 ### Variáveis do app (`.env`, fora do git)
 ```
 EXPO_PUBLIC_SUPABASE_URL=<url do projeto>
-EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable key (sb_publishable_…) ou anon key legada>
+EXPO_PUBLIC_SUPABASE_KEY=<publishable key (sb_publishable_…) ou anon key legada>
 EXPO_PUBLIC_POWERSYNC_URL=<url da instância PowerSync>
 ```
 Projetos novos do Supabase mostram a **publishable key** (`sb_publishable_…`) nas configurações de API keys do projeto; ela substitui a anon key legada (JWT) e qualquer uma das duas funciona aqui. Ambas são públicas por design (protegidas por RLS). Nunca coloque a service role key nem a secret key (`sb_secret_…`) no app.

@@ -2,7 +2,9 @@ import { newId as defaultNewId } from '@/domain/id';
 import type { Repos } from '../repositories/types';
 import { sqlExerciseRepo } from './exercises';
 import { sqlRoutineRepo } from './routines';
+import { sqlStatsRepo } from './stats';
 import type { SqlDb } from './types';
+import { sqlWorkoutRepo } from './workouts';
 
 export interface SqlReposOptions {
   db: SqlDb;
@@ -13,11 +15,12 @@ export interface SqlReposOptions {
 
 export function createSqlRepos(opts: SqlReposOptions): Repos {
   const newId = opts.newId ?? defaultNewId;
+  const now = opts.now ?? (() => new Date());
   return {
     exercises: sqlExerciseRepo(opts.db, opts.userId, newId),
     routines: sqlRoutineRepo(opts.db, opts.userId),
-    workouts: undefined as unknown as Repos['workouts'], // Task 2
-    stats: undefined as unknown as Repos['stats'], // Task 2
+    workouts: sqlWorkoutRepo(opts.db, opts.userId, newId, now),
+    stats: sqlStatsRepo(opts.db, opts.userId),
     subscribe: (listener) => opts.db.onChange(listener),
   };
 }

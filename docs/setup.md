@@ -22,7 +22,7 @@
 1. Crie uma conta em https://powersync.com e uma instância conectada ao Postgres do Supabase (use a connection string *direct*, não o pooler). A conexão direta do Supabase pode ser só IPv6; se a conexão falhar, siga o guia de integração Supabase do PowerSync em docs.powersync.com.
    **Não crie a publicação `powersync` à mão** (nem pelo SQL sugerido no guia do PowerSync): a migration já a cria, e se ela existir antes o `db push` falha em `create publication`.
 2. Em Client Auth, habilite **Supabase Auth** (o PowerSync valida o JWT do Supabase).
-3. Cole `powersync/sync-rules.yaml` em Sync Rules → Validate → Deploy.
+3. Cole `powersync/sync-config.yaml` no editor de Sync Config (Sync Streams) → Validate → Deploy.
 
 ### Variáveis do app (`.env`, fora do git)
 ```

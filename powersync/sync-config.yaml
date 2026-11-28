@@ -1,0 +1,23 @@
+# Sync Streams (substituem as Sync Rules, que o PowerSync está descontinuando).
+# Cada usuário recebe apenas os próprios dados; todos recebem o catálogo global.
+# auto_subscribe: true faz o cliente sincronizar tudo ao conectar, sem assinatura explícita.
+# edition 3 entrega timestamps em ISO 8601; o adaptador normaliza qualquer formato (toCanonicalIso).
+config:
+  edition: 3
+
+streams:
+  user_data:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profiles WHERE id = auth.user_id()
+      - SELECT * FROM exercises WHERE user_id = auth.user_id()
+      - SELECT * FROM routines WHERE user_id = auth.user_id()
+      - SELECT * FROM routine_exercises WHERE user_id = auth.user_id()
+      - SELECT * FROM routine_sets WHERE user_id = auth.user_id()
+      - SELECT * FROM workouts WHERE user_id = auth.user_id()
+      - SELECT * FROM workout_exercises WHERE user_id = auth.user_id()
+      - SELECT * FROM workout_sets WHERE user_id = auth.user_id()
+
+  global_catalog:
+    auto_subscribe: true
+    query: SELECT * FROM exercises WHERE user_id IS NULL

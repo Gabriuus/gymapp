@@ -1,7 +1,7 @@
 import type { UnitSystem } from './types';
 
 export const KG_PER_LB = 0.45359237;
-const METERS_PER_MILE = 1609.344;
+export const METERS_PER_MILE = 1609.344;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;

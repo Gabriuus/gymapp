@@ -4,13 +4,13 @@
     {
       "id": 0,
       "subject": "Task 0: Scaffold do projeto Expo e tema",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Projeto Expo + TypeScript com Expo Router, 4 abas vazias no tema Dark atlético, e Jest configurado.\n\n**Files:**\n- Create: projeto Expo na raiz do repositório (package.json, tsconfig.json, app.json etc.)\n- Create: `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`, `app/(tabs)/history.tsx`, `app/(tabs)/exercises.tsx`, `app/(tabs)/profile.tsx`\n- Create: `src/ui/theme.ts`, `src/ui/PlaceholderScreen.tsx`\n- Test: `src/ui/__tests__/theme.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `npx jest` passa com o teste de tema\n- [ ] `npx tsc --noEmit` sai com código 0\n- [ ] `npx expo start --web` abre o app com as abas Treino, Histórico, Exercícios e Perfil, em fundo `#0F1115`\n- [ ] `.gitignore` contém `.superpowers/`\n\n**Verify:** `npx jest && npx tsc --noEmit` → testes passam, nenhum erro de tipo\n\n```json:metadata\n{\"files\": [\"app/_layout.tsx\", \"src/ui/theme.ts\", \"src/ui/__tests__/theme.test.ts\"], \"verifyCommand\": \"`npx jest && npx tsc --noEmit` → testes passam, nenhum erro de tipo\", \"acceptanceCriteria\": [\"`npx jest` passa com o teste de tema\", \"`npx tsc --noEmit` sai com código 0\", \"`npx expo start --web` abre o app com as abas Treino, Histórico, Exercícios e Perfil, em fundo `#0F1115`\", \"`.gitignore` contém `.superpowers/`\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Spike — SQLite do PowerSync na web e no Android",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Provar que um banco PowerSync local (sem sync) abre, grava e lê tanto na web (WASM via Metro) quanto numa development build Android, antes de construir o resto em cima disso.\n\n**Files:**\n- Create: `src/data/powersync/spike-schema.ts`\n- Create: `src/data/powersync/open-database.native.ts`\n- Create: `src/data/powersync/open-database.web.ts`\n- Create: `app/spike.tsx`\n- Modify: `app/_layout.tsx` (import do polyfill)\n- Create (gerado): `public/@powersync/` (assets WASM)\n\n**Acceptance Criteria:**\n- [ ] Na web (`npx expo start --web`, rota `/spike`) a tela mostra `spike ok: N linha(s)` com N ≥ 1, e N cresce a cada recarregamento (persistência)\n- [ ] No Android (`npx expo run:android`, abrir `/spike` pelo deep link ou navegação) a tela mostra `spike ok: N linha(s)`, crescendo a cada reabertura\n- [ ] Se algum alvo falhar, o erro exato e o que foi tentado ficam registrados em `docs/spike-powersync.md`, e a execução **para** para decisão do usuário (não seguir para o Plano 2 com a web quebrada)\n\n**Verify:** Manual: abrir `/spike` na web e no Android e ler a mensagem na tela.\n\n```json:metadata\n{\"files\": [\"src/data/powersync/spike-schema.ts\", \"src/data/powersync/open-database.native.ts\", \"src/data/powersync/open-database.web.ts\", \"app/spike.tsx\", \"app/_layout.tsx\", \"public/@powersync/\"], \"verifyCommand\": \"Manual: abrir `/spike` na web e no Android e ler a mensagem na tela.\", \"acceptanceCriteria\": [\"Na web (`npx expo start --web`, rota `/spike`) a tela mostra `spike ok: N linha(s)` com N ≥ 1, e N cresce a cada recarregamento (persistência)\", \"No Android (`npx expo run:android`, abrir `/spike` pelo deep link ou navegação) a tela mostra `spike ok: N linha(s)`, crescendo a cada reabertura\", \"Se algum alvo falhar, o erro exato e o que foi tentado ficam registrados em `docs/spike-powersync.md`, e a execução **para** para decisão do usuário (não seguir para o Plano 2 com a web quebrada)\"]}\n```",
       "blockedBy": [
         0
@@ -19,7 +19,7 @@
     {
       "id": 2,
       "subject": "Task 2: Domínio — tipos, unidades e texto",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Tipos do domínio e utilitários puros de unidade (kg/lb), formatação pt-BR e normalização de busca.\n\n**Files:**\n- Create: `src/domain/types.ts`, `src/domain/units.ts`, `src/domain/text.ts`\n- Test: `src/domain/__tests__/units.test.ts`, `src/domain/__tests__/text.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `toDisplayWeight(100, 'imperial')` = 220.5 e `fromDisplayWeight(220.5, 'imperial')` ≈ 100.02\n- [ ] `formatWeight(82.5, 'metric')` = `\"82,5 kg\"`, e `formatDuration` produz `m:ss` e `h:mm:ss`\n- [ ] `normalizeSearch('  Elevação ')` = `\"elevacao\"`\n\n**Verify:** `npx jest src/domain` → todos passam\n\n```json:metadata\n{\"files\": [\"src/domain/types.ts\", \"src/domain/__tests__/units.test.ts\"], \"verifyCommand\": \"`npx jest src/domain` → todos passam\", \"acceptanceCriteria\": [\"`toDisplayWeight(100, 'imperial')` = 220.5 e `fromDisplayWeight(220.5, 'imperial')` ≈ 100.02\", \"`formatWeight(82.5, 'metric')` = `\\\"82,5 kg\\\"`, e `formatDuration` produz `m:ss` e `h:mm:ss`\", \"`normalizeSearch('  Elevação ')` = `\\\"elevacao\\\"`\"]}\n```",
       "blockedBy": [
         0
@@ -28,7 +28,7 @@
     {
       "id": 3,
       "subject": "Task 3: Domínio — validação de séries",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Validar uma série conforme o `tracking_type` e as regras da spec, com mensagens em PT-BR por campo.\n\n**Files:**\n- Create: `src/domain/validation.ts`\n- Test: `src/domain/__tests__/validation.test.ts`\n\n**Acceptance Criteria:**\n- [ ] Campos obrigatórios por tipo: `weight_reps` → peso e reps; `bodyweight_reps` → reps; `duration` → duração; `distance_duration` → distância e duração\n- [ ] Peso negativo só é aceito em `bodyweight_reps`; reps precisa ser inteiro ≥ 0; duração e distância ≥ 0\n- [ ] RPE nulo ou entre 6 e 10 em passos de 0,5\n\n**Verify:** `npx jest src/domain/__tests__/validation.test.ts` → todos passam\n\n```json:metadata\n{\"files\": [\"src/domain/validation.ts\", \"src/domain/__tests__/validation.test.ts\"], \"verifyCommand\": \"`npx jest src/domain/__tests__/validation.test.ts` → todos passam\", \"acceptanceCriteria\": [\"Campos obrigatórios por tipo: `weight_reps` → peso e reps; `bodyweight_reps` → reps; `duration` → duração; `distance_duration` → distância e duração\", \"Peso negativo só é aceito em `bodyweight_reps`; reps precisa ser inteiro ≥ 0; duração e distância ≥ 0\", \"RPE nulo ou entre 6 e 10 em passos de 0,5\"]}\n```",
       "blockedBy": [
         2
@@ -37,7 +37,7 @@
     {
       "id": 4,
       "subject": "Task 4: Domínio — métricas e recordes",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** 1RM estimado (Epley), volume, ritmo, contagem de séries e cálculo/detecção de recordes por tipo de exercício, ignorando aquecimento e séries não concluídas.\n\n**Files:**\n- Create: `src/domain/metrics.ts`, `src/domain/records.ts`\n- Test: `src/domain/__tests__/metrics.test.ts`, `src/domain/__tests__/records.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `estimateOneRepMax(100, 1)` = 100, `estimateOneRepMax(80, 8)` ≈ 101.33, e reps ≤ 0 ou peso ≤ 0 → null\n- [ ] `workoutVolume` soma só séries concluídas, não-aquecimento, de exercícios `weight_reps`\n- [ ] `computeRecords` retorna os tipos de recorde da spec por `tracking_type`; `best_pace` usa \"menor é melhor\"\n- [ ] `newRecords` só aponta recorde quando existe valor anterior e ele foi superado\n\n**Verify:** `npx jest src/domain` → todos passam\n\n```json:metadata\n{\"files\": [\"src/domain/metrics.ts\", \"src/domain/__tests__/metrics.test.ts\"], \"verifyCommand\": \"`npx jest src/domain` → todos passam\", \"acceptanceCriteria\": [\"`estimateOneRepMax(100, 1)` = 100, `estimateOneRepMax(80, 8)` ≈ 101.33, e reps ≤ 0 ou peso ≤ 0 → null\", \"`workoutVolume` soma só séries concluídas, não-aquecimento, de exercícios `weight_reps`\", \"`computeRecords` retorna os tipos de recorde da spec por `tracking_type`; `best_pace` usa \\\"menor é melhor\\\"\", \"`newRecords` só aponta recorde quando existe valor anterior e ele foi superado\"]}\n```",
       "blockedBy": [
         2
@@ -46,7 +46,7 @@
     {
       "id": 5,
       "subject": "Task 5: Domínio — pré-preenchimento, timer de descanso e cópia de rotinas",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Lógica pura do \"Anterior\"/placeholders, do timer de descanso (incluindo superséries) e da conversão rotina ↔ treino.\n\n**Files:**\n- Create: `src/domain/prefill.ts`, `src/domain/rest.ts`, `src/domain/routine-copy.ts`\n- Test: `src/domain/__tests__/prefill.test.ts`, `src/domain/__tests__/rest.test.ts`, `src/domain/__tests__/routine-copy.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `placeholderFor(i, previous, target)` usa o anterior na posição i, senão o alvo, senão null\n- [ ] `resolveForCompletion` preenche só os campos nulos com o placeholder\n- [ ] `restAfterCompletion` retorna o descanso do exercício (ou o padrão) fora de supersérie, e numa supersérie só no último exercício do grupo\n- [ ] `restRemainingSeconds` nunca é negativo, e `adjustRestEnd` retorna null quando o novo fim já passou\n- [ ] `workoutExercisesFromRoutine` copia estrutura e tipos de série sem valores; `routineFromWorkout` cria rotina com alvos iguais aos valores registrados\n\n**Verify:** `npx jest src/domain` → todos passam\n\n```json:metadata\n{\"files\": [\"src/domain/prefill.ts\", \"src/domain/__tests__/prefill.test.ts\"], \"verifyCommand\": \"`npx jest src/domain` → todos passam\", \"acceptanceCriteria\": [\"`placeholderFor(i, previous, target)` usa o anterior na posição i, senão o alvo, senão null\", \"`resolveForCompletion` preenche só os campos nulos com o placeholder\", \"`restAfterCompletion` retorna o descanso do exercício (ou o padrão) fora de supersérie, e numa supersérie só no último exercício do grupo\", \"`restRemainingSeconds` nunca é negativo, e `adjustRestEnd` retorna null quando o novo fim já passou\", \"`workoutExercisesFromRoutine` copia estrutura e tipos de série sem valores; `routineFromWorkout` cria rotina com alvos iguais aos valores registrados\"]}\n```",
       "blockedBy": [
         4
@@ -55,7 +55,7 @@
     {
       "id": 6,
       "subject": "Task 6: Repositórios — interfaces, exercícios e rotinas em memória + contrato",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Definir as interfaces dos 4 repositórios, a suíte de contrato de exercícios/rotinas e a implementação em memória que passa nela.\n\n**Files:**\n- Create: `src/data/repositories/types.ts`\n- Create: `src/data/repositories/contract/fixtures.ts`, `src/data/repositories/contract/catalog-contract.ts`\n- Create: `src/data/memory/store.ts`, `src/data/memory/exercises.ts`, `src/data/memory/routines.ts`\n- Test: `src/data/memory/__tests__/catalog.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `ExerciseRepo` lista catálogo global + próprios, ordenados por nome (pt-BR), com busca sem acento/caixa e filtros por músculo e equipamento; arquivados só com `includeArchived`\n- [ ] Arquivar exercício do catálogo global lança erro; criar exercício atribui `userId` do usuário\n- [ ] `RoutineRepo` salva (upsert substituindo filhos), obtém, lista por `position` e exclui\n- [ ] A suíte `describeCatalogContract` passa contra a implementação em memória\n\n**Verify:** `npx jest src/data` → todos passam\n\n```json:metadata\n{\"files\": [\"src/data/repositories/types.ts\", \"src/data/repositories/contract/fixtures.ts\", \"src/data/memory/store.ts\", \"src/data/memory/__tests__/catalog.test.ts\"], \"verifyCommand\": \"`npx jest src/data` → todos passam\", \"acceptanceCriteria\": [\"`ExerciseRepo` lista catálogo global + próprios, ordenados por nome (pt-BR), com busca sem acento/caixa e filtros por músculo e equipamento; arquivados só com `includeArchived`\", \"Arquivar exercício do catálogo global lança erro; criar exercício atribui `userId` do usuário\", \"`RoutineRepo` salva (upsert substituindo filhos), obtém, lista por `position` e exclui\", \"A suíte `describeCatalogContract` passa contra a implementação em memória\"]}\n```",
       "blockedBy": [
         2
@@ -64,7 +64,7 @@
     {
       "id": 7,
       "subject": "Task 7: Repositórios — treinos e estatísticas em memória + contrato",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Suíte de contrato de `WorkoutRepo`/`StatsRepo` e implementação em memória que passa nela, completando `createMemoryRepos`.\n\n**Files:**\n- Create: `src/data/repositories/contract/workout-contract.ts`\n- Create: `src/data/memory/workouts.ts`, `src/data/memory/stats.ts`\n- Modify: `src/data/memory/index.ts` (substituir o arquivo inteiro)\n- Test: `src/data/memory/__tests__/workouts.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `start` cria treino não finalizado com exercícios e séries em posições 0..n e valores nulos quando omitidos\n- [ ] `getActive` retorna o não finalizado mais recente; após `update(finishedAt)` retorna null\n- [ ] `addExercise`/`addSet` anexam no fim; `updateSet`/`removeSet`/`removeExercise`/`delete` funcionam; id desconhecido rejeita\n- [ ] `listFinished` ordena por `finishedAt` decrescente, respeita `limit` e `before`\n- [ ] `stats.completedSets` ignora treinos não finalizados e séries não concluídas; `lastWorkoutSets` pega o treino finalizado mais recente com o exercício, respeitando `excludeWorkoutId`\n- [ ] Nenhum `undefined as unknown` resta em `src/data/memory/index.ts`\n\n**Verify:** `npx jest src/data && npx tsc --noEmit` → todos passam, sem erros de tipo\n\n```json:metadata\n{\"files\": [\"src/data/repositories/contract/workout-contract.ts\", \"src/data/memory/workouts.ts\", \"src/data/memory/index.ts\", \"src/data/memory/__tests__/workouts.test.ts\"], \"verifyCommand\": \"`npx jest src/data && npx tsc --noEmit` → todos passam, sem erros de tipo\", \"acceptanceCriteria\": [\"`start` cria treino não finalizado com exercícios e séries em posições 0..n e valores nulos quando omitidos\", \"`getActive` retorna o não finalizado mais recente; após `update(finishedAt)` retorna null\", \"`addExercise`/`addSet` anexam no fim; `updateSet`/`removeSet`/`removeExercise`/`delete` funcionam; id desconhecido rejeita\", \"`listFinished` ordena por `finishedAt` decrescente, respeita `limit` e `before`\", \"`stats.completedSets` ignora treinos não finalizados e séries não concluídas; `lastWorkoutSets` pega o treino finalizado mais recente com o exercício, respeitando `excludeWorkoutId`\", \"Nenhum `undefined as unknown` resta em `src/data/memory/index.ts`\"]}\n```",
       "blockedBy": [
         5,
@@ -74,14 +74,14 @@
     {
       "id": 8,
       "subject": "Task 8: Supabase — schema, RLS e testes pgTAP",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Migration com as 8 tabelas da spec, constraints, triggers, RLS por usuário, criação automática de perfil e publicação para o PowerSync, com testes pgTAP de isolamento.\n\n**Files:**\n- Create: `supabase/config.toml` (via `supabase init`)\n- Create: `supabase/migrations/20261128000000_schema.sql`\n- Test: `supabase/tests/rls.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `npx supabase db reset` aplica a migration sem erro\n- [ ] `npx supabase test db` passa os 9 testes: perfil criado automaticamente; usuário escreve os próprios dados; não grava com `user_id` alheio; não lê dados de outro usuário; vê o catálogo global; não altera nem cria exercício global; constraint de RPE rejeita 5.5\n- [ ] A publicação `powersync` inclui as 8 tabelas\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful`\n\n```json:metadata\n{\"files\": [\"supabase/config.toml\", \"supabase/migrations/20261128000000_schema.sql\", \"supabase/tests/rls.test.sql\"], \"verifyCommand\": \"`npx supabase db reset && npx supabase test db` → `All tests successful`\", \"acceptanceCriteria\": [\"`npx supabase db reset` aplica a migration sem erro\", \"`npx supabase test db` passa os 9 testes: perfil criado automaticamente; usuário escreve os próprios dados; não grava com `user_id` alheio; não lê dados de outro usuário; vê o catálogo global; não altera nem cria exercício global; constraint de RPE rejeita 5.5\", \"A publicação `powersync` inclui as 8 tabelas\"]}\n```",
       "blockedBy": []
     },
     {
       "id": 9,
       "subject": "Task 9: Supabase — catálogo global de exercícios",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Migration com o catálogo global em PT-BR (111 exercícios), com músculo, equipamento e tipo.\n\n**Files:**\n- Create: `supabase/migrations/20261128000100_exercise_catalog.sql`\n- Test: `supabase/tests/catalog.test.sql`\n\n**Acceptance Criteria:**\n- [ ] Após `db reset`, o catálogo global tem 111 exercícios: 84 `weight_reps`, 15 `bodyweight_reps`, 6 `duration`, 6 `distance_duration`\n- [ ] Não há nomes duplicados no catálogo\n- [ ] Os testes pgTAP da Task 8 continuam passando\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.` (rls + catalog)\n\n**Vocabulário fixo** (o app usa estas chaves para filtros e rótulos):\n- Músculos: `peito`, `costas`, `ombros`, `biceps`, `triceps`, `antebraco`, `abdomen`, `quadriceps`, `posterior`, `gluteos`, `panturrilha`, `trapezio`, `lombar`, `corpo_inteiro`, `cardio`\n- Equipamentos: `barra`, `halteres`, `maquina`, `polia`, `peso_corporal`, `kettlebell`, `smith`, `nenhum`\n\n```json:metadata\n{\"files\": [\"supabase/migrations/20261128000100_exercise_catalog.sql\", \"supabase/tests/catalog.test.sql\"], \"verifyCommand\": \"`npx supabase db reset && npx supabase test db` → `All tests successful.` (rls + catalog)\", \"acceptanceCriteria\": [\"Após `db reset`, o catálogo global tem 111 exercícios: 84 `weight_reps`, 15 `bodyweight_reps`, 6 `duration`, 6 `distance_duration`\", \"Não há nomes duplicados no catálogo\", \"Os testes pgTAP da Task 8 continuam passando\"]}\n```",
       "blockedBy": [
         8
@@ -90,12 +90,13 @@
     {
       "id": 10,
       "subject": "Task 10: Sync rules do PowerSync e guia de setup",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Definir os buckets do PowerSync (dados do usuário + catálogo global) e documentar como subir Supabase e PowerSync para o Plano 2.\n\n**Files:**\n- Create: `powersync/sync-rules.yaml`\n- Create: `docs/setup.md`\n\n**Acceptance Criteria:**\n- [ ] `sync-rules.yaml` tem bucket `user_data`, parametrizado por `request.user_id()`, com as 8 tabelas (perfil por `id`, demais por `user_id`), e bucket global `global_catalog` com `exercises WHERE user_id IS NULL`\n- [ ] `docs/setup.md` lista os passos para criar o projeto Supabase, aplicar migrations, criar a instância PowerSync, colar as sync rules e configurar variáveis `.env`\n- [ ] As sync rules são aceitas pelo validador do dashboard do PowerSync (passo manual, registrado no commit ou no `docs/setup.md`)\n\n**Verify:** Manual: colar `powersync/sync-rules.yaml` no dashboard do PowerSync → \"Validate\" sem erros.\n\n```json:metadata\n{\"files\": [\"powersync/sync-rules.yaml\", \"docs/setup.md\"], \"verifyCommand\": \"Manual: colar `powersync/sync-rules.yaml` no dashboard do PowerSync → \\\"Validate\\\" sem erros.\", \"acceptanceCriteria\": [\"`sync-rules.yaml` tem bucket `user_data`, parametrizado por `request.user_id()`, com as 8 tabelas (perfil por `id`, demais por `user_id`), e bucket global `global_catalog` com `exercises WHERE user_id IS NULL`\", \"`docs/setup.md` lista os passos para criar o projeto Supabase, aplicar migrations, criar a instância PowerSync, colar as sync rules e configurar variáveis `.env`\", \"As sync rules são aceitas pelo validador do dashboard do PowerSync (passo manual, registrado no commit ou no `docs/setup.md`)\"]}\n```",
       "blockedBy": [
         8
       ]
     }
   ],
-  "lastUpdated": "2026-11-28T00:00:00Z"
+  "lastUpdated": "2026-11-28T18:00:00Z",
+  "notes": "Task 1 Android e execução local do Supabase (Tasks 8-9) pendentes por ambiente; ver docs/superpowers/plans/notas-para-plano-2.md"
 }

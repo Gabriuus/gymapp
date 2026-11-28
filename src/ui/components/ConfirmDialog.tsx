@@ -24,7 +24,7 @@ export function ConfirmDialog({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet} accessibilityRole="alert">
+        <View style={styles.sheet} accessibilityRole="alert" accessibilityViewIsModal>
           <AppText variant="title">{title}</AppText>
           {message ? <AppText tone="muted">{message}</AppText> : null}
           <View style={styles.actions}>

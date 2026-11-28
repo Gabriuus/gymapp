@@ -30,6 +30,7 @@ export function NumericField({ value, onChangeText, onBlur, accessibilityLabel, 
       keyboardType={KEYBOARD[kind]}
       inputMode={INPUT_MODE[kind]}
       selectTextOnFocus
+      hitSlop={4}
       style={[styles.input, highlighted && styles.highlighted, error && styles.error]}
     />
   );

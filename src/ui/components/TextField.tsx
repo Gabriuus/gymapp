@@ -8,7 +8,7 @@ export interface TextFieldProps extends TextInputProps {
   error?: string | null;
 }
 
-export function TextField({ label, error, style, onFocus, onBlur, ...rest }: TextFieldProps) {
+export function TextField({ label, error, style, onFocus, onBlur, accessibilityLabel, ...rest }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.root}>
@@ -16,6 +16,7 @@ export function TextField({ label, error, style, onFocus, onBlur, ...rest }: Tex
       <TextInput
         placeholderTextColor={colors.textFaint}
         {...rest}
+        accessibilityLabel={accessibilityLabel ?? label}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);

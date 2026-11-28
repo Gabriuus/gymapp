@@ -42,6 +42,8 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
+      // `sm` tem 34pt de altura: estende o toque até ~44pt.
+      hitSlop={size === 'sm' ? 6 : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,

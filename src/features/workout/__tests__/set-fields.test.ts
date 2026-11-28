@@ -1,5 +1,6 @@
+import type { SetField } from '@/domain/validation';
 import {
-  FIELD_NAMES, fieldKind, fieldLabel, formatFieldValue, formatSetValues, nextSetType, parseFieldInput, setBadges,
+  FIELD_NAMES, fieldKind, fieldLabel, formatFieldValue, formatSetValues, nextSetType, parseFieldInput, setBadges, commitFieldInput,
 } from '@/features/workout/set-fields';
 
 describe('parseFieldInput', () => {
@@ -103,5 +104,63 @@ describe('formatSetValues ("Anterior")', () => {
   it('sem valor mostra travessão', () => {
     expect(formatSetValues('weight_reps', null, 'metric')).toBe('—');
     expect(formatSetValues('weight_reps', v(80, null), 'metric')).toBe('—');
+  });
+});
+
+describe('commitFieldInput (sem deriva de unidade)', () => {
+  const UNITS = ['metric', 'imperial'] as const;
+  const CASES: [SetField, number[]][] = [
+    ['weightKg', [80, 82.555, 101.3, 45.359, 0.5, -20, 1250, 82.5, 100, 2.267, 60.001]],
+    ['reps', [0, 1, 8, 12, 100]],
+    ['durationS', [0, 30, 75, 75.4, 3723, 59.6]],
+    ['distanceM', [5234, 5200, 1609.34, 1000, 42195, 0.5, 123.456]],
+    ['rpe', [6, 7.5, 8.25, 9.5, 10]],
+  ];
+
+  it('texto não editado (ou equivalente ao exibido) nunca reescreve o valor', () => {
+    for (const unit of UNITS) {
+      for (const [field, values] of CASES) {
+        for (const v of values) {
+          const shown = formatFieldValue(field, v, unit);
+          expect({ field, unit, v, r: commitFieldInput(field, shown, v, unit) }).toEqual({ field, unit, v, r: { ok: true, value: v, changed: false } });
+          expect({ field, unit, v, r: commitFieldInput(field, ` ${shown} `, v, unit) }).toEqual({ field, unit, v, r: { ok: true, value: v, changed: false } });
+        }
+      }
+    }
+  });
+
+  it('formatar o valor reconvertido dá o mesmo texto', () => {
+    for (const unit of UNITS) {
+      for (const [field, values] of CASES) {
+        for (const v of values) {
+          const shown = formatFieldValue(field, v, unit);
+          const parsed = parseFieldInput(field, shown, unit);
+          expect(parsed.ok).toBe(true);
+          if (parsed.ok) expect({ field, unit, v, text: formatFieldValue(field, parsed.value, unit) }).toEqual({ field, unit, v, text: shown });
+        }
+      }
+    }
+  });
+
+  it('vazio sobre null não muda; texto editado converte; inválido falha', () => {
+    expect(commitFieldInput('weightKg', '', null, 'metric')).toEqual({ ok: true, value: null, changed: false });
+    expect(commitFieldInput('weightKg', '', 80, 'metric')).toEqual({ ok: true, value: null, changed: true });
+    expect(commitFieldInput('weightKg', '82,5', 80, 'metric')).toEqual({ ok: true, value: 82.5, changed: true });
+    expect(commitFieldInput('weightKg', '100', null, 'imperial')).toEqual({ ok: true, value: 45.359, changed: true });
+    expect(commitFieldInput('weightKg', '80,0', 80, 'metric')).toEqual({ ok: true, value: 80, changed: false });
+    expect(commitFieldInput('weightKg', 'abc', 80, 'metric')).toEqual({ ok: false });
+  });
+});
+
+describe('parseFieldInput — magnitude', () => {
+  it('rejeita valores acima de 1e9 e não finitos', () => {
+    const huge = '1' + '0'.repeat(20);
+    expect(parseFieldInput('reps', huge, 'metric').ok).toBe(false);
+    expect(parseFieldInput('weightKg', huge, 'metric').ok).toBe(false);
+    expect(parseFieldInput('weightKg', '-' + huge, 'metric').ok).toBe(false);
+    expect(parseFieldInput('distanceM', '9'.repeat(400), 'metric').ok).toBe(false);
+    expect(parseFieldInput('durationS', '9'.repeat(400), 'metric').ok).toBe(false);
+    expect(parseFieldInput('distanceM', '2000000', 'metric').ok).toBe(false); // 2e9 m depois de converter
+    expect(parseFieldInput('reps', '1000000000', 'metric')).toEqual({ ok: true, value: 1e9 });
   });
 });

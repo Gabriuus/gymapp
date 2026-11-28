@@ -8,13 +8,13 @@ jest.mock('@/services/last-user', () => ({ clearLastUser: jest.fn() }));
 jest.mock('@/data/powersync/open-database', () => ({ openDatabase: jest.fn() }));
 
 function fakeDb() {
-  const executed: unknown[][] = [];
+  const executed: { sql: string; params: unknown[] }[] = [];
   const db = {
     init: async () => undefined,
     connect: async () => undefined,
     close: async () => undefined,
-    execute: async (_sql: string, params: unknown[] = []) => {
-      executed.push(params);
+    execute: async (sql: string, params: unknown[] = []) => {
+      executed.push({ sql, params });
       return {};
     },
     getAll: async () => [],
@@ -44,6 +44,7 @@ describe('openSyncedDataWith — ids', () => {
       name: 'Meu exercício', trackingType: 'weight_reps', primaryMuscle: 'peito', secondaryMuscles: [], equipment: 'barra',
     });
     expect(created.id).toBe('id-fixo');
-    expect(executed[0][0]).toBe('id-fixo');
+    const insert = executed.find((e) => /^\s*INSERT\s+INTO\s+exercises\b/i.test(e.sql));
+    expect(insert?.params[0]).toBe('id-fixo');
   });
 });

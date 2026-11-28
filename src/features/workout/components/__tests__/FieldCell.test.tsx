@@ -35,4 +35,19 @@ describe('FieldCell', () => {
     await fireEvent(screen.getByLabelText('Peso'), 'blur');
     expect(onCommit).toHaveBeenCalledWith(45.359);
   });
+
+  it('sair sem editar não grava, nem em lb nem com valor de precisão quebrada', async () => {
+    for (const [field, value, unit] of [
+      ['weightKg', 80, 'imperial'], ['weightKg', 82.555, 'metric'], ['distanceM', 5234, 'metric'], ['weightKg', 101.3, 'imperial'],
+    ] as const) {
+      const onCommit = jest.fn();
+      const view = await render(<FieldCell field={field} value={value} unit={unit} accessibilityLabel="Campo" onCommit={onCommit} />);
+      const input = screen.getByLabelText('Campo');
+      await fireEvent(input, 'focus');
+      await fireEvent.changeText(input, input.props.value);
+      await fireEvent(screen.getByLabelText('Campo'), 'blur');
+      expect(onCommit).not.toHaveBeenCalled();
+      await view.unmount();
+    }
+  });
 });

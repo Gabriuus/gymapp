@@ -92,6 +92,38 @@ describe('useLiveQuery', () => {
     await waitFor(() => expect(result.current.data?.name).toBe('B'));
   });
 
+  it('no primeiro render depois de mudar as dependências, data volta ao inicial', async () => {
+    const repos = testRepos();
+    await repos.routines.save(emptyRoutine('r1', 'A', 0));
+    await repos.routines.save(emptyRoutine('r2', 'B', 1));
+    const seen: { id: string; name: string | undefined; loading: boolean }[] = [];
+    const { result, rerender } = await renderHook(
+      ({ id }: { id: string }) => {
+        const r = useLiveQuery((rs) => rs.routines.get(id), [id]);
+        seen.push({ id, name: r.data?.name, loading: r.loading });
+        return r;
+      },
+      { wrapper: wrapperFor(repos), initialProps: { id: 'r1' } },
+    );
+    await waitFor(() => expect(result.current.data?.name).toBe('A'));
+    const before = seen.length;
+    await rerender({ id: 'r2' });
+    expect(seen[before]).toEqual({ id: 'r2', name: undefined, loading: true });
+    expect(seen.slice(before).some((s) => s.name === 'A')).toBe(false);
+    await waitFor(() => expect(result.current.data?.name).toBe('B'));
+  });
+
+  it('erro lançado de forma síncrona pela consulta vai para error', async () => {
+    const repos = testRepos();
+    const query = (): Promise<number> => {
+      throw new Error('síncrono');
+    };
+    const { result } = await renderHook(() => useLiveQuery(query, []), { wrapper: wrapperFor(repos) });
+    await waitFor(() => expect(result.current.error?.message).toBe('síncrono'));
+    expect(result.current.data).toBeUndefined();
+    expect(result.current.loading).toBe(false);
+  });
+
   it('cancela a assinatura ao desmontar', async () => {
     const repos = testRepos();
     const off = jest.fn();

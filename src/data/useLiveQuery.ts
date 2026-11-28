@@ -1,4 +1,4 @@
-import { useEffect, useState, type DependencyList } from 'react';
+import { useEffect, useMemo, useState, type DependencyList } from 'react';
 import { useData } from './DataContext';
 import type { Repos } from './repositories/types';
 
@@ -21,25 +21,31 @@ const initial = <T,>(): LiveQueryResult<T> => ({ data: undefined, error: null, l
  */
 export function useLiveQuery<T>(query: (repos: Repos) => Promise<T>, deps: DependencyList): LiveQueryResult<T> {
   const { repos } = useData();
-  const [state, setState] = useState<LiveQueryResult<T>>(initial);
+  // Identidade das deps atuais: um objeto novo sempre que `repos` ou alguma dep muda.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const key = useMemo(() => ({}), [repos, ...deps]);
+  const [state, setState] = useState<{ key: object; result: LiveQueryResult<T> }>(() => ({ key, result: initial<T>() }));
 
   useEffect(() => {
     let active = true;
     let latest = 0;
-    setState(initial<T>());
+    setState({ key, result: initial<T>() });
     const run = () => {
       const ticket = ++latest;
-      setState((prev) => (prev.loading ? prev : { ...prev, loading: true }));
-      query(repos).then(
-        (data) => {
-          if (active && ticket === latest) setState({ data, error: null, loading: false });
-        },
-        (e: unknown) => {
-          if (!active || ticket !== latest) return;
-          const error = e instanceof Error ? e : new Error(String(e));
-          setState((prev) => ({ data: prev.data, error, loading: false }));
-        },
-      );
+      setState((prev) => (prev.result.loading ? prev : { key, result: { ...prev.result, loading: true } }));
+      // `Promise.resolve().then` faz um `throw` síncrono da consulta virar rejeição (e ir para `error`).
+      Promise.resolve()
+        .then(() => query(repos))
+        .then(
+          (data) => {
+            if (active && ticket === latest) setState({ key, result: { data, error: null, loading: false } });
+          },
+          (e: unknown) => {
+            if (!active || ticket !== latest) return;
+            const error = e instanceof Error ? e : new Error(String(e));
+            setState((prev) => ({ key, result: { data: prev.result.data, error, loading: false } }));
+          },
+        );
     };
     run();
     const off = repos.subscribe(run);
@@ -48,8 +54,10 @@ export function useLiveQuery<T>(query: (repos: Repos) => Promise<T>, deps: Depen
       off();
     };
     // `query` é recriada a cada render; quem chama declara em `deps` tudo o que ela usa.
+    // `key` muda exatamente quando `repos` ou `deps` mudam.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repos, ...deps]);
+  }, [key]);
 
-  return state;
+  // Até o efeito das deps novas rodar, o estado ainda é das deps antigas: não expor esse dado.
+  return state.key === key ? state.result : initial<T>();
 }

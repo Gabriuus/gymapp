@@ -15,6 +15,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      hitSlop={8}
       style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
     >
       <AppText variant="label" style={{ color: selected ? '#FFFFFF' : colors.textMuted }}>{label}</AppText>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { UnitSystem } from '@/domain/types';
 import type { SetField } from '@/domain/validation';
 import { NumericField } from '@/ui/components';
-import { fieldKind, formatFieldValue, parseFieldInput } from '../set-fields';
+import { commitFieldInput, fieldKind, formatFieldValue } from '../set-fields';
 
 export interface FieldCellProps {
   field: SetField;
@@ -29,15 +29,15 @@ export function FieldCell({ field, value, unit, accessibilityLabel, placeholder 
 
   const commit = () => {
     if (draft === null) return;
-    const parsed = parseFieldInput(field, draft, unit);
-    if (!parsed.ok) {
+    const result = commitFieldInput(field, draft, value, unit);
+    if (!result.ok) {
       setInvalid(true);
       return;
     }
     setInvalid(false);
     setDraft(null);
     onDraftChange?.(undefined);
-    if (parsed.value !== value) onCommit(parsed.value);
+    if (result.changed) onCommit(result.value);
   };
 
   return (

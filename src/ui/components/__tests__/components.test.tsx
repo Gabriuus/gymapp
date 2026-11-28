@@ -80,3 +80,40 @@ describe('campos, chip e estado vazio', () => {
     expect(onAction).toHaveBeenCalled();
   });
 });
+
+describe('acessibilidade', () => {
+  it('alvos de toque pequenos ganham hitSlop', async () => {
+    await render(
+      <>
+        <Button label="Pequeno" size="sm" onPress={() => undefined} />
+        <Button label="Normal" onPress={() => undefined} />
+        <Chip label="Peito" selected={false} onPress={() => undefined} />
+        <NumericField value="" onChangeText={() => undefined} accessibilityLabel="Reps" kind="integer" />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Pequeno' }).props.hitSlop).toBe(6);
+    expect(screen.getByRole('button', { name: 'Normal' }).props.hitSlop).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Peito' }).props.hitSlop).toBe(8);
+    expect(screen.getByLabelText('Reps').props.hitSlop).toBe(4);
+  });
+
+  it('TextField usa o rótulo como accessibilityLabel, salvo se informado', async () => {
+    await render(
+      <>
+        <TextField label="Nome" value="" />
+        <TextField label="E-mail" accessibilityLabel="Seu e-mail" value="" />
+      </>,
+    );
+    expect(screen.getByLabelText('Nome')).toBeTruthy();
+    expect(screen.getByLabelText('Seu e-mail')).toBeTruthy();
+    expect(screen.queryByLabelText('E-mail')).toBeNull();
+  });
+
+  it('ConfirmDialog é modal para leitores de tela', async () => {
+    await render(<ConfirmDialog visible title="Apagar?" confirmLabel="Apagar" onConfirm={() => undefined} onCancel={() => undefined} />);
+    // O contêiner com role="alert" não é `accessible`, então `getByRole` não o encontra: sobe do título.
+    const sheet = screen.getByText('Apagar?').parent;
+    expect(sheet?.props.accessibilityRole).toBe('alert');
+    expect(sheet?.props.accessibilityViewIsModal).toBe(true);
+  });
+});

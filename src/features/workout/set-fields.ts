@@ -29,22 +29,46 @@ function parseDuration(text: string): number | null {
 
 const toDisplayDistance = (meters: number, unit: UnitSystem) => (unit === 'metric' ? meters / 1000 : meters / METERS_PER_MILE);
 
+/** Maior magnitude aceita na digitação: acima disso o campo exibiria notação científica ("1e+20"). */
+const MAX_INPUT_MAGNITUDE = 1e9;
+
+function checked(value: number): ParseResult {
+  return Number.isFinite(value) && Math.abs(value) <= MAX_INPUT_MAGNITUDE
+    ? { ok: true, value }
+    : { ok: false, error: 'Número grande demais' };
+}
+
 /**
  * Texto digitado → valor armazenado (kg, metros, segundos). Vazio → null.
  * Não valida regras do domínio (inteiro, faixa do RPE...): isso é do `validateSet`.
+ * Rejeita só o que não cabe num campo: não finito ou acima de 1e9 em módulo.
  */
 export function parseFieldInput(field: SetField, text: string, unit: UnitSystem): ParseResult {
   const trimmed = text.trim();
   if (trimmed === '') return { ok: true, value: null };
   if (field === 'durationS') {
     const seconds = parseDuration(trimmed);
-    return seconds === null ? { ok: false, error: 'Use segundos ou m:ss' } : { ok: true, value: seconds };
+    return seconds === null ? { ok: false, error: 'Use segundos ou m:ss' } : checked(seconds);
   }
   const n = parseDecimal(trimmed);
   if (n === null) return { ok: false, error: 'Número inválido' };
-  if (field === 'weightKg') return { ok: true, value: roundTo(fromDisplayWeight(n, unit), 3) };
-  if (field === 'distanceM') return { ok: true, value: roundTo(unit === 'metric' ? n * 1000 : n * METERS_PER_MILE, 2) };
-  return { ok: true, value: n };
+  if (field === 'weightKg') return checked(roundTo(fromDisplayWeight(n, unit), 3));
+  if (field === 'distanceM') return checked(roundTo(unit === 'metric' ? n * 1000 : n * METERS_PER_MILE, 2));
+  return checked(n);
+}
+
+export type CommitResult = { ok: true; value: number | null; changed: boolean } | { ok: false };
+
+/**
+ * O que gravar quando o usuário sai de um campo. Se o texto é exatamente o que o campo exibiria
+ * para o valor atual, nada muda: a exibição arredonda (lb com 1 casa, km com 2...) e reconverter
+ * esse texto alteraria o valor armazenado sem o usuário ter editado nada.
+ */
+export function commitFieldInput(field: SetField, text: string, currentValue: number | null, unit: UnitSystem): CommitResult {
+  if (text.trim() === formatFieldValue(field, currentValue, unit)) return { ok: true, value: currentValue, changed: false };
+  const parsed = parseFieldInput(field, text, unit);
+  if (!parsed.ok) return { ok: false };
+  return { ok: true, value: parsed.value, changed: parsed.value !== currentValue };
 }
 
 /** Valor armazenado → texto do campo, na unidade do perfil. null → ''. */

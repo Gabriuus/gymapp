@@ -1,6 +1,7 @@
 import type { AbstractPowerSyncDatabase, PowerSyncBackendConnector } from '@powersync/common';
 import { signOut } from '@/services/auth';
 import { env } from '@/services/env';
+import { appNewId } from '@/services/ids';
 import { clearLastUser } from '@/services/last-user';
 import { planSignOut } from '@/services/sign-out-plan';
 import { supabase } from '@/services/supabase';
@@ -40,6 +41,8 @@ export interface SyncedDataDeps {
   /** Encerra a sessão local (não pode depender de rede). */
   signOut(): Promise<AuthResult>;
   clearLastUser(): Promise<void>;
+  /** Gerador de ids dos registros novos. Padrão: `appNewId` (expo-crypto). */
+  newId?: () => string;
   log?: (message: string, error?: unknown) => void;
 }
 
@@ -51,6 +54,7 @@ const defaultDeps = (): SyncedDataDeps => ({
   connector: () => new SupabaseConnector(supabase, env.powersyncUrl),
   signOut,
   clearLastUser,
+  newId: appNewId,
 });
 
 export function openSyncedData(userId: string): Promise<SyncedData> {
@@ -71,7 +75,7 @@ export async function openSyncedDataWith(deps: SyncedDataDeps, userId: string): 
   db.connect(connector).catch((e) => log('[data] falha ao conectar o sync', e));
 
   const sqlDb = powerSyncSqlDb(db);
-  const repos = createSqlRepos({ db: sqlDb, userId });
+  const repos = createSqlRepos({ db: sqlDb, userId, newId: deps.newId });
   let clearing: Promise<SignOutResult> | null = null;
 
   const pendingUploads = async () => (await db.getUploadQueueStats()).count;

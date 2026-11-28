@@ -1,19 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, spacing } from '@/ui/theme';
-import { openSyncedData, type SignOutResult, type SyncedData, type SyncLabel } from './powersync/synced-data';
-import type { Repos } from './repositories/types';
+import { DataContextProvider, type DataState } from './DataContext';
+import { openSyncedData, type SyncedData, type SyncLabel } from './powersync/synced-data';
 
-interface DataState {
-  repos: Repos;
-  syncLabel: SyncLabel;
-  /** Última mensagem de erro do sync (download/upload), ou null. */
-  syncError: string | null;
-  /** Ver `SyncedData.signOutAndClear`: sem `force`, devolve `pending` se há alterações não enviadas. */
-  signOutAndClear: (opts?: { force?: boolean }) => Promise<SignOutResult>;
-}
-
-const DataContext = createContext<DataState | null>(null);
+export { useData } from './DataContext';
 
 const center = { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xl } as const;
 
@@ -69,11 +60,5 @@ export function DataProvider({ userId, children }: { userId: string; children: R
       </View>
     );
   }
-  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
-}
-
-export function useData(): DataState {
-  const value = useContext(DataContext);
-  if (!value) throw new Error('useData fora de DataProvider');
-  return value;
+  return <DataContextProvider value={value}>{children}</DataContextProvider>;
 }

@@ -1,5 +1,12 @@
-insert into public.exercises (user_id, name, tracking_type, primary_muscle, secondary_muscles, equipment)
-select null, name, tracking_type, primary_muscle, secondary_muscles, equipment
+-- No Supabase o uuid-ossp fica no schema extensions; garante que exista.
+create extension if not exists "uuid-ossp" with schema extensions;
+
+-- ids determinísticos (uuid v5 do nome): o mesmo exercício tem o mesmo id em
+-- qualquer banco, e reaplicar o catálogo não duplica linhas.
+insert into public.exercises (id, user_id, name, tracking_type, primary_muscle, secondary_muscles, equipment)
+select
+  extensions.uuid_generate_v5(extensions.uuid_ns_url(), 'treinos:catalog:' || name),
+  null, name, tracking_type, primary_muscle, secondary_muscles, equipment
 from (values
   -- Peito
   ('Supino reto (barra)', 'weight_reps', 'peito', array['triceps','ombros'], 'barra'),
@@ -123,4 +130,5 @@ from (values
   ('Elíptico', 'distance_duration', 'cardio', array[]::text[], 'maquina'),
   ('Escada (simulador)', 'duration', 'cardio', array['gluteos'], 'maquina'),
   ('Pular corda', 'duration', 'cardio', array['panturrilha'], 'nenhum')
-) as catalog (name, tracking_type, primary_muscle, secondary_muscles, equipment);
+) as catalog (name, tracking_type, primary_muscle, secondary_muscles, equipment)
+on conflict (name) where user_id is null do nothing;

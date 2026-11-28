@@ -1,9 +1,10 @@
+import { newId } from '@/domain/id';
 import type { Exercise } from '@/domain/types';
 import type { Repos } from '../repositories/types';
 import { memoryExerciseRepo } from './exercises';
 import { memoryRoutineRepo } from './routines';
 import { memoryStatsRepo } from './stats';
-import { clone, uuidv4, type MemoryStore } from './store';
+import { clone, type MemoryStore } from './store';
 import { memoryWorkoutRepo } from './workouts';
 
 export interface MemoryReposOptions {
@@ -14,18 +15,29 @@ export interface MemoryReposOptions {
 }
 
 export function createMemoryRepos(opts: MemoryReposOptions): Repos {
+  const listeners = new Set<() => void>();
   const store: MemoryStore = {
     userId: opts.userId,
     now: opts.now ?? (() => new Date()),
-    newId: opts.newId ?? uuidv4,
+    newId: opts.newId ?? newId,
     exercises: clone(opts.seedExercises ?? []),
     routines: [],
     workouts: [],
+    changed: () => {
+      for (const listener of [...listeners]) listener();
+    },
   };
   return {
     exercises: memoryExerciseRepo(store),
     routines: memoryRoutineRepo(store),
     workouts: memoryWorkoutRepo(store),
     stats: memoryStatsRepo(store),
+    subscribe(listener) {
+      const entry = () => listener();
+      listeners.add(entry);
+      return () => {
+        listeners.delete(entry);
+      };
+    },
   };
 }

@@ -8,7 +8,7 @@ import {
   type WorkoutSet,
 } from '@/domain/types';
 import type { WorkoutRepo } from '../repositories/types';
-import { clone, notFound, type MemoryStore } from './store';
+import { applyPatch, clone, compareDesc, notFound, type MemoryStore } from './store';
 
 const summary = ({ id, routineId, name, notes, startedAt, finishedAt }: WorkoutDetail): Workout => ({
   id, routineId, name, notes, startedAt, finishedAt,
@@ -77,7 +77,9 @@ export function memoryWorkoutRepo(store: MemoryStore): WorkoutRepo {
   };
 
   const unfinished = () =>
-    store.workouts.filter((w) => w.finishedAt === null).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    store.workouts
+      .filter((w) => w.finishedAt === null)
+      .sort((a, b) => compareDesc(a.startedAt, b.startedAt) || compareDesc(a.id, b.id));
 
   return {
     async getActive() {
@@ -101,6 +103,7 @@ export function memoryWorkoutRepo(store: MemoryStore): WorkoutRepo {
         exercises: input.exercises.map((e, i) => buildExercise(id, e, i)),
       };
       store.workouts.push(workout);
+      store.changed();
       return sorted(workout);
     },
 
@@ -110,49 +113,63 @@ export function memoryWorkoutRepo(store: MemoryStore): WorkoutRepo {
     },
 
     async update(id, patch) {
-      Object.assign(findWorkout(id), clone(patch));
+      applyPatch(findWorkout(id), patch);
+      store.changed();
     },
 
     async delete(id) {
       store.workouts = store.workouts.filter((w) => w.id !== id);
+      store.changed();
     },
 
     async addExercise(workoutId, input) {
       const w = findWorkout(workoutId);
       const exercise = buildExercise(workoutId, input, nextPosition(w.exercises));
       w.exercises.push(exercise);
+      store.changed();
       return clone(exercise);
     },
 
     async updateExercise(id, patch) {
-      Object.assign(findExercise(id).exercise, clone(patch));
+      applyPatch(findExercise(id).exercise, patch);
+      store.changed();
     },
 
     async removeExercise(id) {
       const { workout } = findExercise(id);
       workout.exercises = workout.exercises.filter((e) => e.id !== id);
+      store.changed();
     },
 
     async addSet(workoutExerciseId, input) {
       const { exercise } = findExercise(workoutExerciseId);
       const set = buildSet(workoutExerciseId, input, nextPosition(exercise.sets));
       exercise.sets.push(set);
+      store.changed();
       return clone(set);
     },
 
     async updateSet(id, patch) {
-      Object.assign(findSet(id).set, clone(patch));
+      applyPatch(findSet(id).set, patch);
+      store.changed();
     },
 
     async removeSet(id) {
       const { exercise } = findSet(id);
       exercise.sets = exercise.sets.filter((s) => s.id !== id);
+      store.changed();
     },
 
     async listFinished({ limit, before }) {
+      // Ordem finishedAt DESC, id DESC; `before` mantém só o que vem estritamente depois do cursor.
+      const afterCursor = (w: WorkoutDetail) => {
+        if (before === undefined) return true;
+        const at = w.finishedAt as string;
+        return at < before.finishedAt || (at === before.finishedAt && w.id < before.id);
+      };
       return store.workouts
-        .filter((w) => w.finishedAt !== null && (before === undefined || w.finishedAt < before))
-        .sort((a, b) => (b.finishedAt as string).localeCompare(a.finishedAt as string))
+        .filter((w) => w.finishedAt !== null && afterCursor(w))
+        .sort((a, b) => compareDesc(a.finishedAt as string, b.finishedAt as string) || compareDesc(a.id, b.id))
         .slice(0, limit)
         .map(summary);
     },

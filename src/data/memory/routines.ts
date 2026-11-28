@@ -18,10 +18,12 @@ export function memoryRoutineRepo(store: MemoryStore): RoutineRepo {
     async save(detail) {
       store.routines = store.routines.filter((r) => r.id !== detail.id);
       store.routines.push(clone(detail));
+      store.changed();
     },
 
     async delete(id) {
       store.routines = store.routines.filter((r) => r.id !== id);
+      store.changed();
     },
   };
 }

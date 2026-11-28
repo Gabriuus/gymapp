@@ -1,6 +1,6 @@
 import type { RoutineDetail } from '@/domain/types';
 import type { Repos, ReposFactory } from '../types';
-import { BENCH_ID, GLOBAL_EXERCISES, PULLUP_ID, USER_ID } from './fixtures';
+import { BENCH_ID, OTHER_USER_EXERCISE, PULLUP_ID, SEED_EXERCISES, USER_ID } from './fixtures';
 
 const routine = (id: string, name: string, position: number): RoutineDetail => ({
   id, name, notes: '', position,
@@ -17,13 +17,23 @@ export function describeCatalogContract(name: string, makeRepos: ReposFactory) {
     let repos: Repos;
 
     beforeEach(async () => {
-      repos = await makeRepos({ userId: USER_ID, seedExercises: GLOBAL_EXERCISES });
+      repos = await makeRepos({ userId: USER_ID, seedExercises: SEED_EXERCISES });
     });
 
     describe('ExerciseRepo', () => {
       it('lista o catálogo ordenado por nome', async () => {
         const list = await repos.exercises.list();
         expect(list.map((e) => e.name)).toEqual(['Barra fixa', 'Prancha', 'Supino reto (barra)']);
+      });
+
+      it('ordena com collation pt-BR (ignora caixa e acentos no nível primário)', async () => {
+        await repos.exercises.create({ name: 'agachamento sumô', trackingType: 'weight_reps', primaryMuscle: 'pernas', secondaryMuscles: [], equipment: 'halteres' });
+        expect((await repos.exercises.list()).map((e) => e.name)).toEqual([
+          'agachamento sumô',
+          'Barra fixa',
+          'Prancha',
+          'Supino reto (barra)',
+        ]);
       });
 
       it('busca ignorando acentos e caixa', async () => {
@@ -44,6 +54,16 @@ export function describeCatalogContract(name: string, makeRepos: ReposFactory) {
         expect(await repos.exercises.get(created.id)).toEqual(created);
       });
 
+      it('create ignora propriedades extras (id e userId não podem ser forjados)', async () => {
+        // Via variável: o TypeScript não faz checagem de propriedades extras, como aconteceria em runtime.
+        const forged = { name: 'Forjado', trackingType: 'duration' as const, primaryMuscle: 'abdomen', secondaryMuscles: [] as string[], equipment: 'nenhum', id: 'x', userId: 'y' };
+        const created = await repos.exercises.create(forged);
+        expect(created.id).not.toBe('x');
+        expect(created.userId).toBe(USER_ID);
+        expect(created).toEqual({ id: created.id, userId: USER_ID, name: 'Forjado', trackingType: 'duration', primaryMuscle: 'abdomen', secondaryMuscles: [], equipment: 'nenhum', archivedAt: null });
+        expect(await repos.exercises.get('x')).toBeNull();
+      });
+
       it('arquiva exercício próprio e o oculta da lista padrão', async () => {
         const created = await repos.exercises.create({ name: 'Meu exercício', trackingType: 'duration', primaryMuscle: 'abdomen', secondaryMuscles: [], equipment: 'nenhum' });
         await repos.exercises.archive(created.id);
@@ -56,8 +76,20 @@ export function describeCatalogContract(name: string, makeRepos: ReposFactory) {
         await expect(repos.exercises.archive(BENCH_ID)).rejects.toThrow();
       });
 
+      it('archive rejeita id desconhecido', async () => {
+        await expect(repos.exercises.archive('nao-existe')).rejects.toThrow();
+      });
+
       it('get retorna null para id desconhecido', async () => {
         expect(await repos.exercises.get('nao-existe')).toBeNull();
+      });
+
+      it('isola exercícios de outro usuário', async () => {
+        const all = await repos.exercises.list({ includeArchived: true });
+        expect(all.some((e) => e.id === OTHER_USER_EXERCISE.id)).toBe(false);
+        expect(await repos.exercises.list({ query: 'alheio' })).toEqual([]);
+        expect(await repos.exercises.get(OTHER_USER_EXERCISE.id)).toBeNull();
+        await expect(repos.exercises.archive(OTHER_USER_EXERCISE.id)).rejects.toThrow();
       });
     });
 
@@ -74,7 +106,7 @@ export function describeCatalogContract(name: string, makeRepos: ReposFactory) {
         expect((await repos.routines.list()).map((r) => r.name)).toEqual(['Push A', 'Pull A']);
       });
 
-      it('save substitui exercícios e séries', async () => {
+      it('save substitui exercícios e séries (o que foi omitido some)', async () => {
         await repos.routines.save(routine('r1', 'Push A', 0));
         const updated: RoutineDetail = {
           ...routine('r1', 'Push A v2', 0),
@@ -84,11 +116,24 @@ export function describeCatalogContract(name: string, makeRepos: ReposFactory) {
         expect(await repos.routines.get('r1')).toEqual(updated);
       });
 
+      it('save que remove uma série a descarta', async () => {
+        const r = routine('r1', 'Push A', 0);
+        await repos.routines.save(r);
+        const dropped: RoutineDetail = { ...r, exercises: [{ ...r.exercises[0], sets: [r.exercises[0].sets[1]] }] };
+        await repos.routines.save(dropped);
+        const got = await repos.routines.get('r1');
+        expect(got?.exercises[0].sets.map((s) => s.id)).toEqual(['r1-s2']);
+      });
+
       it('exclui', async () => {
         await repos.routines.save(routine('r1', 'Push A', 0));
         await repos.routines.delete('r1');
         expect(await repos.routines.get('r1')).toBeNull();
         expect(await repos.routines.list()).toEqual([]);
+      });
+
+      it('delete é idempotente para id desconhecido', async () => {
+        await expect(repos.routines.delete('nao-existe')).resolves.toBeUndefined();
       });
     });
   });

@@ -2,7 +2,9 @@ import type { Exercise } from '@/domain/types';
 import type { Repos } from '../repositories/types';
 import { memoryExerciseRepo } from './exercises';
 import { memoryRoutineRepo } from './routines';
+import { memoryStatsRepo } from './stats';
 import { clone, uuidv4, type MemoryStore } from './store';
+import { memoryWorkoutRepo } from './workouts';
 
 export interface MemoryReposOptions {
   userId: string;
@@ -23,7 +25,7 @@ export function createMemoryRepos(opts: MemoryReposOptions): Repos {
   return {
     exercises: memoryExerciseRepo(store),
     routines: memoryRoutineRepo(store),
-    workouts: undefined as unknown as Repos['workouts'], // implementado na Task 7
-    stats: undefined as unknown as Repos['stats'], // implementado na Task 7
+    workouts: memoryWorkoutRepo(store),
+    stats: memoryStatsRepo(store),
   };
 }

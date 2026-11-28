@@ -1,0 +1,148 @@
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ExercisePicker } from '@/features/exercises/ExercisePicker';
+import { AppText, Button, ConfirmDialog, EmptyState, ScreenContainer } from '@/ui/components';
+import { colors, spacing } from '@/ui/theme';
+import { useActiveWorkout } from '../useActiveWorkout';
+import { ExerciseCard } from './ExerciseCard';
+import { RestBar } from './RestBar';
+import { WorkoutHeader } from './WorkoutHeader';
+
+export interface ActiveWorkoutViewProps {
+  workoutId: string;
+  onFinished: (workoutId: string) => void;
+  onDiscarded: () => void;
+  onMinimize: () => void;
+  /** Relógio fixo para testes. */
+  now?: () => Date;
+}
+
+/** Falhas de gravação aparecem no console; a próxima leitura do banco mostra o estado real. */
+const run = (p: Promise<unknown>) => {
+  p.catch((e: unknown) => console.warn('[treino] falha ao salvar', e));
+};
+
+export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimize, now }: ActiveWorkoutViewProps) {
+  const state = useActiveWorkout(workoutId, { now });
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [dialog, setDialog] = useState<'empty' | 'discard' | null>(null);
+  const [finishing, setFinishing] = useState(false);
+
+  if (state.loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+  const workout = state.workout;
+  if (!workout) {
+    return (
+      <View style={styles.center}>
+        <EmptyState icon="alert-circle-outline" title="Treino não encontrado" message="Ele pode ter sido finalizado ou descartado em outro aparelho." actionLabel="Voltar" onAction={onMinimize} />
+      </View>
+    );
+  }
+
+  const finish = async () => {
+    setFinishing(true);
+    try {
+      const decision = await state.actions.finish();
+      if (decision === 'confirm-discard') setDialog('empty');
+      else onFinished(workoutId);
+    } finally {
+      setFinishing(false);
+    }
+  };
+
+  const discard = async () => {
+    setDialog(null);
+    await state.actions.discard();
+    onDiscarded();
+  };
+
+  const { actions } = state;
+  return (
+    <View style={styles.root}>
+      <WorkoutHeader
+        name={workout.name || 'Treino'}
+        startedAt={workout.startedAt}
+        volumeKg={state.stats.volumeKg}
+        completedSets={state.stats.completedSets}
+        unit={state.unit}
+        finishing={finishing}
+        onFinish={() => run(finish())}
+        onMinimize={onMinimize}
+        now={now}
+      />
+      <ScreenContainer>
+        {state.exercises.length === 0 ? (
+          <EmptyState icon="barbell-outline" title="Treino vazio" message="Adicione o primeiro exercício para começar." />
+        ) : null}
+        {state.exercises.map((ex) => {
+          const id = ex.workoutExercise.id;
+          return (
+            <ExerciseCard
+              key={id}
+              vm={ex}
+              unit={state.unit}
+              errors={state.errors}
+              onToggleComplete={(setId, overrides) => run(actions.toggleComplete(setId, overrides))}
+              onUpdateField={(setId, field, value) => run(actions.updateField(setId, field, value))}
+              onCycleType={(setId) => run(actions.cycleSetType(setId))}
+              onAddSet={() => run(actions.addSet(id))}
+              onRemoveSet={(setId) => run(actions.removeSet(setId))}
+              onMove={(direction) => run(actions.moveExercise(id, direction))}
+              onToggleSuperset={() => run(actions.toggleSuperset(id))}
+              onRemove={() => run(actions.removeExercise(id))}
+            />
+          );
+        })}
+        <Button label="Adicionar exercício" icon="add" variant="secondary" onPress={() => setPickerOpen(true)} fullWidth />
+        <Button label="Descartar treino" icon="trash-outline" variant="ghost" onPress={() => setDialog('discard')} fullWidth />
+        <AppText variant="label" tone="faint" center>Toque no número da série para mudar o tipo; segure para remover.</AppText>
+      </ScreenContainer>
+      {state.rest ? (
+        <RestBar
+          restEndsAt={state.rest.restEndsAt}
+          now={now}
+          onAdjust={(delta) => run(actions.adjustRest(delta))}
+          onSkip={() => run(actions.skipRest())}
+          onExpired={(endsAt) => run(actions.expireRest(endsAt))}
+        />
+      ) : null}
+      <ExercisePicker
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onConfirm={(picked) => {
+          setPickerOpen(false);
+          run(actions.addExercises(picked));
+        }}
+      />
+      <ConfirmDialog
+        visible={dialog === 'empty'}
+        title="Nenhuma série concluída"
+        message="Quer descartar este treino?"
+        confirmLabel="Descartar"
+        destructive
+        cancelLabel="Continuar treinando"
+        onConfirm={() => run(discard())}
+        onCancel={() => setDialog(null)}
+      />
+      <ConfirmDialog
+        visible={dialog === 'discard'}
+        title="Descartar treino?"
+        message="Tudo o que foi registrado neste treino será apagado."
+        confirmLabel="Descartar"
+        destructive
+        onConfirm={() => run(discard())}
+        onCancel={() => setDialog(null)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+});

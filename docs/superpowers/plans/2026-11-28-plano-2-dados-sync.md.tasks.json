@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Porta SqlDb, schema local, timestamps e driver de teste",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Criar a porta `SqlDb`, a definição única do schema local, a normalização de timestamps e um `SqlDb` sobre `node:sqlite` para os testes.\n\n**Files:**\n- Create: `src/data/sql/types.ts`, `src/data/sql/schema-def.ts`, `src/data/sql/timestamps.ts`, `src/data/sql/testing/node-sqlite.ts`\n- Test: `src/data/sql/__tests__/timestamps.test.ts`, `src/data/sql/__tests__/node-sqlite.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `toCanonicalIso` converte `2026-11-26 10:00:00Z`, `2026-11-26 10:00:00+00`, `2026-11-26 10:00:00.123456+00:00` e `2026-11-26T10:00:00.500Z` para a forma `toISOString()`. Entrada inválida lança.\n- [ ] `tsKey(col)` ordena corretamente misturando formato local e formato Postgres, e instantes iguais em formatos diferentes empatam.\n- [ ] `createNodeSqliteDb()` cria todas as tabelas de `TABLES` (com `id TEXT PRIMARY KEY`) e os índices. `writeTransaction` faz rollback se der erro. `onChange` notifica, de forma assíncrona, depois de uma escrita fora de transação ou do commit de uma transação, e não notifica depois do cancelamento.\n\n**Verify:** `npx jest src/data/sql` → todos passam; `npx tsc --noEmit` limpo\n\n```json:metadata\n{\"files\": [\"src/data/sql/types.ts\", \"src/data/sql/schema-def.ts\", \"src/data/sql/timestamps.ts\", \"src/data/sql/testing/node-sqlite.ts\", \"src/data/sql/__tests__/timestamps.test.ts\", \"src/data/sql/__tests__/node-sqlite.test.ts\"], \"verifyCommand\": \"`npx jest src/data/sql` → todos passam; `npx tsc --noEmit` limpo\", \"acceptanceCriteria\": [\"`toCanonicalIso` converte `2026-11-26 10:00:00Z`, `2026-11-26 10:00:00+00`, `2026-11-26 10:00:00.123456+00:00` e `2026-11-26T10:00:00.500Z` para a forma `toISOString()`. Entrada inválida lança.\", \"`tsKey(col)` ordena corretamente misturando formato local e formato Postgres, e instantes iguais em formatos diferentes empatam.\", \"`createNodeSqliteDb()` cria todas as tabelas de `TABLES` (com `id TEXT PRIMARY KEY`) e os índices. `writeTransaction` faz rollback se der erro. `onChange` notifica, de forma assíncrona, depois de uma escrita fora de transação ou do commit de uma transação, e não notifica depois do cancelamento.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Adaptador SQL — exercícios e rotinas",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Adaptador SQL — treinos, estatísticas e assinatura",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: ProfileRepo (interface, contrato, memória e SQL)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Ligação com o PowerSync",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Conector de upload e rótulo de sync",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],
@@ -56,7 +56,7 @@
     {
       "id": 6,
       "subject": "Task 6: Supabase, autenticação e guarda de rota",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5
       ],
@@ -65,7 +65,7 @@
     {
       "id": 7,
       "subject": "Task 7: DataProvider e Perfil mínimo",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         6
       ],
@@ -81,5 +81,5 @@
       "description": "**Goal:** Provar, contra serviços reais, que o schema funciona e que o sync faz ida e volta. É a única tarefa que exige Docker e contas no Supabase e no PowerSync.\n\n**Files:**\n- Modify: `docs/setup.md` (remover as linhas \"Pendente\" que forem resolvidas), `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] `npx supabase start && npx supabase db reset && npx supabase test db` → `All tests successful.` Requer o Docker Desktop instalado. Corrija migrations ou testes que falharem, com commit.\n- [ ] O projeto Supabase está criado na nuvem, `npx supabase db push` foi aplicado e as sync rules foram validadas e publicadas no dashboard do PowerSync. Quem cria contas e copia chaves é o usuário.\n- [ ] Com `.env` preenchido e `npx expo start --web`: criar conta e entrar funciona; o Perfil mostra \"Catálogo: 111 exercícios\" e \"Sincronizado\".\n- [ ] Editar o Nome, sair e entrar de novo (ou abrir em outro navegador) mostra o nome salvo, o que comprova o upload e o download.\n- [ ] O formato real de `timestamptz` entregue pelo PowerSync foi conferido. Por exemplo, `SELECT finished_at FROM workouts LIMIT 1` no console do navegador ou nos logs, depois de criar um treino pelo SQL editor do Supabase. O resultado foi registrado nas notas. Se não for UTC, abra uma correção para `tsKey`.\n\n**Verify:** As evidências de cada item ficam registradas em `docs/superpowers/plans/notas-para-plano-2.md`, na seção \"Resultado da verificação\".\n\n```json:metadata\n{\"files\": [\"docs/setup.md\", \"docs/superpowers/plans/notas-para-plano-2.md\"], \"verifyCommand\": \"As evidências de cada item ficam registradas em `docs/superpowers/plans/notas-para-plano-2.md`, na seção \\\"Resultado da verificação\\\".\", \"acceptanceCriteria\": [\"`npx supabase start && npx supabase db reset && npx supabase test db` → `All tests successful.` Requer o Docker Desktop instalado. Corrija migrations ou testes que falharem, com commit.\", \"O projeto Supabase está criado na nuvem, `npx supabase db push` foi aplicado e as sync rules foram validadas e publicadas no dashboard do PowerSync. Quem cria contas e copia chaves é o usuário.\", \"Com `.env` preenchido e `npx expo start --web`: criar conta e entrar funciona; o Perfil mostra \\\"Catálogo: 111 exercícios\\\" e \\\"Sincronizado\\\".\", \"Editar o Nome, sair e entrar de novo (ou abrir em outro navegador) mostra o nome salvo, o que comprova o upload e o download.\", \"O formato real de `timestamptz` entregue pelo PowerSync foi conferido. Por exemplo, `SELECT finished_at FROM workouts LIMIT 1` no console do navegador ou nos logs, depois de criar um treino pelo SQL editor do Supabase. O resultado foi registrado nas notas. Se não for UTC, abra uma correção para `tsKey`.\"], \"userGate\": true, \"tags\": [\"user-gate\"]}\n```"
     }
   ],
-  "lastUpdated": "2026-11-28T19:00:00Z"
+  "lastUpdated": "2026-11-28T21:00:00Z"
 }

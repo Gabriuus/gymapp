@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useData } from '@/data/DataProvider';
 import { useSession } from '@/services/SessionProvider';
 import { colors, radii, spacing } from '@/ui/theme';
+import { diagnoseSync } from '@/data/powersync/diagnose';
 
 const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'Offline' } as const;
 
@@ -18,6 +19,12 @@ export default function ProfileTab() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pendingCount, setPendingCount] = useState<number | null>(null);
+  const [diagnosis, setDiagnosis] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!syncError || diagnosis) return;
+    void diagnoseSync().then(setDiagnosis);
+  }, [syncError, diagnosis]);
 
   useEffect(() => {
     let active = true;
@@ -79,6 +86,7 @@ export default function ProfileTab() {
       <Text style={styles.label}>Sincronização</Text>
       <Text style={[styles.value, syncLabel === 'sincronizado' ? styles.ok : styles.muted]}>{LABELS[syncLabel]}</Text>
       {syncError && <Text selectable style={[styles.muted, { color: colors.danger }]}>Erro do sync: {syncError}</Text>}
+      {syncError && diagnosis && <Text selectable style={styles.muted}>Diagnóstico: {diagnosis}</Text>}
       <Text style={[styles.value, styles.spaced]}>Catálogo: {catalogCount} exercícios</Text>
       <Text style={styles.label}>Nome</Text>
       <TextInput

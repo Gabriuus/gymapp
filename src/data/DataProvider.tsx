@@ -7,6 +7,8 @@ import type { Repos } from './repositories/types';
 interface DataState {
   repos: Repos;
   syncLabel: SyncLabel;
+  /** Última mensagem de erro do sync (download/upload), ou null. */
+  syncError: string | null;
   /** Ver `SyncedData.signOutAndClear`: sem `force`, devolve `pending` se há alterações não enviadas. */
   signOutAndClear: (opts?: { force?: boolean }) => Promise<SignOutResult>;
 }
@@ -20,6 +22,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   const [data, setData] = useState<SyncedData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [label, setLabel] = useState<SyncLabel>('offline');
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,10 +48,11 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   }, [userId]);
 
   useEffect(() => data?.subscribeLabel(setLabel), [data]);
+  useEffect(() => data?.subscribeSyncError(setSyncError), [data]);
 
   const value = useMemo<DataState | null>(
-    () => (data ? { repos: data.repos, syncLabel: label, signOutAndClear: data.signOutAndClear } : null),
-    [data, label],
+    () => (data ? { repos: data.repos, syncLabel: label, syncError, signOutAndClear: data.signOutAndClear } : null),
+    [data, label, syncError],
   );
 
   if (error) {

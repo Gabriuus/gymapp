@@ -7,7 +7,7 @@ import { colors, radii, spacing } from '@/ui/theme';
 const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'Offline' } as const;
 
 export default function ProfileTab() {
-  const { repos, syncLabel, signOutAndClear } = useData();
+  const { repos, syncLabel, syncError, signOutAndClear } = useData();
   const { user, offline } = useSession();
   const [catalogCount, setCatalogCount] = useState(0);
   const [name, setName] = useState('');
@@ -78,6 +78,7 @@ export default function ProfileTab() {
       {offline && <Text style={styles.muted}>Sem conexão: a sessão será renovada quando a rede voltar.</Text>}
       <Text style={styles.label}>Sincronização</Text>
       <Text style={[styles.value, syncLabel === 'sincronizado' ? styles.ok : styles.muted]}>{LABELS[syncLabel]}</Text>
+      {syncError && <Text selectable style={[styles.muted, { color: colors.danger }]}>Erro do sync: {syncError}</Text>}
       <Text style={[styles.value, styles.spaced]}>Catálogo: {catalogCount} exercícios</Text>
       <Text style={styles.label}>Nome</Text>
       <TextInput

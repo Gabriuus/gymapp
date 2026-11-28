@@ -22,6 +22,8 @@ export interface SyncedData {
   repos: Repos;
   /** Chama `cb` com o rótulo atual e a cada mudança de conexão, upload ou dados. */
   subscribeLabel(cb: (label: SyncLabel) => void): () => void;
+  /** Chama `cb` com a última mensagem de erro de download/upload do sync (ou null) a cada mudança de status. */
+  subscribeSyncError(cb: (message: string | null) => void): () => void;
   /** Operações locais ainda não enviadas ao servidor. */
   pendingUploads(): Promise<number>;
   /**
@@ -109,6 +111,15 @@ export async function openSyncedDataWith(deps: SyncedDataDeps, userId: string): 
         offStatus();
         offData();
       };
+    },
+    subscribeSyncError(cb) {
+      const report = () => {
+        const flow = db.currentStatus.dataFlowStatus;
+        const error = flow?.downloadError ?? flow?.uploadError;
+        cb(error ? (error.message || String(error)) : null);
+      };
+      report();
+      return db.registerListener({ statusChanged: report });
     },
     signOutAndClear(opts = {}) {
       if (clearing) return clearing;

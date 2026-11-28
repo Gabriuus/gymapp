@@ -33,3 +33,14 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 ## Banco local por usuário (revisão final do Plano 2)
 - Cada usuário tem o próprio arquivo: `treinos-<userId>.db` (o id é UUID, seguro para nome de arquivo). O `DataProvider` é montado com `key={user.id}`, então trocar de conta remonta e abre outro arquivo.
 - **Pendência aceita:** os arquivos de outros usuários ficam no aparelho até que cada um saia pela própria conta (o `signOutAndClear` só apaga o banco do usuário atual). Limpar arquivos órfãos fica para depois.
+
+## Resultado da verificação (Task 8, 2026-11-28)
+- Supabase local: migrations e 32 testes pgTAP OK.
+- Nuvem: `supabase db push --remote` aplicou as 2 migrations; a publicação `powersync` com as 8 tabelas apareceu no PowerSync.
+- Sync Rules migradas para Sync Streams (`powersync/sync-config.yaml`, edition 3, `auto_subscribe`).
+- Web (Opera/Chromium): criar conta, entrar, sincronizar e ver "Catálogo: 111 exercícios" funcionou.
+- Problemas encontrados e resolvidos:
+  - PowerSync recusava o token: faltava `authenticated` em JWT Audience (`PSYNC_S2105`).
+  - O navegador embutido do app de desenvolvimento não carrega scripts em SharedWorker; use Chrome/Opera para testar a web.
+  - PowerShell com scripts bloqueados: use `npx.cmd`/`npm.cmd`.
+- Timestamps: com edition 3 o PowerSync entrega ISO 8601 em UTC, aceito por `toCanonicalIso`. Ainda não observado com um treino real (não há tela de treino); conferir no Plano 3.

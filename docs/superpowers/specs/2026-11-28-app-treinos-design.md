@@ -1,0 +1,193 @@
+# App de Treinos — Design v1
+
+**Data:** 2026-11-28
+**Status:** aprovado no brainstorming, aguardando revisão final
+
+## 1. Objetivo
+
+Aplicativo para registrar treinos de musculação, inspirado no Hevy. Na v1 o uso é pessoal, mas a arquitetura já fica pronta para virar um produto público: todo dado pertence a um usuário, os IDs são sincronizáveis e nada fica preso a um único dispositivo.
+
+**Critério de sucesso da v1:** registrar um treino completo na academia sem internet, no Android ou no iOS, e vê-lo sincronizado na web e no histórico com gráficos e recordes corretos.
+
+## 2. Escopo
+
+### Dentro da v1
+- Treino ao vivo: exercícios, séries, carga, reps, tempo e distância
+- Rotinas (templates) e início de treino a partir delas, com pré-preenchimento pelo último desempenho
+- Timer de descanso com notificação e vibração em segundo plano (mobile)
+- Histórico de treinos, gráficos por exercício e recordes pessoais
+- Biblioteca de exercícios: catálogo global em PT-BR (~120 exercícios) e exercícios personalizados
+- Tipos de exercício: peso + reps, peso corporal ± carga, duração, distância + tempo
+- Tipos de série: normal, aquecimento, drop, falha; RPE opcional
+- Superséries
+- Offline-first com sincronização entre dispositivos
+- Plataformas: Android, iOS e web, com um único código
+
+### Fora da v1
+Feed social e seguidores; login social e magic link; modo claro; imagens e animações de exercícios; medidas corporais; calculadora de anilhas; Apple Health e Google Fit; importação de CSV do Hevy; publicação nas lojas; monetização; E2E automatizado.
+
+## 3. Stack
+
+| Camada | Escolha |
+|---|---|
+| App | Expo (React Native + React Native Web), TypeScript, Expo Router |
+| Banco local | SQLite via PowerSync (nativo no mobile; WASM na web) |
+| Sync | PowerSync Service (Cloud no plano gratuito; self-host possível) |
+| Backend | Supabase: Postgres, Auth (email + senha) e RLS |
+| Notificações | expo-notifications (notificações locais) |
+| Testes | Jest (jest-expo), React Native Testing Library, pgTAP via Supabase CLI |
+
+## 4. Arquitetura
+
+```
+Telas (Expo Router)
+   │ usa
+   ├── Domínio (TS puro: tipos, regras, cálculos)
+   ├── Serviços (timer de descanso, notificações, auth)
+   │
+   ▼ interfaces
+Repositórios: ExerciseRepo · RoutineRepo · WorkoutRepo · StatsRepo
+   │ implementado por
+   ├── Adaptador PowerSync   (produção — ÚNICO módulo que importa PowerSync)
+   └── Repositório em memória (testes)
+   ⇅ sync
+PowerSync Service ⇄ Supabase Postgres
+```
+
+**Regras de fronteira**
+- Telas e domínio nunca importam PowerSync nem o cliente Supabase de dados. Eles só usam as interfaces de repositório.
+- O domínio não tem dependências de I/O.
+- O servidor usa apenas SQL padrão do Postgres, para que o banco possa ser migrado com `pg_dump`.
+- As tabelas referenciam `user_id` como UUID simples, sem nada específico do provedor de auth.
+
+Com isso, trocar o mecanismo de sync significa reescrever apenas `src/data/powersync/`.
+
+### Estrutura de pastas
+
+```
+app/                    rotas Expo Router
+src/domain/             tipos e regras puras
+src/data/repositories/  interfaces dos repositórios
+src/data/powersync/     schema local, adaptador, conector de upload
+src/data/memory/        repositórios em memória
+src/services/           timer, notificações, auth
+src/ui/                 componentes e tema
+supabase/migrations/    schema, RLS e seed do catálogo
+supabase/tests/         testes pgTAP
+powersync/              sync rules
+```
+
+## 5. Modelo de dados
+
+Colunas comuns a todas as tabelas: `id` UUID gerado no cliente, `user_id`, `created_at` e `updated_at`.
+Unidades armazenadas: **kg, metros e segundos**. A conversão para lb acontece apenas na exibição.
+
+### Perfil e catálogo
+- **profiles**: `id` (= id do usuário no Auth), `display_name`, `unit_system` (`metric` | `imperial`), `default_rest_seconds` (padrão 90).
+- **exercises**: `user_id` (NULL = catálogo global, somente leitura), `name`, `tracking_type` (`weight_reps` | `bodyweight_reps` | `duration` | `distance_duration`), `primary_muscle`, `secondary_muscles` (lista), `equipment`, `archived_at`. Exercícios nunca são apagados, apenas arquivados.
+
+### Rotinas
+- **routines**: `name`, `notes`, `position`.
+- **routine_exercises**: `routine_id`, `exercise_id`, `position`, `superset_group` (NULL ou inteiro), `rest_seconds` (NULL = padrão do perfil), `notes`.
+- **routine_sets**: `routine_exercise_id`, `position`, `set_type`, `target_weight_kg`, `target_reps`, `target_duration_s` e `target_distance_m` (todos os alvos são opcionais).
+
+### Treinos realizados
+- **workouts**: `routine_id` (opcional), `name`, `notes`, `started_at`, `finished_at` (NULL = em andamento).
+- **workout_exercises**: `workout_id`, `exercise_id`, `position`, `superset_group`, `rest_seconds`, `notes`.
+- **workout_sets**: `workout_exercise_id`, `position`, `set_type` (`normal` | `warmup` | `drop` | `failure`), `weight_kg`, `reps`, `duration_s`, `distance_m`, `rpe`, `completed_at` (NULL = não concluída).
+
+### Regras
+- Iniciar um treino a partir de uma rotina **copia** a estrutura da rotina. Editar a rotina depois não altera treinos já registrados.
+- Os campos usados por uma série dependem do `tracking_type`:
+  - `weight_reps`: `weight_kg` ≥ 0 e `reps` obrigatórios.
+  - `bodyweight_reps`: `reps` obrigatório. `weight_kg` é opcional e representa a carga extra; um valor negativo significa assistência.
+  - `duration`: `duration_s` obrigatório. `weight_kg` é opcional.
+  - `distance_duration`: `distance_m` e `duration_s` obrigatórios.
+- `rpe` é opcional e vai de 6 a 10, em passos de 0,5. `reps`, `duration_s` e `distance_m` não podem ser negativos.
+- Só pode existir um treino em andamento por vez na UI. Se houver mais de um (vindos de dispositivos diferentes), o app mostra o mais recente no banner e lista os outros no histórico como "não finalizados".
+- **Pré-preenchimento "Anterior":** para cada exercício, usa as séries concluídas do treino finalizado mais recente que contenha esse exercício, casando pela posição da série.
+- **Recordes e gráficos não são armazenados.** São calculados por consultas no SQLite local, considerando apenas séries com `completed_at` preenchido e `set_type ≠ warmup`.
+
+### Métricas
+- **1RM estimado** (Epley): `peso × (1 + reps / 30)`. Para `reps = 1`, é o próprio peso. Calculado apenas para `weight_reps`.
+- **Volume da série:** `peso × reps` (`weight_reps`). Volume do treino é a soma das séries.
+- **Recordes por `tracking_type`:**
+  - `weight_reps`: maior carga, maior 1RM estimado e maior volume em uma série.
+  - `bodyweight_reps`: mais reps e maior carga extra.
+  - `duration`: maior duração.
+  - `distance_duration`: maior distância e melhor ritmo (s/km).
+
+## 6. Telas e fluxo
+
+Navegação por abas: **Treino · Histórico · Exercícios · Perfil**. Na web, as mesmas telas ficam centralizadas (máx. ~720px), e em telas largas as abas viram barra lateral.
+
+1. **Treino**: "Iniciar treino vazio", lista de rotinas (iniciar, criar, editar, excluir) e banner de treino em andamento.
+2. **Treino Ativo**: cabeçalho com duração, volume, nº de séries e Finalizar.
+   - Cada exercício tem uma tabela com as colunas Série | Anterior | campos do `tracking_type` | RPE | ✓.
+   - Tocar no número da série alterna o tipo (A aquecimento, D drop, F falha).
+   - Os valores do "Anterior" (ou os alvos da rotina, se não houver histórico) aparecem como placeholder. Marcar ✓ com campos vazios aceita esses valores. Se não houver valor algum, a série não é marcada e o campo obrigatório é destacado.
+   - É possível adicionar, remover e reordenar séries e exercícios, além de agrupá-los em superséries.
+   - O estado é salvo a cada alteração.
+3. **Finalizar**: tela de resumo com duração, volume e recordes batidos. Sem nenhuma série concluída, o app pergunta se quer descartar.
+4. **Histórico**: lista com data, duração, volume e nº de recordes. O detalhe permite editar, excluir e salvar como rotina.
+5. **Exercícios**: busca com filtros por músculo e equipamento, criação e arquivamento de exercício personalizado. O detalhe mostra um gráfico (1RM estimado, maior carga, volume ou reps máx.), os recordes e o histórico do exercício.
+6. **Perfil**: kg ou lb, descanso padrão, estado da sincronização e sair.
+
+Exclusões de treino e rotina pedem confirmação.
+
+## 7. Direção visual: Dark atlético
+
+Tokens iniciais (podem ser refinados na implementação):
+
+| Token | Valor |
+|---|---|
+| `bg` | `#0F1115` |
+| `surface` | `#191C22` |
+| `surfaceAlt` | `#22262E` |
+| `text` | `#E9ECF1` |
+| `textMuted` | `#8A93A3` |
+| `textFaint` | `#5D6574` |
+| `primary` | `#3478F6` (ações, série concluída, timer) |
+| `primarySoft` | `rgba(52,120,246,0.16)` (fundo da linha concluída) |
+| `warmup` | `#F5A524` |
+| `danger` | `#E5484D` |
+| `success` | `#30A46C` |
+
+Fonte: Inter (fallback do sistema), com números tabulares no timer e nas tabelas. Cantos arredondados de 16px nos cards e 8px nos controles. A v1 só tem modo escuro.
+
+## 8. Timer de descanso
+
+- Ao marcar ✓ numa série, o descanso começa com o `rest_seconds` do exercício ou o padrão do perfil. Numa supersérie, a rodada N termina quando a série N do último exercício do grupo (por `position`) é concluída. Só então o descanso começa, usando o `rest_seconds` desse último exercício.
+- O estado salvo é o horário de término (`rest_ends_at`), numa tabela **local-only** do PowerSync (`active_session`, não sincronizada), porque o timer é específico do aparelho. O tempo exibido é `rest_ends_at − agora`, então o timer sobrevive ao app ser fechado ou reiniciado.
+- No mobile, o app agenda uma notificação local com som e vibração para `rest_ends_at`. Os botões −15s e +15s reagendam a notificação, e Pular a cancela.
+- Na web, o aviso é um som e, se houver permissão, uma notificação do navegador. Com a aba em segundo plano, o aviso pode atrasar (limitação aceita).
+
+## 9. Autenticação e sincronização
+
+- **Auth:** Supabase com email e senha. O primeiro login exige internet. Depois disso, a sessão persiste e o app funciona offline.
+- **Sync rules:** um bucket por usuário (`user_id = token.sub`) e um bucket global para `exercises` com `user_id IS NULL`.
+- **Escrita:** o app grava sempre no SQLite local. O conector envia a fila de operações ao Supabase (upsert e delete por linha) quando há conexão.
+- **RLS:** cada tabela permite ler e escrever somente onde `user_id = auth.uid()`. O catálogo global é somente leitura para usuários.
+- **Conflitos:** a última escrita vence, linha a linha.
+- **Indicador de sync** com três estados: sincronizado, pendente ou offline.
+
+## 10. Tratamento de erros
+
+- **Falha transitória** (rede, timeout, 5xx): a operação permanece na fila e é reenviada.
+- **Rejeição permanente** (violação de RLS ou de constraint, erros Postgres classes 22, 23 e 42501): a operação é descartada e registrada em log, para não bloquear a fila.
+- **Validação** no domínio antes de gravar (regras da seção 5). Erros aparecem inline no campo.
+- **Recuperação de crash:** ao abrir, o app procura um treino com `finished_at` nulo e mostra o banner para continuar.
+
+## 11. Testes
+
+1. **Domínio** (Jest, TDD): 1RM, volume, recordes, validação por `tracking_type`, pré-preenchimento, gatilho do timer em supersérie, tempo restante e conversão de unidades.
+2. **Contrato dos repositórios:** uma suíte compartilhada roda contra o repositório em memória e contra o adaptador PowerSync, este com SQLite local em Node e sem servidor.
+3. **Componentes** (RNTL): tela de Treino Ativo.
+4. **Backend** (pgTAP no Supabase local): isolamento por usuário via RLS e catálogo global somente leitura.
+5. **E2E manual:** checklist nos 3 alvos, cobrindo um treino completo offline, a reconexão e o treino conferido na web.
+
+## 12. Riscos conhecidos
+
+- **SQLite via WASM na web:** depende do suporte do navegador e de configuração de bundler (Metro). Validar no início da implementação com um spike.
+- **Plano gratuito do PowerSync Cloud:** suficiente para uso pessoal. Reavaliar (ou partir para self-host) ao abrir ao público.
+- **Timer na web em segundo plano:** limitação aceita para a v1.

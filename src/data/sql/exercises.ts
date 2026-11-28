@@ -1,0 +1,65 @@
+import { normalizeSearch } from '@/domain/text';
+import type { Exercise } from '@/domain/types';
+import type { ExerciseFilter, ExerciseRepo, NewExercise } from '../repositories/types';
+import { notFound } from './errors';
+import { toExercise, type ExerciseRow } from './rows';
+import type { SqlDb, SqlParam } from './types';
+
+const collator = new Intl.Collator('pt-BR');
+const COLUMNS = 'id, user_id, name, tracking_type, primary_muscle, secondary_muscles, equipment, archived_at';
+
+export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string): ExerciseRepo {
+  const visible = '(user_id IS NULL OR user_id = ?)';
+
+  return {
+    async list(filter: ExerciseFilter = {}) {
+      const where = [visible];
+      const params: SqlParam[] = [userId];
+      if (!filter.includeArchived) where.push('archived_at IS NULL');
+      if (filter.primaryMuscle) {
+        where.push('primary_muscle = ?');
+        params.push(filter.primaryMuscle);
+      }
+      if (filter.equipment) {
+        where.push('equipment = ?');
+        params.push(filter.equipment);
+      }
+      const rows = await db.getAll<ExerciseRow>(`SELECT ${COLUMNS} FROM exercises WHERE ${where.join(' AND ')}`, params);
+      const query = filter.query ? normalizeSearch(filter.query) : '';
+      return rows
+        .map(toExercise)
+        .filter((e) => !query || normalizeSearch(e.name).includes(query))
+        .sort((a, b) => collator.compare(a.name, b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    },
+
+    async get(id) {
+      const row = await db.getOptional<ExerciseRow>(`SELECT ${COLUMNS} FROM exercises WHERE id = ? AND ${visible}`, [id, userId]);
+      return row ? toExercise(row) : null;
+    },
+
+    async create(input: NewExercise) {
+      const exercise: Exercise = {
+        id: newId(),
+        userId,
+        name: input.name,
+        trackingType: input.trackingType,
+        primaryMuscle: input.primaryMuscle,
+        secondaryMuscles: [...input.secondaryMuscles],
+        equipment: input.equipment,
+        archivedAt: null,
+      };
+      await db.execute(
+        `INSERT INTO exercises (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [exercise.id, userId, exercise.name, exercise.trackingType, exercise.primaryMuscle, JSON.stringify(exercise.secondaryMuscles), exercise.equipment, null],
+      );
+      return exercise;
+    },
+
+    async archive(id) {
+      const row = await db.getOptional<ExerciseRow>(`SELECT ${COLUMNS} FROM exercises WHERE id = ? AND ${visible}`, [id, userId]);
+      if (!row) throw notFound('Exercício', id);
+      if (row.user_id === null) throw new Error('Exercícios do catálogo não podem ser arquivados');
+      await db.execute('UPDATE exercises SET archived_at = ? WHERE id = ? AND user_id = ?', [new Date().toISOString(), id, userId]);
+    },
+  };
+}

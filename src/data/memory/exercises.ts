@@ -1,0 +1,41 @@
+import { normalizeSearch } from '@/domain/text';
+import type { Exercise } from '@/domain/types';
+import type { ExerciseFilter, ExerciseRepo, NewExercise } from '../repositories/types';
+import { clone, notFound, type MemoryStore } from './store';
+
+export function memoryExerciseRepo(store: MemoryStore): ExerciseRepo {
+  const visible = (e: Exercise) => e.userId === null || e.userId === store.userId;
+
+  return {
+    async list(filter: ExerciseFilter = {}) {
+      const query = filter.query ? normalizeSearch(filter.query) : '';
+      return clone(
+        store.exercises
+          .filter(visible)
+          .filter((e) => filter.includeArchived || e.archivedAt === null)
+          .filter((e) => !query || normalizeSearch(e.name).includes(query))
+          .filter((e) => !filter.primaryMuscle || e.primaryMuscle === filter.primaryMuscle)
+          .filter((e) => !filter.equipment || e.equipment === filter.equipment)
+          .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+      );
+    },
+
+    async get(id) {
+      const found = store.exercises.find((e) => e.id === id && visible(e));
+      return found ? clone(found) : null;
+    },
+
+    async create(input: NewExercise) {
+      const exercise: Exercise = { id: store.newId(), userId: store.userId, ...clone(input), archivedAt: null };
+      store.exercises.push(exercise);
+      return clone(exercise);
+    },
+
+    async archive(id) {
+      const found = store.exercises.find((e) => e.id === id && visible(e));
+      if (!found) throw notFound('Exercício', id);
+      if (found.userId === null) throw new Error('Exercícios do catálogo não podem ser arquivados');
+      found.archivedAt = store.now().toISOString();
+    },
+  };
+}

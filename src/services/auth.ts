@@ -16,6 +16,7 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   return result(error);
 }
 
-export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+export async function signOut(): Promise<AuthResult> {
+  const { error } = await supabase.auth.signOut();
+  return result(error);
 }

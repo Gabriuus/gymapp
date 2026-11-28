@@ -25,14 +25,22 @@ export function recordKindsFor(t: TrackingType): RecordKind[] {
   return KINDS[t];
 }
 
-function valueOf(kind: RecordKind, s: WorkoutSet): number | null {
+function valueOf(t: TrackingType, kind: RecordKind, s: WorkoutSet): number | null {
   switch (kind) {
-    case 'max_weight':
+    case 'max_weight': {
+      // Série com 0 reps não conta.
+      if (s.reps !== null && s.reps <= 0) return null;
+      if (t === 'bodyweight_reps') return s.weightKg ?? 0; // sem carga extra = 0
+      if (t === 'weight_reps' && s.reps === null) return null;
       return s.weightKg;
+    }
     case 'max_e1rm':
       return s.weightKg !== null && s.reps !== null ? estimateOneRepMax(s.weightKg, s.reps) : null;
-    case 'max_set_volume':
-      return s.weightKg !== null && s.reps !== null ? s.weightKg * s.reps : null;
+    case 'max_set_volume': {
+      if (s.weightKg === null || s.reps === null) return null;
+      const volume = s.weightKg * s.reps;
+      return volume === 0 ? null : volume;
+    }
     case 'max_reps':
       return s.reps;
     case 'max_duration':
@@ -53,7 +61,7 @@ export function computeRecords(t: TrackingType, sets: WorkoutSet[]): Records {
   for (const s of sets) {
     if (!countsForStats(s)) continue;
     for (const kind of KINDS[t]) {
-      const value = valueOf(kind, s);
+      const value = valueOf(t, kind, s);
       if (value === null) continue;
       const current = records[kind];
       if (current === undefined || isBetter(kind, value, current)) records[kind] = value;

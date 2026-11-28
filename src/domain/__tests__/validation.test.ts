@@ -44,6 +44,30 @@ describe('validateSet', () => {
   });
 });
 
+describe('validateSet: casos de borda', () => {
+  it('RPE aceita tolerância de ponto flutuante', () => {
+    const base = { ...empty, weightKg: 50, reps: 5 };
+    expect(isValid(validateSet('weight_reps', { ...base, rpe: 7.5000000001 }))).toBe(true);
+    expect(isValid(validateSet('weight_reps', { ...base, rpe: 7.51 }))).toBe(false);
+  });
+
+  it('distance_duration: zero de distância ou duração é inválido', () => {
+    expect(validateSet('distance_duration', { ...empty, distanceM: 0, durationS: 0 })).toEqual({
+      distanceM: 'Deve ser maior que zero',
+      durationS: 'Deve ser maior que zero',
+    });
+    expect(isValid(validateSet('distance_duration', { ...empty, distanceM: 1000, durationS: 300 }))).toBe(true);
+  });
+
+  it('valores não finitos são inválidos', () => {
+    for (const v of [NaN, Infinity, -Infinity]) {
+      expect(validateSet('weight_reps', { ...empty, weightKg: v, reps: v })).toEqual({ weightKg: 'Número inválido', reps: 'Número inválido' });
+      expect(validateSet('distance_duration', { ...empty, distanceM: v, durationS: v })).toEqual({ distanceM: 'Número inválido', durationS: 'Número inválido' });
+      expect(validateSet('bodyweight_reps', { ...empty, reps: 5, weightKg: v, rpe: v })).toEqual({ weightKg: 'Número inválido', rpe: 'Número inválido' });
+    }
+  });
+});
+
 describe('visibleFields', () => {
   it('lista os campos exibidos por tipo', () => {
     expect(visibleFields('weight_reps')).toEqual(['weightKg', 'reps']);

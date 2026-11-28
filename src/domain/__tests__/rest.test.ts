@@ -9,6 +9,9 @@ describe('restRemainingSeconds', () => {
     expect(restRemainingSeconds('2026-11-28T09:59:00.000Z', now)).toBe(0);
     expect(restRemainingSeconds(null, now)).toBe(0);
   });
+  it('data inválida retorna 0', () => {
+    expect(restRemainingSeconds('lixo', now)).toBe(0);
+  });
 });
 
 describe('restEndsAtFrom e adjustRestEnd', () => {
@@ -43,5 +46,38 @@ describe('restAfterCompletion', () => {
 
   it('série desconhecida retorna null', () => {
     expect(restAfterCompletion(workout, 'x', 90)).toBeNull();
+  });
+});
+
+describe('restAfterCompletion em supersérie com várias séries', () => {
+  const mk = (id: string, position: number, rest: number | null, n: number): WorkoutExercise => ({
+    id, workoutId: 'w', exerciseId: `e-${id}`, position, supersetGroup: 1, restSeconds: rest, notes: '',
+    sets: Array.from({ length: n }, (_, i) => ({
+      id: `${id}${i + 1}`, workoutExerciseId: id, position: i, setType: 'normal' as const,
+      weightKg: 50, reps: 10, durationS: null, distanceM: null, rpe: null, completedAt: null,
+    })),
+  });
+  const wk = (exercises: WorkoutExercise[]): WorkoutDetail => ({
+    id: 'w', routineId: null, name: 'T', notes: '', startedAt: '2026-11-28T09:00:00.000Z', finishedAt: null, exercises,
+  });
+
+  it('contagens iguais: A1 não dispara, B1 dispara', () => {
+    const w = wk([mk('A', 0, 60, 3), mk('B', 1, 75, 3)]);
+    expect(restAfterCompletion(w, 'A1', 90)).toBeNull();
+    expect(restAfterCompletion(w, 'B1', 90)).toBe(75);
+    expect(restAfterCompletion(w, 'A3', 90)).toBeNull();
+    expect(restAfterCompletion(w, 'B3', 90)).toBe(75);
+  });
+
+  it('irregular A(4) e B(3): a 4ª série de A dispara com o descanso de A', () => {
+    const w = wk([mk('A', 0, 60, 4), mk('B', 1, 75, 3)]);
+    expect(restAfterCompletion(w, 'A3', 90)).toBeNull();
+    expect(restAfterCompletion(w, 'B3', 90)).toBe(75);
+    expect(restAfterCompletion(w, 'A4', 90)).toBe(60);
+  });
+
+  it('irregular sem descanso próprio usa o padrão', () => {
+    const w = wk([mk('A', 0, null, 4), mk('B', 1, 75, 3)]);
+    expect(restAfterCompletion(w, 'A4', 90)).toBe(90);
   });
 });

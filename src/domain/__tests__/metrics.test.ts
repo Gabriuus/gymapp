@@ -59,4 +59,9 @@ describe('paceSecondsPerKm', () => {
     expect(paceSecondsPerKm(5000, 1500)).toBe(300);
     expect(paceSecondsPerKm(0, 100)).toBeNull();
   });
+  it('retorna null para duração ou distância zero/negativa', () => {
+    expect(paceSecondsPerKm(5000, 0)).toBeNull();
+    expect(paceSecondsPerKm(-1, 100)).toBeNull();
+    expect(paceSecondsPerKm(5000, -10)).toBeNull();
+  });
 });

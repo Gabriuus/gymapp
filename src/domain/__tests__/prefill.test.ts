@@ -8,7 +8,7 @@ const set = (over: Partial<WorkoutSet>): WorkoutSet => ({
 });
 
 describe('previousValues', () => {
-  it('usa só concluídas, ordenadas por posição', () => {
+  it('indexa pela posição entre todas as séries, com null nas não concluídas', () => {
     const values = previousValues([
       set({ position: 2, weightKg: 85, reps: 6 }),
       set({ position: 0, weightKg: 80, reps: 8 }),
@@ -16,6 +16,7 @@ describe('previousValues', () => {
     ]);
     expect(values).toEqual([
       { weightKg: 80, reps: 8, durationS: null, distanceM: null },
+      null,
       { weightKg: 85, reps: 6, durationS: null, distanceM: null },
     ]);
   });
@@ -29,6 +30,11 @@ describe('placeholderFor', () => {
     expect(placeholderFor(0, previous, target)).toEqual(previous[0]);
     expect(placeholderFor(1, previous, target)).toEqual(target);
     expect(placeholderFor(1, previous, null)).toBeNull();
+  });
+
+  it('anterior null (série não concluída) cai para o alvo', () => {
+    expect(placeholderFor(0, [null, previous[0]], target)).toEqual(target);
+    expect(placeholderFor(0, [null], null)).toBeNull();
   });
 });
 

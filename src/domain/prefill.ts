@@ -8,9 +8,14 @@ const pickValues = (s: SetValues): SetValues => ({
   distanceM: s.distanceM,
 });
 
-/** Valores do último treino, indexados pela ordem das séries concluídas. */
-export function previousValues(sets: WorkoutSet[]): SetValues[] {
-  return [...sets].filter(isCompleted).sort(byPosition).map(pickValues);
+/**
+ * Valores do último treino, indexados pela posição (rank) entre TODAS as séries do exercício.
+ * Séries não concluídas viram null, para que o índice continue casando por posição.
+ * Deve receber todas as séries do exercício anterior, concluídas ou não; passar só as
+ * concluídas desalinha os índices.
+ */
+export function previousValues(sets: WorkoutSet[]): (SetValues | null)[] {
+  return [...sets].sort(byPosition).map((s) => (isCompleted(s) ? pickValues(s) : null));
 }
 
 export function targetValues(s: RoutineSet): SetValues {
@@ -22,7 +27,7 @@ export function targetValues(s: RoutineSet): SetValues {
   };
 }
 
-export function placeholderFor(index: number, previous: SetValues[], target: SetValues | null): SetValues | null {
+export function placeholderFor(index: number, previous: (SetValues | null)[], target: SetValues | null): SetValues | null {
   return previous[index] ?? target ?? null;
 }
 

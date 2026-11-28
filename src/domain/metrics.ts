@@ -38,6 +38,6 @@ export function countCompletedSets(w: WorkoutDetail): number {
 }
 
 export function paceSecondsPerKm(distanceM: number, durationS: number): number | null {
-  if (distanceM <= 0) return null;
+  if (distanceM <= 0 || durationS <= 0) return null;
   return durationS / (distanceM / 1000);
 }

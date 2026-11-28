@@ -7,6 +7,7 @@ export function restEndsAtFrom(seconds: number, now: Date): string {
 export function restRemainingSeconds(restEndsAt: string | null, now: Date): number {
   if (restEndsAt === null) return 0;
   const ms = new Date(restEndsAt).getTime() - now.getTime();
+  if (Number.isNaN(ms)) return 0;
   return Math.max(0, Math.ceil(ms / 1000));
 }
 
@@ -17,14 +18,18 @@ export function adjustRestEnd(restEndsAt: string, deltaSeconds: number, now: Dat
 
 /**
  * Segundos de descanso a iniciar após concluir `setId`, ou null se não deve iniciar.
- * Numa supersérie, só o último exercício do grupo (por position) dispara o descanso.
+ * Numa supersérie, o descanso dispara na série de índice i do exercício que conclui a rodada:
+ * nenhum exercício posterior do grupo tem série de índice i. Assim grupos irregulares funcionam.
+ * O tempo vem do exercício da série concluída.
  */
 export function restAfterCompletion(w: WorkoutDetail, setId: string, defaultRestSeconds: number): number | null {
   const exercise = w.exercises.find((e) => e.sets.some((s) => s.id === setId));
   if (!exercise) return null;
   if (exercise.supersetGroup !== null) {
+    const index = [...exercise.sets].sort(byPosition).findIndex((s) => s.id === setId);
     const group = w.exercises.filter((e) => e.supersetGroup === exercise.supersetGroup).sort(byPosition);
-    if (group[group.length - 1].id !== exercise.id) return null;
+    const later = group.slice(group.findIndex((e) => e.id === exercise.id) + 1);
+    if (later.some((e) => e.sets.length > index)) return null;
   }
   return exercise.restSeconds ?? defaultRestSeconds;
 }

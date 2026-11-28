@@ -42,6 +42,24 @@ describe('computeRecords', () => {
     expect(records).toEqual({ max_distance: 5000, best_pace: 280 });
   });
 
+  it('série com 0 reps não conta para max_weight, 1RM nem volume', () => {
+    expect(computeRecords('weight_reps', [set({ weightKg: 200, reps: 0 })])).toEqual({});
+    expect(computeRecords('weight_reps', [set({ weightKg: 100, reps: 0 }), set({ weightKg: 60, reps: 5 })]).max_weight).toBe(60);
+  });
+
+  it('max_set_volume ignora volume 0', () => {
+    expect(computeRecords('weight_reps', [set({ weightKg: 0, reps: 10 })]).max_set_volume).toBeUndefined();
+  });
+
+  it('bodyweight_reps: peso nulo vale 0 e compete com assistência negativa', () => {
+    const records = computeRecords('bodyweight_reps', [set({ reps: 10 }), set({ reps: 12, weightKg: -20 })]);
+    expect(records).toEqual({ max_reps: 12, max_weight: 0 });
+  });
+
+  it('bodyweight_reps: série com 0 reps não conta para max_weight', () => {
+    expect(computeRecords('bodyweight_reps', [set({ reps: 0, weightKg: 30 })]).max_weight).toBeUndefined();
+  });
+
   it('sem séries válidas retorna objeto vazio', () => {
     expect(computeRecords('duration', [set({ durationS: 60, completedAt: null })])).toEqual({});
   });
@@ -56,6 +74,19 @@ describe('newRecords', () => {
 
   it('não aponta recorde na primeira vez que o exercício é feito', () => {
     expect(newRecords('weight_reps', [], [set({ weightKg: 80, reps: 8 })])).toEqual([]);
+  });
+
+  it('bodyweight_reps: carga extra supera peso corporal puro', () => {
+    expect(newRecords('bodyweight_reps', [set({ reps: 10 })], [set({ reps: 8, weightKg: 10 })])).toContain('max_weight');
+  });
+
+  it('empate não é recorde (maior é melhor)', () => {
+    expect(newRecords('weight_reps', [set({ weightKg: 80, reps: 8 })], [set({ weightKg: 80, reps: 8 })])).toEqual([]);
+  });
+
+  it('empate não é recorde (menor é melhor)', () => {
+    const s = [set({ distanceM: 5000, durationS: 1500 })];
+    expect(newRecords('distance_duration', s, s)).toEqual([]);
   });
 
   it('ritmo menor é recorde', () => {

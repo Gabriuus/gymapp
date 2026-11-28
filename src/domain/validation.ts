@@ -28,21 +28,44 @@ export function visibleFields(t: TrackingType): SetField[] {
   return VISIBLE[t];
 }
 
+const ZERO_MESSAGE = 'Deve ser maior que zero';
+const INVALID_NUMBER = 'Número inválido';
+
 export function validateSet(t: TrackingType, input: SetInput): SetErrors {
   const errors: SetErrors = {};
+  // Marca campos não finitos como inválidos; retorna false para pular as demais checagens do campo.
+  const finiteOk = (field: SetField): boolean => {
+    const value = input[field];
+    if (value !== null && !Number.isFinite(value)) {
+      errors[field] = INVALID_NUMBER;
+      return false;
+    }
+    return true;
+  };
+
   for (const field of REQUIRED[t]) {
     if (input[field] === null) errors[field] = 'Obrigatório';
   }
-  if (input.weightKg !== null && input.weightKg < 0 && t !== 'bodyweight_reps') {
+  if (finiteOk('weightKg') && input.weightKg !== null && input.weightKg < 0 && t !== 'bodyweight_reps') {
     errors.weightKg = 'Não pode ser negativo';
   }
-  if (input.reps !== null && (input.reps < 0 || !Number.isInteger(input.reps))) {
+  if (finiteOk('reps') && input.reps !== null && (input.reps < 0 || !Number.isInteger(input.reps))) {
     errors.reps = 'Use um número inteiro ≥ 0';
   }
-  if (input.distanceM !== null && input.distanceM < 0) errors.distanceM = 'Não pode ser negativa';
-  if (input.durationS !== null && input.durationS < 0) errors.durationS = 'Não pode ser negativo';
-  if (input.rpe !== null && (input.rpe < 6 || input.rpe > 10 || !Number.isInteger(input.rpe * 2))) {
-    errors.rpe = 'RPE entre 6 e 10, de 0,5 em 0,5';
+  const mustBePositive = t === 'distance_duration';
+  if (finiteOk('distanceM') && input.distanceM !== null) {
+    if (input.distanceM < 0) errors.distanceM = 'Não pode ser negativa';
+    else if (mustBePositive && input.distanceM === 0) errors.distanceM = ZERO_MESSAGE;
+  }
+  if (finiteOk('durationS') && input.durationS !== null) {
+    if (input.durationS < 0) errors.durationS = 'Não pode ser negativo';
+    else if (mustBePositive && input.durationS === 0) errors.durationS = ZERO_MESSAGE;
+  }
+  if (finiteOk('rpe') && input.rpe !== null) {
+    const halfSteps = input.rpe * 2;
+    if (input.rpe < 6 || input.rpe > 10 || Math.abs(halfSteps - Math.round(halfSteps)) >= 1e-9) {
+      errors.rpe = 'RPE entre 6 e 10, de 0,5 em 0,5';
+    }
   }
   return errors;
 }

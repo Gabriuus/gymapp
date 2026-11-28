@@ -15,7 +15,8 @@
  * - **Ids.** UUIDs gerados no cliente. Desempates por id usam ordem binária (código de unidade),
  *   como `ORDER BY id` com collation binária.
  * - **Patches.** Numa chave de patch, `undefined` (ou ausente) = manter o valor atual;
- *   `null` = limpar (só para campos anuláveis).
+ *   `null` = limpar (só para campos anuláveis). Chaves fora do tipo do patch (ex.: `id`, ids de
+ *   pais, listas de filhos) são ignoradas, mesmo que cheguem em runtime por um objeto não literal.
  * - **Ids desconhecidos.** `get*` devolve `null`. `delete` de treino e de rotina é idempotente
  *   (não lança). As demais mutações que miram um registro rejeitam se ele não existir ou não
  *   for visível ao usuário.

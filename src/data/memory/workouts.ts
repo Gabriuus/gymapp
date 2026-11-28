@@ -10,6 +10,13 @@ import {
 import type { WorkoutRepo } from '../repositories/types';
 import { applyPatch, clone, compareDesc, notFound, type MemoryStore } from './store';
 
+// Chaves aplicáveis por patch; qualquer outra (id, pais, filhos) é ignorada.
+const WORKOUT_PATCH_KEYS = ['name', 'notes', 'startedAt', 'finishedAt'] as const;
+const EXERCISE_PATCH_KEYS = ['position', 'supersetGroup', 'restSeconds', 'notes'] as const;
+const SET_PATCH_KEYS = [
+  'position', 'setType', 'weightKg', 'reps', 'durationS', 'distanceM', 'rpe', 'completedAt',
+] as const;
+
 const summary = ({ id, routineId, name, notes, startedAt, finishedAt }: WorkoutDetail): Workout => ({
   id, routineId, name, notes, startedAt, finishedAt,
 });
@@ -113,7 +120,7 @@ export function memoryWorkoutRepo(store: MemoryStore): WorkoutRepo {
     },
 
     async update(id, patch) {
-      applyPatch(findWorkout(id), patch);
+      applyPatch(findWorkout(id), patch, WORKOUT_PATCH_KEYS);
       store.changed();
     },
 
@@ -131,7 +138,7 @@ export function memoryWorkoutRepo(store: MemoryStore): WorkoutRepo {
     },
 
     async updateExercise(id, patch) {
-      applyPatch(findExercise(id).exercise, patch);
+      applyPatch(findExercise(id).exercise, patch, EXERCISE_PATCH_KEYS);
       store.changed();
     },
 
@@ -150,7 +157,7 @@ export function memoryWorkoutRepo(store: MemoryStore): WorkoutRepo {
     },
 
     async updateSet(id, patch) {
-      applyPatch(findSet(id).set, patch);
+      applyPatch(findSet(id).set, patch, SET_PATCH_KEYS);
       store.changed();
     },
 

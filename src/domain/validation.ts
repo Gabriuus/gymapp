@@ -30,6 +30,13 @@ export function visibleFields(t: TrackingType): SetField[] {
 
 const ZERO_MESSAGE = 'Deve ser maior que zero';
 const INVALID_NUMBER = 'Número inválido';
+const INTEGER_MESSAGE = 'Use um número inteiro ≥ 0';
+const TOO_HIGH = 'Valor alto demais';
+// Limites das colunas: weight_kg numeric(7,2), distance_m numeric(9,2); reps e duration_s integer.
+const MAX_WEIGHT_EXCLUSIVE = 100000;
+const MAX_DISTANCE_EXCLUSIVE = 10000000;
+const MAX_REPS = 100000;
+const MAX_DURATION_S = 604800; // uma semana
 
 export function validateSet(t: TrackingType, input: SetInput): SetErrors {
   const errors: SetErrors = {};
@@ -46,19 +53,24 @@ export function validateSet(t: TrackingType, input: SetInput): SetErrors {
   for (const field of REQUIRED[t]) {
     if (input[field] === null) errors[field] = 'Obrigatório';
   }
-  if (finiteOk('weightKg') && input.weightKg !== null && input.weightKg < 0 && t !== 'bodyweight_reps') {
-    errors.weightKg = 'Não pode ser negativo';
+  if (finiteOk('weightKg') && input.weightKg !== null) {
+    if (Math.abs(input.weightKg) >= MAX_WEIGHT_EXCLUSIVE) errors.weightKg = TOO_HIGH;
+    else if (input.weightKg < 0 && t !== 'bodyweight_reps') errors.weightKg = 'Não pode ser negativo';
   }
-  if (finiteOk('reps') && input.reps !== null && (input.reps < 0 || !Number.isInteger(input.reps))) {
-    errors.reps = 'Use um número inteiro ≥ 0';
+  if (finiteOk('reps') && input.reps !== null) {
+    if (input.reps < 0 || !Number.isInteger(input.reps)) errors.reps = INTEGER_MESSAGE;
+    else if (input.reps > MAX_REPS) errors.reps = TOO_HIGH;
   }
   const mustBePositive = t === 'distance_duration';
   if (finiteOk('distanceM') && input.distanceM !== null) {
     if (input.distanceM < 0) errors.distanceM = 'Não pode ser negativa';
+    else if (input.distanceM >= MAX_DISTANCE_EXCLUSIVE) errors.distanceM = TOO_HIGH;
     else if (mustBePositive && input.distanceM === 0) errors.distanceM = ZERO_MESSAGE;
   }
   if (finiteOk('durationS') && input.durationS !== null) {
     if (input.durationS < 0) errors.durationS = 'Não pode ser negativo';
+    else if (!Number.isInteger(input.durationS)) errors.durationS = INTEGER_MESSAGE;
+    else if (input.durationS > MAX_DURATION_S) errors.durationS = TOO_HIGH;
     else if (mustBePositive && input.durationS === 0) errors.durationS = ZERO_MESSAGE;
   }
   if (finiteOk('rpe') && input.rpe !== null) {

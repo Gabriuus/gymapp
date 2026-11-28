@@ -25,6 +25,8 @@ export function recordKindsFor(t: TrackingType): RecordKind[] {
   return KINDS[t];
 }
 
+const positive = (v: number | null): number | null => (v !== null && v > 0 ? v : null);
+
 function valueOf(t: TrackingType, kind: RecordKind, s: WorkoutSet): number | null {
   switch (kind) {
     case 'max_weight': {
@@ -42,11 +44,11 @@ function valueOf(t: TrackingType, kind: RecordKind, s: WorkoutSet): number | nul
       return volume === 0 ? null : volume;
     }
     case 'max_reps':
-      return s.reps;
+      return positive(s.reps);
     case 'max_duration':
-      return s.durationS;
+      return positive(s.durationS);
     case 'max_distance':
-      return s.distanceM;
+      return positive(s.distanceM);
     case 'best_pace':
       return s.distanceM !== null && s.durationS !== null ? paceSecondsPerKm(s.distanceM, s.durationS) : null;
   }

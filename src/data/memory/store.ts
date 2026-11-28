@@ -17,11 +17,11 @@ export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 export const compareAsc = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 export const compareDesc = (a: string, b: string): number => compareAsc(b, a);
 
-/** Aplica um patch: chaves `undefined` são ignoradas, `null` limpa. */
-export function applyPatch<T extends object>(target: T, patch: Partial<T>): void {
-  for (const key of Object.keys(patch) as (keyof T)[]) {
+/** Aplica um patch: só as chaves de `allowed`; `undefined` é ignorado, `null` limpa. */
+export function applyPatch<T extends object>(target: T, patch: Partial<T>, allowed: readonly (keyof T)[]): void {
+  for (const key of allowed) {
     const value = patch[key];
-    if (value !== undefined) target[key] = clone(value) as T[keyof T];
+    if (value !== undefined) target[key] = clone(value) as T[typeof key];
   }
 }
 

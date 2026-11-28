@@ -68,6 +68,32 @@ describe('validateSet: casos de borda', () => {
   });
 });
 
+describe('validateSet: inteiros e limites das colunas', () => {
+  it('durationS deve ser inteiro', () => {
+    expect(validateSet('duration', { ...empty, durationS: 1.5 })).toEqual({ durationS: 'Use um número inteiro ≥ 0' });
+    expect(validateSet('distance_duration', { ...empty, distanceM: 100, durationS: 0.5 })).toEqual({ durationS: 'Use um número inteiro ≥ 0' });
+    expect(isValid(validateSet('duration', { ...empty, durationS: 60 }))).toBe(true);
+  });
+
+  it('distance_duration: duração 0 continua exigindo > 0', () => {
+    expect(validateSet('distance_duration', { ...empty, distanceM: 100, durationS: 0 })).toEqual({ durationS: 'Deve ser maior que zero' });
+  });
+
+  it('rejeita valores acima do limite da coluna', () => {
+    const high = 'Valor alto demais';
+    expect(validateSet('weight_reps', { ...empty, weightKg: 100000, reps: 5 })).toEqual({ weightKg: high });
+    expect(validateSet('bodyweight_reps', { ...empty, weightKg: -100000, reps: 5 })).toEqual({ weightKg: high });
+    expect(validateSet('weight_reps', { ...empty, weightKg: 99999.99, reps: 100001 })).toEqual({ reps: high });
+    expect(validateSet('distance_duration', { ...empty, distanceM: 10000000, durationS: 60 })).toEqual({ distanceM: high });
+    expect(validateSet('duration', { ...empty, durationS: 604801 })).toEqual({ durationS: high });
+  });
+
+  it('aceita os valores nos limites', () => {
+    expect(isValid(validateSet('weight_reps', { ...empty, weightKg: 99999.99, reps: 100000 }))).toBe(true);
+    expect(isValid(validateSet('distance_duration', { ...empty, distanceM: 9999999.99, durationS: 604800 }))).toBe(true);
+  });
+});
+
 describe('visibleFields', () => {
   it('lista os campos exibidos por tipo', () => {
     expect(visibleFields('weight_reps')).toEqual(['weightKg', 'reps']);

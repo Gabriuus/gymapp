@@ -95,3 +95,18 @@ describe('newRecords', () => {
     expect(newRecords('distance_duration', previous, current)).toEqual(['best_pace']);
   });
 });
+
+describe('recordes ignoram valores não positivos', () => {
+  it('max_reps, max_duration e max_distance retornam nada para 0', () => {
+    expect(computeRecords('bodyweight_reps', [set({ reps: 0 })])).not.toHaveProperty('max_reps');
+    expect(computeRecords('duration', [set({ durationS: 0 })])).toEqual({});
+    expect(computeRecords('distance_duration', [set({ distanceM: 0, durationS: 0 })])).not.toHaveProperty('max_distance');
+  });
+
+  it('newRecords não marca recorde quando o melhor anterior era 0', () => {
+    expect(newRecords('duration', [set({ durationS: 0 })], [set({ durationS: 30 })])).toEqual([]);
+    expect(newRecords('bodyweight_reps', [set({ reps: 0 })], [set({ reps: 5 })])).not.toContain('max_reps');
+    expect(newRecords('distance_duration', [set({ distanceM: 0, durationS: 60 })], [set({ distanceM: 100, durationS: 60 })])).not.toContain('max_distance');
+  });
+});
+

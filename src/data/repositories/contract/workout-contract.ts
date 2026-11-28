@@ -98,6 +98,25 @@ export function describeWorkoutContract(name: string, makeRepos: ReposFactory) {
       });
     });
 
+    describe('whitelist de patch', () => {
+      it('updateSet ignora chaves desconhecidas (id, workoutExerciseId)', async () => {
+        const w = await repos.workouts.start({ name: 'T', routineId: null, exercises: [{ exerciseId: BENCH_ID, sets: [{ reps: 5 }] }] });
+        const set = w.exercises[0].sets[0];
+        const patch = { id: 'x', workoutExerciseId: 'y', reps: 9 };
+        await repos.workouts.updateSet(set.id, patch);
+        const got = (await repos.workouts.get(w.id))?.exercises[0].sets[0];
+        expect([got?.id, got?.workoutExerciseId, got?.reps]).toEqual([set.id, w.exercises[0].id, 9]);
+      });
+
+      it('update ignora chaves desconhecidas (id, exercises)', async () => {
+        const w = await repos.workouts.start({ name: 'T', routineId: null, exercises: [{ exerciseId: BENCH_ID, sets: [{}] }] });
+        const patch = { id: 'x', exercises: [], name: 'n' };
+        await repos.workouts.update(w.id, patch);
+        const got = await repos.workouts.get(w.id);
+        expect([got?.id, got?.exercises.length, got?.name]).toEqual([w.id, 1, 'n']);
+      });
+    });
+
     describe('ids desconhecidos', () => {
       it('mutações sobre um alvo inexistente rejeitam', async () => {
         await expect(repos.workouts.update('nao-existe', { name: 'x' })).rejects.toThrow();

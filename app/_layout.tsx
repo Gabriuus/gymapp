@@ -1,3 +1,4 @@
+import '@azure/core-asynciterator-polyfill';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '@/ui/theme';

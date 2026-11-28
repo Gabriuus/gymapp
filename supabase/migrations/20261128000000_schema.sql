@@ -112,9 +112,11 @@ create table public.workouts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (finished_at is null or finished_at >= started_at),
-  unique (id, user_id),
-  -- "set null (routine_id)" (Postgres 15+): só routine_id vira null; user_id é not null.
-  foreign key (routine_id, user_id) references public.routines (id, user_id) on delete set null (routine_id)
+  unique (id, user_id)
+  -- routine_id é uma referência solta, sem FK: um dispositivo offline pode enviar um treino
+  -- iniciado a partir de uma rotina que outro dispositivo já apagou, e o treino já copia a
+  -- estrutura da rotina. Uma FK faria esse upload falhar (ou exigiria apagar o vínculo).
+  -- O app trata routine_id como informativo: pode apontar para uma rotina inexistente.
 );
 create index workouts_user_id_idx on public.workouts (user_id);
 create index workouts_routine_id_idx on public.workouts (routine_id);
@@ -165,6 +167,11 @@ grant select, insert, update, delete on
   public.routines, public.routine_exercises, public.routine_sets,
   public.workouts, public.workout_exercises, public.workout_sets
   to authenticated;
+revoke truncate, references, trigger on
+  public.profiles, public.exercises,
+  public.routines, public.routine_exercises, public.routine_sets,
+  public.workouts, public.workout_exercises, public.workout_sets
+  from authenticated;
 revoke all on
   public.profiles, public.exercises,
   public.routines, public.routine_exercises, public.routine_sets,
@@ -225,6 +232,20 @@ create policy workout_exercises_owner on public.workout_exercises for all to aut
         and (e.user_id is null or e.user_id = (select auth.uid()))
     )
   );
+
+-- Catálogo global nunca é apagado ------------------------------------------------
+-- RLS já bloqueia usuários; isto protege contra delete direto (superusuário, migrações).
+-- Linhas de usuário (user_id não nulo) seguem apagáveis, inclusive na exclusão da conta.
+create or replace function public.prevent_global_exercise_delete() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if old.user_id is null then
+    raise exception 'exercícios do catálogo global devem ser arquivados, não apagados';
+  end if;
+  return old;
+end $$;
+create trigger exercises_no_global_delete before delete on public.exercises
+  for each row execute function public.prevent_global_exercise_delete();
 
 -- updated_at automático ---------------------------------------------------------
 do $$

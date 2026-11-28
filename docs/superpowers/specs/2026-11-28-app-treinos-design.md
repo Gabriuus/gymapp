@@ -79,7 +79,7 @@ powersync/              sync rules
 
 ## 5. Modelo de dados
 
-Colunas comuns a todas as tabelas: `id` UUID gerado no cliente, `user_id`, `created_at` e `updated_at`.
+Colunas comuns a todas as tabelas: `id` UUID gerado no cliente, `user_id`, `created_at` e `updated_at`. Exceção: `profiles` usa `id` (o id do usuário no Auth) no lugar de `user_id`.
 Unidades armazenadas: **kg, metros e segundos**. A conversão para lb acontece apenas na exibição.
 
 ### Perfil e catálogo
@@ -92,7 +92,7 @@ Unidades armazenadas: **kg, metros e segundos**. A conversão para lb acontece a
 - **routine_sets**: `routine_exercise_id`, `position`, `set_type`, `target_weight_kg`, `target_reps`, `target_duration_s` e `target_distance_m` (todos os alvos são opcionais).
 
 ### Treinos realizados
-- **workouts**: `routine_id` (opcional), `name`, `notes`, `started_at`, `finished_at` (NULL = em andamento).
+- **workouts**: `routine_id` (opcional; referência informativa, sem FK: pode apontar para uma rotina já apagada, e a UI trata assim), `name`, `notes`, `started_at`, `finished_at` (NULL = em andamento).
 - **workout_exercises**: `workout_id`, `exercise_id`, `position`, `superset_group`, `rest_seconds`, `notes`.
 - **workout_sets**: `workout_exercise_id`, `position`, `set_type` (`normal` | `warmup` | `drop` | `failure`), `weight_kg`, `reps`, `duration_s`, `distance_m`, `rpe`, `completed_at` (NULL = não concluída).
 
@@ -102,15 +102,16 @@ Unidades armazenadas: **kg, metros e segundos**. A conversão para lb acontece a
   - `weight_reps`: `weight_kg` ≥ 0 e `reps` obrigatórios.
   - `bodyweight_reps`: `reps` obrigatório. `weight_kg` é opcional e representa a carga extra; um valor negativo significa assistência.
   - `duration`: `duration_s` obrigatório. `weight_kg` é opcional.
-  - `distance_duration`: `distance_m` e `duration_s` obrigatórios.
+  - `distance_duration`: `distance_m` > 0 e `duration_s` > 0 obrigatórios; `duration_s` é um número inteiro de segundos.
 - `rpe` é opcional e vai de 6 a 10, em passos de 0,5. `reps`, `duration_s` e `distance_m` não podem ser negativos.
 - Só pode existir um treino em andamento por vez na UI. Se houver mais de um (vindos de dispositivos diferentes), o app mostra o mais recente no banner e lista os outros no histórico como "não finalizados".
-- **Pré-preenchimento "Anterior":** para cada exercício, usa o treino finalizado mais recente que contenha esse exercício, casando pela posição da série entre todas as séries dele. Uma série do treino anterior que não foi concluída não gera valor "Anterior" e cai para o alvo da rotina.
+- **Pré-preenchimento "Anterior":** para cada exercício, usa o treino finalizado mais recente em que o exercício tem ao menos uma série concluída, considerando só a primeira ocorrência do exercício nesse treino e casando pela posição da série entre todas as séries dele. Uma série do treino anterior que não foi concluída não gera valor "Anterior" e cai para o alvo da rotina.
 - **Recordes e gráficos não são armazenados.** São calculados por consultas no SQLite local, considerando apenas séries com `completed_at` preenchido e `set_type ≠ warmup`.
 
 ### Métricas
 - **1RM estimado** (Epley): `peso × (1 + reps / 30)`. Para `reps = 1`, é o próprio peso. Calculado apenas para `weight_reps`.
 - **Volume da série:** `peso × reps` (`weight_reps`). Volume do treino é a soma das séries.
+- Recordes consideram só séries concluídas, que não sejam aquecimento, com valores > 0.
 - **Recordes por `tracking_type`:** série com 0 reps não conta para recordes. Em `bodyweight_reps`, sem carga extra vale 0.
   - `weight_reps`: maior carga, maior 1RM estimado e maior volume em uma série.
   - `bodyweight_reps`: mais reps e maior carga extra.

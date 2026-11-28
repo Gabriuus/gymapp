@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(24);
 
 -- Setup como superusuário ------------------------------------------------------
 -- A = 1111..., B = 2222...
@@ -85,27 +85,36 @@ select throws_ok(
   '42501', 'new row violates row-level security policy for table "exercises"',
   'não transforma exercício próprio em global');
 
+-- 12, 13: routine_id é referência solta; apagar a rotina não mexe no treino
+select lives_ok(
+  $$ delete from public.routines where id = 'bbbbbbbb-0000-4000-8000-000000000010' $$,
+  'apaga a rotina de origem de um treino');
+select is(
+  (select routine_id from public.workouts where id = 'bbbbbbbb-0000-4000-8000-000000000001'),
+  'bbbbbbbb-0000-4000-8000-000000000010'::uuid,
+  'treino mantém routine_id apontando para a rotina apagada');
+
 -- Usuário B --------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}';
 
--- 12, 13
+-- 14, 15
 select is((select count(*)::int from public.workout_sets), 0, 'não lê séries de outro usuário');
 select is((select count(*)::int from public.profiles), 1, 'só vê o próprio perfil');
 
--- 14: FK composta (workout_id, user_id) não acha (treino de A, B)
+-- 16: FK composta (workout_id, user_id) não acha (treino de A, B)
 select throws_ok(
   $$ insert into public.workout_exercises (id, user_id, workout_id, exercise_id, position)
      values (gen_random_uuid(), '22222222-2222-4222-8222-222222222222', 'bbbbbbbb-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 0) $$,
   '23503', null, 'não pendura exercício no treino de outro usuário');
 
--- 15: política exige exercício global ou próprio
+-- 17: política exige exercício global ou próprio
 select throws_ok(
   $$ insert into public.workout_exercises (id, user_id, workout_id, exercise_id, position)
      values (gen_random_uuid(), '22222222-2222-4222-8222-222222222222', 'cccccccc-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000002', 0) $$,
   '42501', 'new row violates row-level security policy for table "workout_exercises"',
   'não usa exercício privado de outro usuário');
 
--- 16, 17
+-- 18, 19
 with u as (update public.workout_sets set reps = 99 where id = 'bbbbbbbb-0000-4000-8000-000000000003' returning 1)
 select is(count(*)::int, 0, 'não altera séries de outro usuário') from u;
 with d as (delete from public.workout_sets where id = 'bbbbbbbb-0000-4000-8000-000000000003' returning 1)
@@ -114,7 +123,7 @@ select is(count(*)::int, 0, 'não apaga séries de outro usuário') from d;
 -- Usuário A de novo --------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}';
 
--- 18
+-- 20
 select is(
   (select reps from public.workout_sets where id = 'bbbbbbbb-0000-4000-8000-000000000003'),
   8, 'série de A continua intacta');
@@ -122,7 +131,20 @@ select is(
 -- Superusuário: exclusão da conta ----------------------------------------------
 reset role;
 
--- 19, 20
+-- 21: grants apertados
+select ok(
+  not has_table_privilege('authenticated', 'public.workouts', 'truncate')
+  and not has_table_privilege('authenticated', 'public.workouts', 'references')
+  and not has_table_privilege('authenticated', 'public.workouts', 'trigger'),
+  'authenticated não tem truncate, references nem trigger');
+
+-- 22: catálogo global não pode ser apagado nem pelo superusuário
+select throws_ok(
+  $$ delete from public.exercises where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$,
+  'P0001', 'exercícios do catálogo global devem ser arquivados, não apagados',
+  'delete de exercício global falha');
+
+-- 23, 24
 select lives_ok(
   $$ delete from auth.users where id = '11111111-1111-4111-8111-111111111111' $$,
   'excluir a conta apaga os dados em cascata, inclusive exercícios referenciados');

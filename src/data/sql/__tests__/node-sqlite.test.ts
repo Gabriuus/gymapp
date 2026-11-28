@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { TABLES } from '@/data/sql/schema-def';
+import { LOCAL_ONLY_TABLES, TABLES } from '@/data/sql/schema-def';
 import { createNodeSqliteDb } from '@/data/sql/testing/node-sqlite';
 
 const tick = () => new Promise((r) => setTimeout(r, 10));
@@ -8,7 +8,7 @@ describe('createNodeSqliteDb', () => {
   it('cria todas as tabelas do schema', async () => {
     const db = createNodeSqliteDb();
     const rows = await db.getAll<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
-    expect(rows.map((r) => r.name)).toEqual(Object.keys(TABLES).sort());
+    expect(rows.map((r) => r.name)).toEqual([...Object.keys(TABLES), ...Object.keys(LOCAL_ONLY_TABLES)].sort());
   });
 
   it('executa, consulta e devolve objetos simples', async () => {

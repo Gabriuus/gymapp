@@ -2,6 +2,7 @@ import { newId as defaultNewId } from '@/domain/id';
 import type { Repos } from '../repositories/types';
 import { sqlExerciseRepo } from './exercises';
 import { sqlProfileRepo } from './profile';
+import { sqlRestTimerRepo } from './rest-timer';
 import { sqlRoutineRepo } from './routines';
 import { sqlStatsRepo } from './stats';
 import type { SqlDb } from './types';
@@ -23,6 +24,7 @@ export function createSqlRepos(opts: SqlReposOptions): Repos {
     workouts: sqlWorkoutRepo(opts.db, opts.userId, newId, now),
     stats: sqlStatsRepo(opts.db, opts.userId),
     profile: sqlProfileRepo(opts.db, opts.userId),
+    restTimer: sqlRestTimerRepo(opts.db),
     subscribe: (listener) => opts.db.onChange(listener),
   };
 }

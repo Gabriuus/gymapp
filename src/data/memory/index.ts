@@ -3,6 +3,7 @@ import type { Exercise } from '@/domain/types';
 import type { Repos } from '../repositories/types';
 import { memoryExerciseRepo } from './exercises';
 import { memoryProfileRepo } from './profile';
+import { memoryRestTimerRepo } from './rest-timer';
 import { memoryRoutineRepo } from './routines';
 import { memoryStatsRepo } from './stats';
 import { clone, type MemoryStore } from './store';
@@ -34,6 +35,7 @@ export function createMemoryRepos(opts: MemoryReposOptions): Repos {
     workouts: memoryWorkoutRepo(store),
     stats: memoryStatsRepo(store),
     profile: memoryProfileRepo(store),
+    restTimer: memoryRestTimerRepo(store),
     subscribe(listener) {
       const entry = () => listener();
       listeners.add(entry);

@@ -36,6 +36,17 @@ export const TABLES = {
 
 export type TableName = keyof typeof TABLES;
 
+/**
+ * Tabelas só locais (PowerSync `localOnly`): nunca sobem nem descem no sync. Ficam fora de
+ * `TABLES` para que o upload, a paridade com o servidor e o schema sincronizado nem as vejam.
+ * `active_session` tem uma linha só (id fixo): o descanso em andamento deste aparelho (spec §8).
+ */
+export const LOCAL_ONLY_TABLES = {
+  active_session: { workout_id: 'text', rest_ends_at: 'text' },
+} as const satisfies Record<string, TableDef>;
+
+export type LocalTableName = keyof typeof LOCAL_ONLY_TABLES;
+
 /** Índices locais (as consultas do app rodam no SQLite do aparelho). */
 export const INDEXES: Partial<Record<TableName, Record<string, string[]>>> = {
   exercises: { by_user: ['user_id'] },

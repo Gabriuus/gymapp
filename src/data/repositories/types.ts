@@ -172,12 +172,29 @@ export interface ProfileRepo {
   update(patch: Partial<Profile>): Promise<void>;
 }
 
+/** Descanso em andamento NESTE aparelho (tabela local-only, nunca sincronizada; spec §8). */
+export interface RestTimerState {
+  workoutId: string;
+  /** Fim do descanso, ISO canônico. O tempo exibido é `restEndsAt − agora`. */
+  restEndsAt: string;
+}
+
+export interface RestTimerRepo {
+  /** Descanso atual, ou null. */
+  get(): Promise<RestTimerState | null>;
+  /** Substitui o descanso atual (há no máximo um por aparelho). Rejeita `restEndsAt` inválido sem alterar nada. */
+  set(state: RestTimerState): Promise<void>;
+  /** Remove o descanso. Idempotente. */
+  clear(): Promise<void>;
+}
+
 export interface Repos {
   exercises: ExerciseRepo;
   routines: RoutineRepo;
   workouts: WorkoutRepo;
   stats: StatsRepo;
   profile: ProfileRepo;
+  restTimer: RestTimerRepo;
   /**
    * Registra `listener`, chamado depois de toda mutação bem-sucedida em qualquer repositório.
    * Pode haver notificações extras (ex.: delete idempotente sem efeito) e um adaptador pode

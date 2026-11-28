@@ -1,5 +1,5 @@
 import type { AbstractPowerSyncDatabase } from '@powersync/common';
-import { TABLES } from '../sql/schema-def';
+import { LOCAL_ONLY_TABLES, TABLES } from '../sql/schema-def';
 import type { SqlDb, SqlExecutor, SqlParam } from '../sql/types';
 
 /** O que `AbstractPowerSyncDatabase` e o `Transaction` do PowerSync têm em comum. */
@@ -17,7 +17,8 @@ const wrap = (q: Queryable): SqlExecutor => ({
   getOptional: <T>(sql: string, params: SqlParam[] = []) => q.getOptional<T>(sql, params),
 });
 
-const WATCHED_TABLES = Object.keys(TABLES);
+/** Sincronizadas + local-only: o timer de descanso também precisa acordar o `useLiveQuery`. */
+const WATCHED_TABLES = [...Object.keys(TABLES), ...Object.keys(LOCAL_ONLY_TABLES)];
 
 /** `SqlDb` sobre o PowerSync. `writeTransaction` do PowerSync faz commit ao resolver e rollback ao rejeitar. */
 export function powerSyncSqlDb(db: AbstractPowerSyncDatabase): SqlDb {

@@ -1,7 +1,7 @@
 // Só para testes em Node (`/** @jest-environment node */`). Nunca importar no app.
 import { DatabaseSync } from 'node:sqlite';
 import type { Exercise } from '@/domain/types';
-import { INDEXES, TABLES } from '../schema-def';
+import { INDEXES, LOCAL_ONLY_TABLES, TABLES } from '../schema-def';
 import type { SqlDb, SqlExecutor, SqlParam } from '../types';
 
 export interface NodeSqliteOptions {
@@ -22,7 +22,7 @@ export interface NodeSqliteDb extends SqlDb {
  */
 export function createNodeSqliteDb(opts: NodeSqliteOptions = {}): NodeSqliteDb {
   const db = new DatabaseSync(':memory:');
-  for (const [table, columns] of Object.entries(TABLES)) {
+  for (const [table, columns] of [...Object.entries(TABLES), ...Object.entries(LOCAL_ONLY_TABLES)]) {
     const cols = Object.entries(columns).map(([name, type]) => `${name} ${type.toUpperCase()}`);
     db.exec(`CREATE TABLE ${table} (id TEXT PRIMARY KEY NOT NULL, ${cols.join(', ')})`);
   }

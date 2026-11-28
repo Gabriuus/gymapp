@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TABLES } from '@/data/sql/schema-def';
+import { LOCAL_ONLY_TABLES, TABLES } from '@/data/sql/schema-def';
 
 const MIGRATION = join(__dirname, '../../../../supabase/migrations/20261128000000_schema.sql');
 const CONSTRAINT = /^(unique|foreign|check|primary|constraint|exclude)\b/i;
@@ -35,5 +35,9 @@ describe('schema-def x migration do Supabase', () => {
     expect(cols).toBeDefined();
     const local = Object.keys(TABLES[table as keyof typeof TABLES]);
     expect(local.filter((c) => !cols!.has(c))).toEqual([]);
+  });
+
+  it('tabelas local-only não existem no servidor (nunca sincronizam)', () => {
+    for (const table of Object.keys(LOCAL_ONLY_TABLES)) expect(server.has(table)).toBe(false);
   });
 });

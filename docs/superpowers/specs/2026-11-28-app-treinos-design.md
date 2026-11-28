@@ -105,13 +105,13 @@ Unidades armazenadas: **kg, metros e segundos**. A conversão para lb acontece a
   - `distance_duration`: `distance_m` e `duration_s` obrigatórios.
 - `rpe` é opcional e vai de 6 a 10, em passos de 0,5. `reps`, `duration_s` e `distance_m` não podem ser negativos.
 - Só pode existir um treino em andamento por vez na UI. Se houver mais de um (vindos de dispositivos diferentes), o app mostra o mais recente no banner e lista os outros no histórico como "não finalizados".
-- **Pré-preenchimento "Anterior":** para cada exercício, usa as séries concluídas do treino finalizado mais recente que contenha esse exercício, casando pela posição da série.
+- **Pré-preenchimento "Anterior":** para cada exercício, usa o treino finalizado mais recente que contenha esse exercício, casando pela posição da série entre todas as séries dele. Uma série do treino anterior que não foi concluída não gera valor "Anterior" e cai para o alvo da rotina.
 - **Recordes e gráficos não são armazenados.** São calculados por consultas no SQLite local, considerando apenas séries com `completed_at` preenchido e `set_type ≠ warmup`.
 
 ### Métricas
 - **1RM estimado** (Epley): `peso × (1 + reps / 30)`. Para `reps = 1`, é o próprio peso. Calculado apenas para `weight_reps`.
 - **Volume da série:** `peso × reps` (`weight_reps`). Volume do treino é a soma das séries.
-- **Recordes por `tracking_type`:**
+- **Recordes por `tracking_type`:** série com 0 reps não conta para recordes. Em `bodyweight_reps`, sem carga extra vale 0.
   - `weight_reps`: maior carga, maior 1RM estimado e maior volume em uma série.
   - `bodyweight_reps`: mais reps e maior carga extra.
   - `duration`: maior duração.
@@ -157,7 +157,7 @@ Fonte: Inter (fallback do sistema), com números tabulares no timer e nas tabela
 
 ## 8. Timer de descanso
 
-- Ao marcar ✓ numa série, o descanso começa com o `rest_seconds` do exercício ou o padrão do perfil. Numa supersérie, a rodada N termina quando a série N do último exercício do grupo (por `position`) é concluída. Só então o descanso começa, usando o `rest_seconds` desse último exercício.
+- Ao marcar ✓ numa série, o descanso começa com o `rest_seconds` do exercício ou o padrão do perfil. Numa supersérie, a rodada N termina na série N do último exercício do grupo (por `position`) que tenha uma série N. O descanso só começa aí, usando o `rest_seconds` desse exercício. Em grupos irregulares (ex.: A com 4 séries, B com 3), a 4ª série de A encerra a rodada 4.
 - O estado salvo é o horário de término (`rest_ends_at`), numa tabela **local-only** do PowerSync (`active_session`, não sincronizada), porque o timer é específico do aparelho. O tempo exibido é `rest_ends_at − agora`, então o timer sobrevive ao app ser fechado ou reiniciado.
 - No mobile, o app agenda uma notificação local com som e vibração para `rest_ends_at`. Os botões −15s e +15s reagendam a notificação, e Pular a cancela.
 - Na web, o aviso é um som e, se houver permissão, uma notificação do navegador. Com a aba em segundo plano, o aviso pode atrasar (limitação aceita).

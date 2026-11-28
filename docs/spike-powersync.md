@@ -30,8 +30,11 @@ Os caminhos em `open-database.web.ts` batem com os nomes reais.
 - `npx expo export --platform web`: ok (rota `/spike` empacotada)
 
 ## Resultado web
-Pendente de verificação visual no navegador (`npx expo start --web`, `/spike`; esperado `spike ok: N linha(s)`, N crescendo ao recarregar).
-Fallbacks do plano se falhar: `flags: { useWebWorker: false }` e remover `sync.worker`.
+**OK (2026-11-28).** `npx expo start --web`, rota `/spike`: `spike ok: 1 linha(s)`, `2` após recarregar e `4` depois de mais recargas, ou seja, persiste em IndexedDB/OPFS. O código ficou igual ao do plano, sem flags extras.
+
+Observação: com `CI=1 npx expo start` o Metro não recarrega alterações e a primeira tentativa falhou com `NetworkError ... importScripts` num chunk do wa-sqlite. Com o servidor normal funcionou. Se esse erro voltar, teste `flags: { enableMultiTabs: false }` antes de `useWebWorker: false`.
+
+Os assets em `public/@powersync/` não são versionados (nomes longos quebram o git no Windows). Eles são gerados pelo script `postinstall` (`powersync-web copy-assets -o public`).
 
 ## Resultado Android
 PENDENTE: esta máquina não tem Android SDK/Java. Necessário Android Studio + `npx expo run:android`, depois abrir

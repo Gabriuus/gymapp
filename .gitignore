@@ -45,3 +45,6 @@ example
 # brainstorming
 .superpowers/
 .env*
+
+# assets gerados pelo PowerSync (npm postinstall)
+public/@powersync/

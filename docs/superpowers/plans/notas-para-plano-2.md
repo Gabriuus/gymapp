@@ -3,7 +3,7 @@
 Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector e a auth precisam respeitar.
 
 ## Pendências de ambiente (Plano 1)
-- **Supabase local:** `npx supabase start && npx supabase db reset && npx supabase test db` ainda não rodou, porque a máquina de dev não tem Docker. As migrations e os testes pgTAP só foram validados por parse (pglast). Rode esses comandos antes de começar o Plano 2 e corrija o que falhar.
+- **Supabase local:** OK em 2026-11-28 (Docker Desktop + WSL 2). As duas migrations aplicaram sem erro e `npx supabase test db` passou: 32 testes (rls 24 + catalog 8).
 - **Spike Android:** a parte web está OK. A Android ainda não foi feita (falta Android Studio + `npx expo run:android`). Veja `docs/spike-powersync.md`.
 - **Sync rules:** validar no dashboard do PowerSync (`docs/setup.md`).
 - **Versões do PowerSync:** fixadas na linha 1.x porque `@powersync/op-sqlite` ainda não suporta op-sqlite 17. Reavaliar.

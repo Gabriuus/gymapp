@@ -1,6 +1,6 @@
 > Pendente: validar sync rules no dashboard
 
-> Pendente: `npx supabase start` e `npx supabase test db` ainda não foram executados (sem Docker na máquina de desenvolvimento). Rodar uma vez após instalar o Docker Desktop.
+> Verificado em 2026-11-28: `npx supabase start` aplicou as migrations e `npx supabase test db` passou (32 testes).
 
 # Setup do backend
 

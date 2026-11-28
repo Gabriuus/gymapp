@@ -19,13 +19,15 @@ describe('sql — linhas sincronizadas com timestamp do Postgres', () => {
     await syncedWorkout(db, 'w-a', '2026-11-26 09:00:00Z', '2026-11-26 10:00:00Z', '2026-11-26 09:30:00Z');
     await syncedWorkout(db, 'w-b', '2026-11-26 09:00:00Z', '2026-11-26 10:00:00.500+00', '2026-11-26 09:30:00+00');
     await syncedWorkout(db, 'w-c', '2026-11-26 09:00:00Z', '2026-11-26T09:59:59.999Z', '2026-11-26T09:30:00.000Z');
+    // Mesmo instante de w-a (o cursor abaixo), em outro formato textual e com id menor.
+    await syncedWorkout(db, 'w-0', '2026-11-26 09:00:00Z', '2026-11-26 10:00:00.000+0000', null);
 
     const all = await repos.workouts.listFinished({ limit: 10 });
-    expect(all.map((w) => w.id)).toEqual(['w-b', 'w-a', 'w-c']);
+    expect(all.map((w) => w.id)).toEqual(['w-b', 'w-a', 'w-0', 'w-c']);
     expect(all[0].finishedAt).toBe('2026-11-26T10:00:00.500Z');
 
     const page2 = await repos.workouts.listFinished({ limit: 10, before: { finishedAt: '2026-11-26T10:00:00.000Z', id: 'w-a' } });
-    expect(page2.map((w) => w.id)).toEqual(['w-c']);
+    expect(page2.map((w) => w.id)).toEqual(['w-0', 'w-c']);
 
     const last = await repos.stats.lastWorkoutSets(BENCH_ID);
     expect(last.map((s) => s.id)).toEqual(['w-b-s']);

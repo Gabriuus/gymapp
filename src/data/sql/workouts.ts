@@ -6,7 +6,7 @@ import {
   placeholders, toWorkout, toWorkoutExercise, toWorkoutSet,
   type WorkoutExerciseRow, type WorkoutRow, type WorkoutSetRow,
 } from './rows';
-import { tsKey } from './timestamps';
+import { toCanonicalIso, tsKey } from './timestamps';
 import type { SqlDb, SqlExecutor } from './types';
 
 const W_COLS = 'id, routine_id, name, notes, started_at, finished_at';
@@ -19,6 +19,16 @@ const SET_PATCH = {
   position: 'position', setType: 'set_type', weightKg: 'weight_kg', reps: 'reps', durationS: 'duration_s',
   distanceM: 'distance_m', rpe: 'rpe', completedAt: 'completed_at',
 };
+
+/** Patch com os timestamps em forma canônica (`null` continua null). Rejeita valor inválido. */
+function canonicalTimestamps(patch: object, keys: string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...patch };
+  for (const key of keys) {
+    const value = out[key];
+    if (value !== undefined && value !== null) out[key] = toCanonicalIso(value as string);
+  }
+  return out;
+}
 
 export function sqlWorkoutRepo(db: SqlDb, userId: string, newId: () => string, now: () => Date): WorkoutRepo {
   const insertSet = async (tx: SqlExecutor, workoutExerciseId: string, input: NewWorkoutSet, position: number): Promise<WorkoutSet> => {
@@ -63,8 +73,8 @@ export function sqlWorkoutRepo(db: SqlDb, userId: string, newId: () => string, n
     const exercises = await ex.getAll<WorkoutExerciseRow>(`SELECT ${WE_COLS} FROM workout_exercises WHERE workout_id = ? AND user_id = ? ORDER BY position, id`, [id, userId]);
     const ids = exercises.map((e) => e.id);
     const sets = ids.length === 0 ? [] : await ex.getAll<WorkoutSetRow>(
-      `SELECT ${WS_COLS} FROM workout_sets WHERE workout_exercise_id IN (${placeholders(ids.length)}) ORDER BY position, id`,
-      ids,
+      `SELECT ${WS_COLS} FROM workout_sets WHERE user_id = ? AND workout_exercise_id IN (${placeholders(ids.length)}) ORDER BY position, id`,
+      [userId, ...ids],
     );
     return {
       ...toWorkout(w),
@@ -113,9 +123,10 @@ export function sqlWorkoutRepo(db: SqlDb, userId: string, newId: () => string, n
     },
 
     async update(id, patch) {
+      const values = canonicalTimestamps(patch, ['startedAt', 'finishedAt']);
       await db.writeTransaction(async (tx) => {
         await requireRow(tx, 'workouts', id, 'Treino');
-        await applyPatchSql(tx, 'workouts', id, userId, patch as Record<string, unknown>, WORKOUT_PATCH);
+        await applyPatchSql(tx, 'workouts', id, userId, values, WORKOUT_PATCH);
       });
     },
 
@@ -159,9 +170,10 @@ export function sqlWorkoutRepo(db: SqlDb, userId: string, newId: () => string, n
     },
 
     async updateSet(id, patch) {
+      const values = canonicalTimestamps(patch, ['completedAt']);
       await db.writeTransaction(async (tx) => {
         await requireRow(tx, 'workout_sets', id, 'Série');
-        await applyPatchSql(tx, 'workout_sets', id, userId, patch as Record<string, unknown>, SET_PATCH);
+        await applyPatchSql(tx, 'workout_sets', id, userId, values, SET_PATCH);
       });
     },
 

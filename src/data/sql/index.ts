@@ -18,7 +18,7 @@ export function createSqlRepos(opts: SqlReposOptions): Repos {
   const newId = opts.newId ?? defaultNewId;
   const now = opts.now ?? (() => new Date());
   return {
-    exercises: sqlExerciseRepo(opts.db, opts.userId, newId),
+    exercises: sqlExerciseRepo(opts.db, opts.userId, newId, now),
     routines: sqlRoutineRepo(opts.db, opts.userId),
     workouts: sqlWorkoutRepo(opts.db, opts.userId, newId, now),
     stats: sqlStatsRepo(opts.db, opts.userId),

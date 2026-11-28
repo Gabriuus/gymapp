@@ -14,7 +14,7 @@ export function sqlStatsRepo(db: SqlDb, userId: string): StatsRepo {
          FROM workout_sets s
          JOIN workout_exercises we ON we.id = s.workout_exercise_id
          JOIN workouts w ON w.id = we.workout_id
-         WHERE w.user_id = ? AND we.exercise_id = ? AND w.finished_at IS NOT NULL AND s.completed_at IS NOT NULL
+         WHERE w.user_id = ? AND we.user_id = w.user_id AND s.user_id = w.user_id AND we.exercise_id = ? AND w.finished_at IS NOT NULL AND s.completed_at IS NOT NULL
            AND (? IS NULL OR w.id <> ?)
          ORDER BY ${tsKey('w.finished_at')}, w.id, we.position, we.id, s.position, s.id`,
         [userId, exerciseId, exclude, exclude],
@@ -29,7 +29,8 @@ export function sqlStatsRepo(db: SqlDb, userId: string): StatsRepo {
          WHERE w.user_id = ? AND w.finished_at IS NOT NULL AND (? IS NULL OR w.id <> ?)
            AND EXISTS (
              SELECT 1 FROM workout_exercises we JOIN workout_sets s ON s.workout_exercise_id = we.id
-             WHERE we.workout_id = w.id AND we.exercise_id = ? AND s.completed_at IS NOT NULL)
+             WHERE we.workout_id = w.id AND we.user_id = w.user_id AND s.user_id = w.user_id
+               AND we.exercise_id = ? AND s.completed_at IS NOT NULL)
          ORDER BY ${tsKey('w.finished_at')} DESC, w.id DESC LIMIT 1`,
         [userId, exclude, exclude, exerciseId],
       );
@@ -40,8 +41,8 @@ export function sqlStatsRepo(db: SqlDb, userId: string): StatsRepo {
       );
       if (!first) return [];
       const rows = await db.getAll<WorkoutSetRow>(
-        `SELECT ${S_COLS} FROM workout_sets s WHERE s.workout_exercise_id = ? ORDER BY s.position, s.id`,
-        [first.id],
+        `SELECT ${S_COLS} FROM workout_sets s WHERE s.workout_exercise_id = ? AND s.user_id = ? ORDER BY s.position, s.id`,
+        [first.id, userId],
       );
       return rows.map(toWorkoutSet);
     },

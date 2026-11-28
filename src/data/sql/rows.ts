@@ -29,7 +29,10 @@ export interface WorkoutSetRow {
   rpe: number | null; completed_at: string | null;
 }
 
-/** JSON (gravado pelo app) ou literal de array do Postgres `{a,b}` (por garantia). */
+/**
+ * JSON (gravado pelo app; o sync também entrega arrays como JSON) ou literal de array do Postgres
+ * `{a,b}`. Esse segundo ramo é só um fallback ingênuo: não trata aspas com vírgula nem escapes.
+ */
 export function parseList(value: string | null): string[] {
   if (value === null || value === '') return [];
   const trimmed = value.trim();

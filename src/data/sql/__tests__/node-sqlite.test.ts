@@ -50,4 +50,60 @@ describe('createNodeSqliteDb', () => {
     await tick();
     expect(calls).toBe(2);
   });
+
+  describe('serializa escritas como o PowerSync', () => {
+    const insert = 'INSERT INTO routines (id, user_id, name, notes, position) VALUES (?, ?, ?, ?, ?)';
+
+    /** Abre uma transação que só termina quando `release` é chamada. */
+    function pendingTransaction(db: ReturnType<typeof createNodeSqliteDb>, fail: boolean) {
+      let release!: () => void;
+      const gate = new Promise<void>((r) => (release = r));
+      let started!: () => void;
+      const inside = new Promise<void>((r) => (started = r));
+      const done = db.writeTransaction(async (tx) => {
+        await tx.execute(insert, ['tx', 'u', 'Tx', '', 0]);
+        started();
+        await gate;
+        if (fail) throw new Error('rollback');
+      });
+      return { release, inside, done };
+    }
+
+    it('execute fora da transação espera a transação pendente e sobrevive ao rollback dela', async () => {
+      const db = createNodeSqliteDb();
+      const order: string[] = [];
+      const t = pendingTransaction(db, true);
+      await t.inside;
+      const outside = db.execute(insert, ['fora', 'u', 'Fora', '', 1]).then(() => order.push('execute'));
+      const settled = t.done.catch(() => order.push('transação'));
+      await tick();
+      expect(order).toEqual([]);
+      t.release();
+      await Promise.all([outside, settled]);
+      expect(order).toEqual(['transação', 'execute']);
+      expect(await db.getAll('SELECT id FROM routines')).toEqual([{ id: 'fora' }]);
+    });
+
+    it('leitura durante transação pendente não vê linhas não confirmadas', async () => {
+      const db = createNodeSqliteDb();
+      const t = pendingTransaction(db, true);
+      await t.inside;
+      const read = db.getAll('SELECT id FROM routines');
+      t.release();
+      await expect(t.done).rejects.toThrow('rollback');
+      expect(await read).toEqual([]);
+    });
+
+    it('com logWrites registra só as escritas', async () => {
+      const db = createNodeSqliteDb({ logWrites: true });
+      await db.execute(insert, ['r1', 'u', 'A', '', 0]);
+      await db.getAll('SELECT * FROM routines');
+      await db.writeTransaction(async (tx) => {
+        await tx.getOptional('SELECT id FROM routines WHERE id = ?', ['r1']);
+        await tx.execute('UPDATE routines SET name = ? WHERE id = ?', ['B', 'r1']);
+      });
+      expect(db.writes).toEqual([insert, 'UPDATE routines SET name = ? WHERE id = ?']);
+      expect(createNodeSqliteDb().writes).toEqual([]);
+    });
+  });
 });

@@ -56,6 +56,9 @@
     "postinstall": "powersync-web copy-assets -o public"
   },
   "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {

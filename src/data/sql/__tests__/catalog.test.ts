@@ -26,3 +26,13 @@ describe('parseList (secondary_muscles)', () => {
     expect(await db.getOptional('SELECT secondary_muscles FROM exercises WHERE id = ?', [e.id])).toEqual({ secondary_muscles: '["a","b"]' });
   });
 });
+
+describe('sql — exercícios', () => {
+  it('archive usa o relógio injetado', async () => {
+    const db = createNodeSqliteDb();
+    const repos = createSqlRepos({ db, userId: 'u', now: () => new Date('2026-01-02T03:04:05.000Z') });
+    const e = await repos.exercises.create({ name: 'X', trackingType: 'duration', primaryMuscle: 'abdomen', secondaryMuscles: [], equipment: 'nenhum' });
+    await repos.exercises.archive(e.id);
+    expect((await repos.exercises.get(e.id))?.archivedAt).toBe('2026-01-02T03:04:05.000Z');
+  });
+});

@@ -1,7 +1,20 @@
 import type { RoutineDetail } from '@/domain/types';
 import type { RoutineRepo } from '../repositories/types';
+import { updateChanged } from './patch';
 import { placeholders, toRoutineSet, type RoutineExerciseRow, type RoutineRow, type RoutineSetRow } from './rows';
-import type { SqlDb, SqlExecutor } from './types';
+import type { SqlDb, SqlExecutor, SqlParam } from './types';
+
+const RE_COLS = 'id, routine_id, exercise_id, position, superset_group, rest_seconds, notes';
+const RS_COLS = 'id, routine_exercise_id, position, set_type, target_weight_kg, target_reps, target_duration_s, target_distance_m';
+
+const readExercises = (ex: SqlExecutor, routineId: string, userId: string) =>
+  ex.getAll<RoutineExerciseRow>(`SELECT ${RE_COLS} FROM routine_exercises WHERE routine_id = ? AND user_id = ? ORDER BY position, id`, [routineId, userId]);
+
+const readSets = async (ex: SqlExecutor, exerciseIds: string[], userId: string) =>
+  exerciseIds.length === 0 ? [] : ex.getAll<RoutineSetRow>(
+    `SELECT ${RS_COLS} FROM routine_sets WHERE user_id = ? AND routine_exercise_id IN (${placeholders(exerciseIds.length)}) ORDER BY position, id`,
+    [userId, ...exerciseIds],
+  );
 
 async function deleteChildren(tx: SqlExecutor, routineId: string, userId: string) {
   await tx.execute(
@@ -9,6 +22,14 @@ async function deleteChildren(tx: SqlExecutor, routineId: string, userId: string
     [userId, routineId, userId],
   );
   await tx.execute('DELETE FROM routine_exercises WHERE routine_id = ? AND user_id = ?', [routineId, userId]);
+}
+
+async function insertRow(tx: SqlExecutor, table: string, id: string, userId: string, cols: Record<string, SqlParam>) {
+  const names = Object.keys(cols);
+  await tx.execute(
+    `INSERT INTO ${table} (id, user_id, ${names.join(', ')}) VALUES (${placeholders(names.length + 2)})`,
+    [id, userId, ...Object.values(cols)],
+  );
 }
 
 export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
@@ -21,15 +42,8 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
     async get(id) {
       const r = await db.getOptional<RoutineRow>('SELECT id, name, notes, position FROM routines WHERE id = ? AND user_id = ?', [id, userId]);
       if (!r) return null;
-      const exercises = await db.getAll<RoutineExerciseRow>(
-        'SELECT id, routine_id, exercise_id, position, superset_group, rest_seconds, notes FROM routine_exercises WHERE routine_id = ? AND user_id = ? ORDER BY position, id',
-        [id, userId],
-      );
-      const ids = exercises.map((e) => e.id);
-      const sets = ids.length === 0 ? [] : await db.getAll<RoutineSetRow>(
-        `SELECT id, routine_exercise_id, position, set_type, target_weight_kg, target_reps, target_duration_s, target_distance_m FROM routine_sets WHERE routine_exercise_id IN (${placeholders(ids.length)}) ORDER BY position, id`,
-        ids,
-      );
+      const exercises = await readExercises(db, id, userId);
+      const sets = await readSets(db, exercises.map((e) => e.id), userId);
       return {
         id: r.id,
         name: r.name,
@@ -47,25 +61,53 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
       };
     },
 
+    /**
+     * Diferencial: cada linha escrita vira uma operação enviada ao servidor (PowerSync), então só
+     * apaga o que saiu de `detail`, só atualiza colunas que mudaram e só insere ids novos.
+     * Ordem: séries removidas, exercícios removidos (as séries deles já saíram, salvo as movidas
+     * para outro exercício), rotina, e então cada exercício seguido das suas séries.
+     */
     async save(detail: RoutineDetail) {
       await db.writeTransaction(async (tx) => {
-        const existing = await tx.getOptional<{ id: string }>('SELECT id FROM routines WHERE id = ? AND user_id = ?', [detail.id, userId]);
-        if (existing) {
-          await tx.execute('UPDATE routines SET name = ?, notes = ?, position = ? WHERE id = ? AND user_id = ?', [detail.name, detail.notes, detail.position, detail.id, userId]);
-          await deleteChildren(tx, detail.id, userId);
-        } else {
-          await tx.execute('INSERT INTO routines (id, user_id, name, notes, position) VALUES (?, ?, ?, ?, ?)', [detail.id, userId, detail.name, detail.notes, detail.position]);
+        const existing = await tx.getOptional<RoutineRow>('SELECT id, name, notes, position FROM routines WHERE id = ? AND user_id = ?', [detail.id, userId]);
+        const oldExercises = existing ? await readExercises(tx, detail.id, userId) : [];
+        const oldSets = await readSets(tx, oldExercises.map((e) => e.id), userId);
+        const oldExerciseById = new Map(oldExercises.map((e) => [e.id, e]));
+        const oldSetById = new Map(oldSets.map((s) => [s.id, s]));
+        const keepExercises = new Set(detail.exercises.map((e) => e.id));
+        const keepSets = new Set(detail.exercises.flatMap((e) => e.sets.map((s) => s.id)));
+
+        for (const s of oldSets) {
+          if (!keepSets.has(s.id)) await tx.execute('DELETE FROM routine_sets WHERE id = ? AND user_id = ?', [s.id, userId]);
         }
+        for (const e of oldExercises) {
+          if (!keepExercises.has(e.id)) await tx.execute('DELETE FROM routine_exercises WHERE id = ? AND user_id = ?', [e.id, userId]);
+        }
+
+        const routine = { name: detail.name, notes: detail.notes, position: detail.position };
+        if (existing) {
+          await updateChanged(tx, 'routines', detail.id, userId, { ...existing }, routine);
+        } else {
+          await tx.execute('INSERT INTO routines (id, user_id, name, notes, position) VALUES (?, ?, ?, ?, ?)', [detail.id, userId, routine.name, routine.notes, routine.position]);
+        }
+
         for (const e of detail.exercises) {
-          await tx.execute(
-            'INSERT INTO routine_exercises (id, user_id, routine_id, exercise_id, position, superset_group, rest_seconds, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [e.id, userId, detail.id, e.exerciseId, e.position, e.supersetGroup, e.restSeconds, e.notes],
-          );
+          const exerciseCols: Record<string, SqlParam> = {
+            routine_id: detail.id, exercise_id: e.exerciseId, position: e.position,
+            superset_group: e.supersetGroup, rest_seconds: e.restSeconds, notes: e.notes,
+          };
+          const oldExercise = oldExerciseById.get(e.id);
+          if (oldExercise) await updateChanged(tx, 'routine_exercises', e.id, userId, { ...oldExercise }, exerciseCols);
+          else await insertRow(tx, 'routine_exercises', e.id, userId, exerciseCols);
+
           for (const s of e.sets) {
-            await tx.execute(
-              'INSERT INTO routine_sets (id, user_id, routine_exercise_id, position, set_type, target_weight_kg, target_reps, target_duration_s, target_distance_m) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              [s.id, userId, e.id, s.position, s.setType, s.targetWeightKg, s.targetReps, s.targetDurationS, s.targetDistanceM],
-            );
+            const setCols: Record<string, SqlParam> = {
+              routine_exercise_id: e.id, position: s.position, set_type: s.setType, target_weight_kg: s.targetWeightKg,
+              target_reps: s.targetReps, target_duration_s: s.targetDurationS, target_distance_m: s.targetDistanceM,
+            };
+            const oldSet = oldSetById.get(s.id);
+            if (oldSet) await updateChanged(tx, 'routine_sets', s.id, userId, { ...oldSet }, setCols);
+            else await insertRow(tx, 'routine_sets', s.id, userId, setCols);
           }
         }
       });

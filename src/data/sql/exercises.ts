@@ -8,7 +8,7 @@ import type { SqlDb, SqlParam } from './types';
 const collator = new Intl.Collator('pt-BR');
 const COLUMNS = 'id, user_id, name, tracking_type, primary_muscle, secondary_muscles, equipment, archived_at';
 
-export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string): ExerciseRepo {
+export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, now: () => Date): ExerciseRepo {
   const visible = '(user_id IS NULL OR user_id = ?)';
 
   return {
@@ -59,7 +59,7 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string):
       const row = await db.getOptional<ExerciseRow>(`SELECT ${COLUMNS} FROM exercises WHERE id = ? AND ${visible}`, [id, userId]);
       if (!row) throw notFound('Exercício', id);
       if (row.user_id === null) throw new Error('Exercícios do catálogo não podem ser arquivados');
-      await db.execute('UPDATE exercises SET archived_at = ? WHERE id = ? AND user_id = ?', [new Date().toISOString(), id, userId]);
+      await db.execute('UPDATE exercises SET archived_at = ? WHERE id = ? AND user_id = ?', [now().toISOString(), id, userId]);
     },
   };
 }

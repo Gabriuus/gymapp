@@ -1,0 +1,53 @@
+/** @jest-environment node */
+import { TABLES } from '@/data/sql/schema-def';
+import { createNodeSqliteDb } from '@/data/sql/testing/node-sqlite';
+
+const tick = () => new Promise((r) => setTimeout(r, 10));
+
+describe('createNodeSqliteDb', () => {
+  it('cria todas as tabelas do schema', async () => {
+    const db = createNodeSqliteDb();
+    const rows = await db.getAll<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
+    expect(rows.map((r) => r.name)).toEqual(Object.keys(TABLES).sort());
+  });
+
+  it('executa, consulta e devolve objetos simples', async () => {
+    const db = createNodeSqliteDb();
+    await db.execute('INSERT INTO routines (id, user_id, name, notes, position) VALUES (?, ?, ?, ?, ?)', ['r1', 'u', 'Push', '', 0]);
+    expect(await db.getOptional('SELECT id, name FROM routines WHERE id = ?', ['r1'])).toEqual({ id: 'r1', name: 'Push' });
+    expect(await db.getOptional('SELECT id FROM routines WHERE id = ?', ['x'])).toBeNull();
+  });
+
+  it('faz rollback quando a transação falha', async () => {
+    const db = createNodeSqliteDb();
+    await expect(
+      db.writeTransaction(async (tx) => {
+        await tx.execute('INSERT INTO routines (id, user_id, name, notes, position) VALUES (?, ?, ?, ?, ?)', ['r1', 'u', 'Push', '', 0]);
+        throw new Error('falhou');
+      }),
+    ).rejects.toThrow('falhou');
+    expect(await db.getAll('SELECT id FROM routines')).toEqual([]);
+  });
+
+  it('notifica depois de escritas e para após cancelar', async () => {
+    const db = createNodeSqliteDb();
+    let calls = 0;
+    const off = db.onChange(() => calls++);
+    await db.execute('INSERT INTO routines (id, user_id, name, notes, position) VALUES (?, ?, ?, ?, ?)', ['r1', 'u', 'A', '', 0]);
+    await tick();
+    expect(calls).toBe(1);
+    await db.writeTransaction(async (tx) => {
+      await tx.execute('UPDATE routines SET name = ? WHERE id = ?', ['B', 'r1']);
+      await tx.execute('UPDATE routines SET name = ? WHERE id = ?', ['C', 'r1']);
+    });
+    await tick();
+    expect(calls).toBe(2);
+    await db.getAll('SELECT * FROM routines');
+    await tick();
+    expect(calls).toBe(2);
+    off();
+    await db.execute('DELETE FROM routines');
+    await tick();
+    expect(calls).toBe(2);
+  });
+});

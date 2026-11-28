@@ -1,6 +1,7 @@
 import { newId as defaultNewId } from '@/domain/id';
 import type { Repos } from '../repositories/types';
 import { sqlExerciseRepo } from './exercises';
+import { sqlProfileRepo } from './profile';
 import { sqlRoutineRepo } from './routines';
 import { sqlStatsRepo } from './stats';
 import type { SqlDb } from './types';
@@ -21,6 +22,7 @@ export function createSqlRepos(opts: SqlReposOptions): Repos {
     routines: sqlRoutineRepo(opts.db, opts.userId),
     workouts: sqlWorkoutRepo(opts.db, opts.userId, newId, now),
     stats: sqlStatsRepo(opts.db, opts.userId),
+    profile: sqlProfileRepo(opts.db, opts.userId),
     subscribe: (listener) => opts.db.onChange(listener),
   };
 }

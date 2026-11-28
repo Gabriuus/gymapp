@@ -2,6 +2,7 @@ import { newId } from '@/domain/id';
 import type { Exercise } from '@/domain/types';
 import type { Repos } from '../repositories/types';
 import { memoryExerciseRepo } from './exercises';
+import { memoryProfileRepo } from './profile';
 import { memoryRoutineRepo } from './routines';
 import { memoryStatsRepo } from './stats';
 import { clone, type MemoryStore } from './store';
@@ -32,6 +33,7 @@ export function createMemoryRepos(opts: MemoryReposOptions): Repos {
     routines: memoryRoutineRepo(store),
     workouts: memoryWorkoutRepo(store),
     stats: memoryStatsRepo(store),
+    profile: memoryProfileRepo(store),
     subscribe(listener) {
       const entry = () => listener();
       listeners.add(entry);

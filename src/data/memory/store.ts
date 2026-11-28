@@ -1,3 +1,4 @@
+import type { Profile } from '../repositories/types';
 import type { Exercise, RoutineDetail, WorkoutDetail } from '@/domain/types';
 
 export interface MemoryStore {
@@ -7,6 +8,8 @@ export interface MemoryStore {
   exercises: Exercise[];
   routines: RoutineDetail[];
   workouts: WorkoutDetail[];
+  /** Ausente até a primeira atualização; `get` devolve `DEFAULT_PROFILE` nesse caso. */
+  profile?: Profile;
   /** Avisa os assinantes de `Repos.subscribe`. Chamar após cada mutação bem-sucedida. */
   changed: () => void;
 }

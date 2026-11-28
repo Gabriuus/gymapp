@@ -32,6 +32,7 @@ import type {
   Routine,
   RoutineDetail,
   TrackingType,
+  UnitSystem,
   Workout,
   WorkoutDetail,
   WorkoutExercise,
@@ -152,11 +153,31 @@ export interface StatsRepo {
   lastWorkoutSets(exerciseId: string, opts?: { excludeWorkoutId?: string }): Promise<WorkoutSet[]>;
 }
 
+export interface Profile {
+  displayName: string;
+  unitSystem: UnitSystem;
+  defaultRestSeconds: number;
+}
+
+/** Usado enquanto a linha do perfil ainda não chegou do servidor. */
+export const DEFAULT_PROFILE: Profile = { displayName: '', unitSystem: 'metric', defaultRestSeconds: 90 };
+
+export interface ProfileRepo {
+  /** Perfil do usuário, ou `DEFAULT_PROFILE` se ainda não existe. */
+  get(): Promise<Profile>;
+  /**
+   * Cria (com os padrões + patch) ou atualiza o perfil. `undefined` mantém.
+   * Rejeita `defaultRestSeconds` fora de 0–3600 ou não inteiro, e `unitSystem` desconhecido.
+   */
+  update(patch: Partial<Profile>): Promise<void>;
+}
+
 export interface Repos {
   exercises: ExerciseRepo;
   routines: RoutineRepo;
   workouts: WorkoutRepo;
   stats: StatsRepo;
+  profile: ProfileRepo;
   /**
    * Registra `listener`, chamado depois de toda mutação bem-sucedida em qualquer repositório.
    * Pode haver notificações extras (ex.: delete idempotente sem efeito) e um adaptador pode

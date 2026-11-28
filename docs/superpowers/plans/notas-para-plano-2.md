@@ -39,6 +39,7 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Nuvem: `supabase db push --remote` aplicou as 2 migrations; a publicação `powersync` com as 8 tabelas apareceu no PowerSync.
 - Sync Rules migradas para Sync Streams (`powersync/sync-config.yaml`, edition 3, `auto_subscribe`).
 - Web (Opera/Chromium): criar conta, entrar, sincronizar e ver "Catálogo: 111 exercícios" funcionou.
+- Ida e volta: nome editado no Perfil subiu ao servidor e voltou depois de sair (que apaga o banco local) e entrar de novo.
 - Problemas encontrados e resolvidos:
   - PowerSync recusava o token: faltava `authenticated` em JWT Audience (`PSYNC_S2105`).
   - O navegador embutido do app de desenvolvimento não carrega scripts em SharedWorker; use Chrome/Opera para testar a web.

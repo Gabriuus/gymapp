@@ -64,8 +64,8 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
     /**
      * Diferencial: cada linha escrita vira uma operação enviada ao servidor (PowerSync), então só
      * apaga o que saiu de `detail`, só atualiza colunas que mudaram e só insere ids novos.
-     * Ordem: séries removidas, exercícios removidos (as séries deles já saíram, salvo as movidas
-     * para outro exercício), rotina, e então cada exercício seguido das suas séries.
+     * Ordem: séries removidas, rotina, cada exercício seguido das suas séries e, por último, os
+     * exercícios removidos (o servidor apaga em cascata as séries que ainda apontam para eles).
      */
     async save(detail: RoutineDetail) {
       await db.writeTransaction(async (tx) => {
@@ -80,10 +80,6 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
         for (const s of oldSets) {
           if (!keepSets.has(s.id)) await tx.execute('DELETE FROM routine_sets WHERE id = ? AND user_id = ?', [s.id, userId]);
         }
-        for (const e of oldExercises) {
-          if (!keepExercises.has(e.id)) await tx.execute('DELETE FROM routine_exercises WHERE id = ? AND user_id = ?', [e.id, userId]);
-        }
-
         const routine = { name: detail.name, notes: detail.notes, position: detail.position };
         if (existing) {
           await updateChanged(tx, 'routines', detail.id, userId, { ...existing }, routine);
@@ -109,6 +105,12 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
             if (oldSet) await updateChanged(tx, 'routine_sets', s.id, userId, { ...oldSet }, setCols);
             else await insertRow(tx, 'routine_sets', s.id, userId, setCols);
           }
+        }
+
+        // Por último: no servidor, apagar um routine_exercise apaga em cascata as séries que ainda
+        // apontam para ele. As séries movidas para outro exercício já subiram o UPDATE acima.
+        for (const e of oldExercises) {
+          if (!keepExercises.has(e.id)) await tx.execute('DELETE FROM routine_exercises WHERE id = ? AND user_id = ?', [e.id, userId]);
         }
       });
     },

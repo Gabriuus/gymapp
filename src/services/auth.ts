@@ -16,7 +16,11 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   return result(error);
 }
 
+/**
+ * Encerra só a sessão deste aparelho. O escopo 'local' remove a sessão guardada antes de qualquer
+ * chamada de rede, então funciona offline (o padrão 'global' falha offline e mantém a sessão).
+ */
 export async function signOut(): Promise<AuthResult> {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   return result(error);
 }

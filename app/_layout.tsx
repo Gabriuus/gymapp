@@ -6,7 +6,7 @@ import { SessionProvider, useSession } from '@/services/SessionProvider';
 import { colors } from '@/ui/theme';
 
 function RootNavigator() {
-  const { session, loading } = useSession();
+  const { user, loading } = useSession();
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -16,10 +16,10 @@ function RootNavigator() {
   }
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={!user}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
     </Stack>

@@ -4,11 +4,11 @@ import { useSession } from '@/services/SessionProvider';
 import { colors } from '@/ui/theme';
 
 export default function TabsLayout() {
-  const { session } = useSession();
+  const { user } = useSession();
   // O guarda do layout raiz já garante sessão; isto só cobre o instante da troca de rota no logout.
-  if (!session) return null;
+  if (!user) return null;
   return (
-    <DataProvider userId={session.user.id}>
+    <DataProvider key={user.id} userId={user.id}>
       <Tabs
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },

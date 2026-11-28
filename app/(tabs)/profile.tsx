@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useData } from '@/data/DataProvider';
 import { useSession } from '@/services/SessionProvider';
@@ -8,12 +8,16 @@ const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'O
 
 export default function ProfileTab() {
   const { repos, syncLabel, signOutAndClear } = useData();
-  const { session } = useSession();
+  const { user, offline } = useSession();
   const [catalogCount, setCatalogCount] = useState(0);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState('');
+  const [focused, setFocused] = useState(false);
+  /** Último valor de `saved` copiado para o campo: `name` diferente dele é edição não salva. */
+  const baseline = useRef('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pendingCount, setPendingCount] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -36,18 +40,31 @@ export default function ProfileTab() {
     };
   }, [repos]);
 
-  useEffect(() => setName(saved), [saved]);
+  // Só copia `saved` para o campo fora de edição: sem foco e sem alteração pendente (ou quando
+  // `saved` já alcançou o que foi digitado).
+  useEffect(() => {
+    if (focused) return;
+    if (name !== baseline.current && name !== saved) return;
+    baseline.current = saved;
+    setName(saved);
+  }, [saved, focused, name]);
 
   const saveName = () => {
+    setFocused(false);
     if (name === saved) return;
     repos.profile.update({ displayName: name }).catch(() => setMessage('Não foi possível salvar o nome.'));
   };
 
-  const leave = async () => {
+  const leave = async (force: boolean) => {
     setBusy(true);
     setMessage(null);
     try {
-      await signOutAndClear();
+      const result = await signOutAndClear({ force });
+      // 'done': a sessão acabou e esta tela vai desmontar.
+      if (result.status === 'pending') {
+        setPendingCount(result.count);
+        setBusy(false);
+      }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Não foi possível sair. Tente novamente.');
       setBusy(false);
@@ -57,16 +74,41 @@ export default function ProfileTab() {
   return (
     <View style={styles.root}>
       <Text style={styles.label}>Conta</Text>
-      <Text style={styles.value}>{session?.user.email}</Text>
+      <Text style={styles.value}>{user?.email}</Text>
+      {offline && <Text style={styles.muted}>Sem conexão: a sessão será renovada quando a rede voltar.</Text>}
       <Text style={styles.label}>Sincronização</Text>
       <Text style={[styles.value, syncLabel === 'sincronizado' ? styles.ok : styles.muted]}>{LABELS[syncLabel]}</Text>
       <Text style={[styles.value, styles.spaced]}>Catálogo: {catalogCount} exercícios</Text>
       <Text style={styles.label}>Nome</Text>
-      <TextInput style={styles.input} value={name} onChangeText={setName} onBlur={saveName} placeholder="Seu nome" placeholderTextColor={colors.textFaint} />
+      <TextInput
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+        onFocus={() => setFocused(true)}
+        onBlur={saveName}
+        placeholder="Seu nome"
+        placeholderTextColor={colors.textFaint}
+      />
       {message && <Text style={styles.muted}>{message}</Text>}
-      <Pressable style={[styles.signOut, busy && styles.disabled]} disabled={busy} onPress={() => void leave()}>
-        <Text style={styles.signOutText}>Sair</Text>
-      </Pressable>
+      {pendingCount === null ? (
+        <Pressable style={[styles.signOut, busy && styles.disabled]} disabled={busy} onPress={() => void leave(false)}>
+          <Text style={styles.signOutText}>Sair</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.confirm}>
+          <Text style={styles.value}>
+            Você tem {pendingCount} {pendingCount === 1 ? 'alteração não sincronizada' : 'alterações não sincronizadas'}. Sair agora apaga essas alterações deste aparelho.
+          </Text>
+          <View style={styles.confirmRow}>
+            <Pressable style={[styles.button, busy && styles.disabled]} disabled={busy} onPress={() => setPendingCount(null)}>
+              <Text style={styles.buttonText}>Cancelar</Text>
+            </Pressable>
+            <Pressable style={[styles.button, busy && styles.disabled]} disabled={busy} onPress={() => void leave(true)}>
+              <Text style={styles.signOutText}>Sair e apagar</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -80,6 +122,10 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.surface, color: colors.text, borderRadius: radii.control, padding: spacing.md, fontSize: 16 },
   signOut: { marginTop: spacing.xl, padding: spacing.md, alignItems: 'center', borderRadius: radii.control, backgroundColor: colors.surface },
   signOutText: { color: colors.danger, fontWeight: '700' },
+  confirm: { marginTop: spacing.xl, gap: spacing.md, padding: spacing.md, borderRadius: radii.control, backgroundColor: colors.surface },
+  confirmRow: { flexDirection: 'row', gap: spacing.md },
+  button: { flex: 1, padding: spacing.md, alignItems: 'center', borderRadius: radii.control, backgroundColor: colors.surfaceAlt },
+  buttonText: { color: colors.text, fontWeight: '700' },
   spaced: { marginTop: spacing.md },
   disabled: { opacity: 0.5 },
 });

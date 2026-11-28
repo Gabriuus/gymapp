@@ -29,3 +29,7 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Placeholders do treino ativo: `previousValues(await stats.lastWorkoutSets(exId))` e depois `placeholderFor(i, prev, target)`.
 - Alvos da rotina: guarde-os em memória no início do treino, assim editar a rotina no meio do treino não muda os placeholders.
 - Perfil (unidade e descanso padrão): ainda não tem repositório. Crie um `ProfileRepo` no Plano 2.
+
+## Banco local por usuário (revisão final do Plano 2)
+- Cada usuário tem o próprio arquivo: `treinos-<userId>.db` (o id é UUID, seguro para nome de arquivo). O `DataProvider` é montado com `key={user.id}`, então trocar de conta remonta e abre outro arquivo.
+- **Pendência aceita:** os arquivos de outros usuários ficam no aparelho até que cada um saia pela própria conta (o `signOutAndClear` só apaga o banco do usuário atual). Limpar arquivos órfãos fica para depois.

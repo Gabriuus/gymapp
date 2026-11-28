@@ -84,11 +84,34 @@ describe('sql — routines.save escreve só a diferença', () => {
     dropped.exercises.pop();
     dropped.exercises[0].sets.push({ ...set('rs4', 3) });
     await repos.routines.save(dropped);
+    // O servidor apaga em cascata as séries de um routine_exercise apagado: a série precisa sair
+    // dele (UPDATE) antes de o DELETE do exercício subir, senão some no servidor.
     expect(db.writes).toEqual([
-      'DELETE FROM routine_exercises WHERE id = ? AND user_id = ?',
       'UPDATE routine_sets SET routine_exercise_id = ?, position = ? WHERE id = ? AND user_id = ?',
+      'DELETE FROM routine_exercises WHERE id = ? AND user_id = ?',
     ]);
     expect(await repos.routines.get('r1')).toEqual(dropped);
+  });
+
+  it('apaga exercícios removidos por último: séries removidas, inserts e updates, e só então o DELETE do exercício', async () => {
+    const { db, repos } = await setup();
+    const next = base();
+    // re2 sai; rs3 vai para um exercício novo (re3), rs4 sai junto com re2, re1 muda o descanso.
+    const [removed] = next.exercises.splice(1, 1);
+    next.exercises[0].restSeconds = 60;
+    next.exercises.push({
+      id: 're3', exerciseId: PULLUP_ID, position: 1, supersetGroup: null, restSeconds: null, notes: '',
+      sets: [{ ...removed.sets[0], position: 0 }],
+    });
+    await repos.routines.save(next);
+    expect(db.writes).toEqual([
+      'DELETE FROM routine_sets WHERE id = ? AND user_id = ?',
+      'UPDATE routine_exercises SET rest_seconds = ? WHERE id = ? AND user_id = ?',
+      expect.stringMatching(/^INSERT INTO routine_exercises/),
+      'UPDATE routine_sets SET routine_exercise_id = ? WHERE id = ? AND user_id = ?',
+      'DELETE FROM routine_exercises WHERE id = ? AND user_id = ?',
+    ]);
+    expect(await repos.routines.get('r1')).toEqual(next);
   });
 
   it('adicionar exercício e série insere só eles', async () => {

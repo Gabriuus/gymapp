@@ -1861,7 +1861,7 @@ describe('loadStudentHome', () => {
     const repos = createMemoryRepos({
       userId: 'stu',
       seedExercises: GLOBAL_EXERCISES,
-      seedRoutines: [coachedRoutine('r1', 'Push'), { ...coachedRoutine('r2', 'Do aluno'), position: 1 }],
+      seedRoutines: [coachedRoutine('r1', 'Push'), { ...coachedRoutine('r2', 'Legs'), position: 1 }],
       routineCoaches: { r1: COACH_ID },
     });
     await finishedWorkout(repos, '2026-11-27T10:00:00.000Z', BENCH_ID, [{ weightKg: 60, reps: 8, done: true }]);
@@ -1871,7 +1871,7 @@ describe('loadStudentHome', () => {
     const home = await loadStudentHome(repos, COACH_ID);
     expect(home.routines).toEqual([
       { id: 'r1', name: 'Push', mine: true, exerciseNames: ['Supino reto (barra)'] },
-      { id: 'r2', name: 'Do aluno', mine: false, exerciseNames: ['Supino reto (barra)'] },
+      { id: 'r2', name: 'Legs', mine: false, exerciseNames: ['Supino reto (barra)'] },
     ]);
     expect(home.workoutCount).toBe(3);
     expect(home.lastWorkoutAt).toBe('2026-11-29T10:00:00.000Z');
@@ -1902,7 +1902,7 @@ function withStudent() {
   online.students = {
     stu: {
       exercises: GLOBAL_EXERCISES,
-      routines: [coachedRoutine('r1', 'Push'), { ...coachedRoutine('r2', 'Do aluno'), position: 1 }],
+      routines: [coachedRoutine('r1', 'Push'), { ...coachedRoutine('r2', 'Legs'), position: 1 }],
       routineCoaches: { r1: 'me' },
       workouts: [],
     },
@@ -1934,7 +1934,7 @@ describe('área do aluno', () => {
     expect(screen.getByText('Criada por você')).toBeTruthy();
     expect(screen.getByText('Do aluno')).toBeTruthy();
     expect(screen.getByLabelText('Editar Push')).toBeTruthy();
-    expect(screen.queryByLabelText('Editar Do aluno')).toBeNull();
+    expect(screen.queryByLabelText('Editar Legs')).toBeNull();
     expect(screen.getByText('0 treinos finalizados')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Salvar teste'));

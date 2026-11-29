@@ -63,3 +63,8 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Nuvem: as 3 migrations do Plano 6 foram aplicadas com `db push --remote`. O admin foi definido pelo SQL Editor e o hook Before User Created foi ligado no painel.
 - Web (Opera): seção Admin no Perfil, convite gerado e usado num cadastro novo, cadastro sem convite recusado, exercício criado no catálogo, edição de global, promoção, sugestão aprovada e recusada entre duas contas: tudo confirmado pelo usuário.
 - Supabase local: depois de `supabase link`, apagar `supabase/.temp/rest-version` se a imagem do PostgREST não existir (anotado em `docs/setup.md`).
+
+## Resultado da verificação do Plano 7 (Task 8, 2026-11-30)
+- Nuvem: as 2 migrations do Plano 7 foram aplicadas com `db push --remote`.
+- Cadastro do beta: o servidor de email padrão do Supabase limita os envios (cerca de 2 por hora) e só entrega para emails da equipe, então cadastros com "Confirm email" ligado falhavam por limite. "Confirm email" foi desligado no painel (o beta já é fechado por convite). A tela de login passou a mostrar o motivo real das falhas.
+- Web (Opera), com duas contas: @usuário no Perfil, convite pela aba Trainer, aceite pelo aluno, área do aluno (histórico, exercícios e detalhe sem edição), rotina criada pelo treinador no aluno, rotina "Do treinador" no aluno: tudo confirmado pelo usuário.

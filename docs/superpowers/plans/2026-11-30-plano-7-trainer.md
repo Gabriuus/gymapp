@@ -1570,7 +1570,7 @@ export function TrainerView({ onOpenStudent, refreshToken = 0 }: TrainerViewProp
   const sendInvite = () => {
     const name = normalizeUsername(invite);
     if (validateUsername(name)) {
-      setMessage({ text: 'Informe o @usuário do aluno.', tone: 'danger' });
+      setMessage({ text: 'Digite o @usuário que o aluno salvou no Perfil (3 a 20 letras minúsculas, números ou _).', tone: 'danger' });
       return;
     }
     void act(async () => {

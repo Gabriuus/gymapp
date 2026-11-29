@@ -53,7 +53,7 @@
     {
       "id": 6,
       "subject": "Task 6: Verificação na web (manual)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         1,

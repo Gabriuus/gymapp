@@ -55,3 +55,6 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Web (Opera): histórico agrupado por mês, detalhe com edição persistida, salvar como rotina, excluir; exercícios com busca, filtro e personalizado (aparece no seletor); detalhe com gráfico, troca de métrica, recordes e sessões; Perfil kg/lb e descanso padrão aplicados nas telas: tudo confirmado pelo usuário.
 - Formato de `finished_at` no Supabase: ainda não registrado (o adaptador aceita ISO e o formato texto do Postgres em UTC).
 - v1 completa na web. Pendente: Android e iOS.
+
+## Resultado da verificação do Plano 5 (Task 6, 2026-11-29)
+- Web (Opera): legenda A/D/F, instrução da rotina no treino, "Última vez" da nota do exercício, nota do treino no treino/resumo/histórico e edição de exercício personalizado com tipo travado: tudo confirmado pelo usuário.

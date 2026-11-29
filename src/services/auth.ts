@@ -1,4 +1,4 @@
-import { authErrorMessage } from './auth-rules';
+import { authErrorMessage, normalizeInviteCode } from './auth-rules';
 import { supabase } from './supabase';
 
 export type AuthResult = { ok: true } | { ok: false; message: string };
@@ -11,8 +11,13 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   return result(error);
 }
 
-export async function signUp(email: string, password: string): Promise<AuthResult> {
-  const { error } = await supabase.auth.signUp({ email: email.trim(), password });
+/** O código vai em `user_metadata.invite_code`; o hook `before_user_created` o valida e consome. */
+export async function signUp(email: string, password: string, inviteCode: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { data: { invite_code: normalizeInviteCode(inviteCode) } },
+  });
   return result(error);
 }
 

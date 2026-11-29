@@ -1,4 +1,4 @@
-import { authErrorMessage, validateCredentials } from '@/services/auth-rules';
+import { authErrorMessage, normalizeInviteCode, validateCredentials, validateInviteCode } from '@/services/auth-rules';
 
 describe('validateCredentials', () => {
   it('aceita credenciais válidas', () => {
@@ -16,5 +16,18 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage('User already registered')).toBe('Já existe uma conta com esse email');
     expect(authErrorMessage('Email not confirmed')).toBe('Confirme seu email antes de entrar');
     expect(authErrorMessage('qualquer outra coisa')).toBe('Não foi possível concluir. Tente novamente.');
+  });
+});
+
+describe('convite', () => {
+  it('normaliza e valida', () => {
+    expect(normalizeInviteCode('  ab12-cd34 ')).toBe('AB12-CD34');
+    expect(validateInviteCode('ab12-cd34')).toBeNull();
+    expect(validateInviteCode('')).toBe('Informe um código de convite válido (ex.: AB12-CD34)');
+    expect(validateInviteCode('AB12CD34')).toBe('Informe um código de convite válido (ex.: AB12-CD34)');
+  });
+
+  it('traduz a recusa do hook', () => {
+    expect(authErrorMessage('Convite inválido ou expirado')).toBe('Convite inválido, já usado ou expirado');
   });
 });

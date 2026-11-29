@@ -1,13 +1,16 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { signIn, signUp } from '@/services/auth';
-import { authErrorMessage, validateCredentials } from '@/services/auth-rules';
+import { authErrorMessage, validateCredentials, validateInviteCode } from '@/services/auth-rules';
 import { colors, radii, spacing } from '@/ui/theme';
 
 export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ invite?: string }>();
+  const [invite, setInvite] = useState(typeof params.invite === 'string' ? params.invite : '');
   const [busy, setBusy] = useState(false);
 
   async function submit(mode: 'signIn' | 'signUp') {
@@ -16,10 +19,17 @@ export default function SignInScreen() {
       setMessage(errors.email ?? errors.password ?? null);
       return;
     }
+    if (mode === 'signUp') {
+      const inviteError = validateInviteCode(invite);
+      if (inviteError) {
+        setMessage(inviteError);
+        return;
+      }
+    }
     setBusy(true);
     setMessage(null);
     try {
-      const result = mode === 'signIn' ? await signIn(email, password) : await signUp(email, password);
+      const result = mode === 'signIn' ? await signIn(email, password) : await signUp(email, password, invite);
       if (!result.ok) setMessage(result.message);
       else if (mode === 'signUp') setMessage('Conta criada. Se a confirmação de email estiver ativa, confirme antes de entrar.');
     } catch (e) {
@@ -34,6 +44,15 @@ export default function SignInScreen() {
       <Text style={styles.title}>Treinos</Text>
       <TextInput style={styles.input} placeholder="Email" placeholderTextColor={colors.textFaint} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
       <TextInput style={styles.input} placeholder="Senha" placeholderTextColor={colors.textFaint} secureTextEntry value={password} onChangeText={setPassword} />
+      <TextInput
+        style={styles.input}
+        placeholder="Código de convite (para criar conta)"
+        placeholderTextColor={colors.textFaint}
+        autoCapitalize="characters"
+        value={invite}
+        onChangeText={setInvite}
+        accessibilityLabel="Código de convite"
+      />
       {message && <Text style={styles.message}>{message}</Text>}
       <Pressable style={[styles.button, busy && styles.disabled]} disabled={busy} onPress={() => submit('signIn')}>
         <Text style={styles.buttonText}>Entrar</Text>

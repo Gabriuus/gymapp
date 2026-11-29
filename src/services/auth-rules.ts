@@ -11,6 +11,7 @@ export function validateCredentials(email: string, password: string): Credential
 }
 
 const MESSAGES: Record<string, string> = {
+  'Convite inválido ou expirado': 'Convite inválido, já usado ou expirado',
   'Invalid login credentials': 'Email ou senha incorretos',
   'User already registered': 'Já existe uma conta com esse email',
   'Email not confirmed': 'Confirme seu email antes de entrar',
@@ -18,4 +19,14 @@ const MESSAGES: Record<string, string> = {
 
 export function authErrorMessage(message: string): string {
   return MESSAGES[message] ?? 'Não foi possível concluir. Tente novamente.';
+}
+
+const INVITE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+export function normalizeInviteCode(code: string): string {
+  return code.trim().toUpperCase();
+}
+
+export function validateInviteCode(code: string): string | null {
+  return INVITE.test(normalizeInviteCode(code)) ? null : 'Informe um código de convite válido (ex.: AB12-CD34)';
 }

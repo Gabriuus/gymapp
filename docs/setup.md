@@ -31,3 +31,22 @@ EXPO_PUBLIC_SUPABASE_KEY=<publishable key (sb_publishable_…) ou anon key legad
 EXPO_PUBLIC_POWERSYNC_URL=<url da instância PowerSync>
 ```
 Projetos novos do Supabase mostram a **publishable key** (`sb_publishable_…`) nas configurações de API keys do projeto; ela substitui a anon key legada (JWT) e qualquer uma das duas funciona aqui. Ambas são públicas por design (protegidas por RLS). Nunca coloque a service role key nem a secret key (`sb_secret_…`) no app.
+
+## Admin e beta fechado (Plano 6)
+
+### Virar admin
+No Supabase → SQL Editor, rode com o **seu** email (o app nunca altera o papel):
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'seu-email@exemplo.com');
+```
+
+### Ligar o hook de convites na nuvem
+1. `npx supabase db push --remote` (aplica as migrations do Plano 6).
+2. Supabase → **Authentication → Hooks** → **Before User Created** → tipo **Postgres** → schema `public`, função `hook_before_user_created` → **Enable**.
+3. A partir daí, cadastro sem convite válido é recusado. Contas existentes continuam entrando normalmente.
+4. Gere convites no app (Perfil → Admin → Convites).
+
+### Supabase local não sobe (imagem do PostgREST não encontrada)
+Depois de `supabase link`, o arquivo `supabase/.temp/rest-version` fixa a versão do PostgREST da nuvem, que pode não existir como imagem local. Apague esse arquivo e rode `npx supabase start` de novo.

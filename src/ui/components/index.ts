@@ -9,3 +9,4 @@ export type { IconName } from './icon';
 export { NumericField, type NumericFieldProps } from './NumericField';
 export { ScreenContainer, type ScreenContainerProps } from './ScreenContainer';
 export { TextField, type TextFieldProps } from './TextField';
+export { LineChart, type LineChartProps } from './LineChart';

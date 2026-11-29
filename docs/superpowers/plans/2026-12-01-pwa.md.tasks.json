@@ -1,0 +1,48 @@
+{
+  "planPath": "docs/superpowers/plans/2026-12-01-pwa.md",
+  "tasks": [
+    {
+      "id": 0,
+      "subject": "Task 0: Ícone próprio",
+      "status": "pending",
+      "blockedBy": [],
+      "description": "**Goal:** Desenhar o ícone do app (halter azul `#3478F6` sobre `#0F1115`) e gerá-lo em todos os tamanhos.\n\n**Files:**\n- Create: `scripts/make-icons.py`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/maskable-512.png`, `public/icons/apple-touch-icon.png`\n- Modify (sobrescritos pelo script): `assets/images/icon.png`, `assets/images/favicon.png`\n\n**Acceptance Criteria:**\n- [ ] `python scripts/make-icons.py` gera os 6 PNGs nos tamanhos 1024, 48, 192, 512, 512 e 180.\n- [ ] O desenho cabe na zona segura do ícone maskable: até 40% do lado a partir do centro.\n- [ ] O fundo é opaco (o iOS não aceita transparência no ícone).\n- [ ] Olhando o `icon-512.png`, o halter está centralizado e legível também no favicon de 48 px.\n\n**Verify:** `python scripts/make-icons.py` → lista os arquivos gerados. Abra o `icon-512.png` e o `favicon.png` para conferir o desenho."
+    },
+    {
+      "id": 1,
+      "subject": "Task 1: Manifest, tags e registro",
+      "status": "pending",
+      "blockedBy": [
+        0
+      ],
+      "description": "**Goal:** Tornar o site instalável: manifest, tags do cabeçalho (inclusive as da Apple) com o caminho-base, e registro do service worker no build de produção.\n\n**Files:**\n- Create: `public/manifest.webmanifest`, `src/services/pwa.ts`\n- Modify: `app/_layout.tsx`\n- Test: `src/services/__tests__/pwa.test.ts`\n\n**Acceptance Criteria:**\n- [ ] O manifest declara nome e nome curto \"Treinos\", `start_url`/`scope` relativos (`./`), `display: standalone`, retrato, cores `#0F1115`, `lang: pt-BR` e os ícones 192, 512 e maskable 512.\n- [ ] `pwaHeadTags('/gymapp')` devolve o manifest e o ícone da Apple com o prefixo, mais `theme-color` e as metas `apple-mobile-web-app-*` e `mobile-web-app-capable`.\n- [ ] `setupPwa` insere as tags no `<head>`. Só registra `/gymapp/sw.js` (escopo `/gymapp/`) quando `production` é verdadeiro e o navegador tem service worker. Uma falha no registro não quebra o app.\n- [ ] `app/_layout.tsx` chama `setupPwa` uma vez, só na web.\n\n**Verify:** `npx jest src/services && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 2,
+      "subject": "Task 2: Service worker e lista de pré-cache",
+      "status": "pending",
+      "blockedBy": [
+        1
+      ],
+      "description": "**Goal:** Fazer o app abrir sem internet: a página do app usa a rede primeiro e a cópia guardada sem sinal; os arquivos estáticos usam o cache primeiro; na instalação, o service worker baixa os arquivos listados pelo build.\n\n**Files:**\n- Create: `public/sw.js`, `scripts/precache.js`\n- Test: `src/services/__tests__/sw.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `classify(request, escopo)`:\n  - devolve `ignore` para tudo que não é GET, para outro domínio ou fora do escopo (Supabase, PowerSync, fontes externas) e para `sw.js` e `precache.json`;\n  - devolve `shell` para navegação;\n  - devolve `asset` para os demais arquivos do site.\n- [ ] Na instalação, guarda a página do app e os arquivos de `precache.json`. Sem a lista, segue mesmo assim.\n- [ ] Na ativação, apaga os caches `treinos-*` de versões anteriores.\n- [ ] `shell` guarda a resposta da rede (200, ou 404 do fallback do GitHub Pages) como página do app e, sem rede, devolve a cópia guardada.\n- [ ] `asset` devolve do cache ou busca na rede e guarda.\n- [ ] `precacheList` ignora `.map`, `index.html`, `404.html`, `sw.js`, `precache.json`, `.nojekyll` e `metadata.json`, e devolve a lista ordenada. `node scripts/precache.js <pasta>` grava `<pasta>/precache.json`.\n\n**Verify:** `npx jest src/services/__tests__/sw.test.ts` → PASS"
+    },
+    {
+      "id": 3,
+      "subject": "Task 3: Deploy com versão e pré-cache",
+      "status": "pending",
+      "blockedBy": [
+        2
+      ],
+      "description": "**Goal:** No workflow, carimbar a versão do service worker e gerar o `precache.json`. Depois, publicar e conferir os arquivos no site.\n\n**Files:**\n- Modify: `.github/workflows/deploy-web.yml`, `docs/setup.md`\n\n**Acceptance Criteria:**\n- [ ] Depois do \"Fallback de rotas\", o workflow troca `__BUILD__` pelo `GITHUB_SHA` em `dist/sw.js` e roda `node scripts/precache.js dist`.\n- [ ] Um build local com `/gymapp` gera `sw.js`, `manifest.webmanifest`, `icons/` e um `precache.json` sem `.map`.\n- [ ] Depois do push na `main`, o deploy passa, e `manifest.webmanifest`, `sw.js` (com o SHA) e `precache.json` respondem 200 no site publicado.\n- [ ] O `docs/setup.md` explica como trocar o ícone e como forçar a atualização.\n\n**Verify:** build local + `curl` nos arquivos publicados."
+    },
+    {
+      "id": 4,
+      "subject": "Task 4: Verificação no celular (manual)",
+      "status": "pending",
+      "blockedBy": [
+        3
+      ],
+      "description": "**Goal:** Conferir a instalação, o uso offline e a atualização num celular de verdade.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] Android/Chrome: o menu oferece \"Instalar app\". O app instalado abre em tela cheia, com o ícone do halter.\n- [ ] iPhone/Safari, se houver: \"Adicionar à Tela de Início\" cria o ícone, e o app abre sem a barra do navegador.\n- [ ] Com o app já aberto uma vez online: ligar o modo avião, abrir o app, iniciar e finalizar um treino curto. Tudo funciona.\n- [ ] Desligar o modo avião: o treino sincroniza (aparece no Supabase ou em outro aparelho).\n- [ ] Depois de um novo deploy, abrir o app com internet traz a versão nova sem passo manual.\n\n**Verify:** Manual. Registrar nas notas, na seção \"Resultado da verificação do PWA\"."
+    }
+  ]
+}

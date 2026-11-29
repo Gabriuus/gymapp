@@ -225,3 +225,13 @@ Os dados do próprio usuário continuam offline-first (§4, §9). Dados de **out
 - Aba **Feed** com os treinos finalizados de quem se segue e os próprios, do mais recente ao mais antigo, carregada online em páginas. Cada cartão mostra autor, data, duração, volume, séries, exercícios, curtidas e comentários; tocar abre o treino.
 - Curtidas e comentários em treinos (até 500 caracteres), feitos e lidos por funções do servidor que conferem se o usuário pode ver o treino. O autor do comentário e o dono do treino podem apagar um comentário.
 - Fora do escopo: notificações push.
+
+## 14. App web instalável (PWA) (2026-12-01)
+
+Aprovado em 2026-12-01. Objetivo: usar o app no celular a partir do site publicado (GitHub Pages), sem lojas.
+
+- **Instalável:** manifest com nome "Treinos", `display: standalone`, tema e fundo `#0F1115`, início na tela de treino, mais as tags da Apple. No Android/Chrome aparece "Instalar app"; no iPhone, "Compartilhar → Adicionar à Tela de Início".
+- **Ícone próprio:** um halter azul (`#3478F6`) sobre fundo escuro, gerado por script em todos os tamanhos (192, 512, maskable, Apple 180, favicon) e também usado como ícone do app nativo. Trocar o logo depois é trocar o arquivo de origem.
+- **Abre sem internet:** um service worker guarda o app. A página principal busca a rede primeiro e usa a cópia guardada sem sinal. Na instalação, ele já baixa os scripts, os ícones e os arquivos do PowerSync listados no build; o resto é guardado no primeiro uso. Dados de terceiros e APIs (Supabase, PowerSync) nunca passam pelo cache.
+- **Atualização sem atrito:** cada deploy muda a versão do service worker. Ao abrir o app com internet, ele baixa a versão nova e apaga o cache antigo, sem aviso.
+- O service worker só é registrado no build de produção; em desenvolvimento nada é guardado.

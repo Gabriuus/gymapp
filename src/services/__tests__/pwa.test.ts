@@ -63,3 +63,20 @@ describe('PWA', () => {
     expect(() => setupPwa({ doc, nav: {} as Navigator, base: '', production: true })).not.toThrow();
   });
 });
+
+describe('tags gravadas no index.html no build', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { headTags, injectHead } = require('../../../scripts/inject-head.js');
+  const html = '<html><head><title>Treinos</title></head><body></body></html>';
+
+  it('são as mesmas que o app insere', () => {
+    expect(headTags('/gymapp')).toEqual(pwaHeadTags('/gymapp'));
+  });
+
+  it('entram no <head>, uma vez só', () => {
+    const once = injectHead(html, '/gymapp');
+    expect(once).toContain('<link rel="manifest" href="/gymapp/manifest.webmanifest"/>');
+    expect(once.indexOf('rel="manifest"')).toBeLessThan(once.indexOf('</head>'));
+    expect(injectHead(once, '/gymapp')).toBe(once);
+  });
+});

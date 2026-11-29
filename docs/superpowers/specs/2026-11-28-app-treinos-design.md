@@ -192,3 +192,32 @@ Fonte: Inter (fallback do sistema), com números tabulares no timer e nas tabela
 - **SQLite via WASM na web:** depende do suporte do navegador e de configuração de bundler (Metro). Validar no início da implementação com um spike.
 - **Plano gratuito do PowerSync Cloud:** suficiente para uso pessoal. Reavaliar (ou partir para self-host) ao abrir ao público.
 - **Timer na web em segundo plano:** limitação aceita para a v1.
+
+## 13. v1.1 — ajustes, admin, trainer e social (2026-11-29)
+
+Aprovado no brainstorming de 2026-11-29. Dividido nos Planos 5 a 8, executados nesta ordem.
+
+### Princípio
+Os dados do próprio usuário continuam offline-first (§4, §9). Dados de **outras pessoas** (feed, progresso de alunos) são lidos **online** direto do Supabase, sem ir para o SQLite do aparelho. Exceção: rotinas vinculadas pelo treinador sincronizam para o aluno, porque ele precisa treinar sem sinal.
+
+### Plano 5 — Ajustes no treino
+- **Legenda dos tipos de série:** número = normal; **A** = aquecimento (não conta para volume nem recordes); **D** = drop set (reduz a carga e segue sem descanso); **F** = até a falha. A legenda abre por um botão "?" no Treino Ativo e no editor de rotina.
+- **Nota por exercício** no Treino Ativo (`workout_exercises.notes`), com a nota da última sessão do exercício exibida como dica.
+- **Nota geral do treino** (`workouts.notes`) editável no Treino Ativo e no resumo.
+- **Instrução da rotina** (`routine_exercises.notes`) aparece no Treino Ativo como texto somente leitura e não é mais copiada para a nota do exercício do treino.
+- **Editar exercício personalizado:** nome, músculos e equipamento. O tipo só pode mudar se o exercício não tiver nenhuma série registrada.
+
+### Plano 6 — Admin e beta fechado
+- `profiles.role` ∈ {`user`, `admin`}. O admin é definido por um comando SQL documentado em `docs/setup.md`; nenhum email fica no repositório.
+- O admin cria e edita exercícios do catálogo global (`user_id IS NULL`). Apagar continua proibido (arquivar).
+- Convites de uso único (código ou link) com validade, gerados e revogados pelo admin. O cadastro sem convite válido é recusado no servidor por um hook de autenticação do Supabase.
+
+### Plano 7 — Trainer
+- Qualquer usuário pode ativar o modo treinador e convidar alunos pelo `@usuário` (nome de usuário único criado neste plano). O aluno aceita ou recusa; qualquer um dos dois encerra o vínculo.
+- **Rotina vinculada:** o treinador cria e edita rotinas na conta do aluno (`routines.coach_id`). O aluno usa, mas não edita; o RLS garante isso.
+- **Progresso:** aba Trainer com a lista de alunos; histórico, gráficos e recordes do aluno lidos online, reaproveitando as telas existentes em modo somente leitura.
+
+### Plano 8 — Social
+- Perfil público ou privado; seguir (com aprovação, se privado); aba Feed com os treinos de quem se segue, carregada online.
+- Curtidas e comentários em treinos. O autor do comentário e o dono do treino podem apagar um comentário.
+- Fora do escopo: notificações push.

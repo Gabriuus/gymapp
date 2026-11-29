@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Vínculo treinador ↔ aluno no servidor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Criar o `@usuário` único e a tabela de vínculos, com as funções para convidar, responder, encerrar e listar.\n\n**Files:**\n- Create: `supabase/migrations/20261130000000_coach_links.sql`\n- Test: `supabase/tests/coach_links.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `set_username` grava o valor aparado e em minúsculas. Um valor fora de `^[a-z0-9_]{3,20}$` falha com 23514, e um valor repetido falha com 23505.\n- [ ] `coach_invite('@usuário')` cria um vínculo pendente, sem diferenciar maiúsculas.\n  - Usuário inexistente falha com P0002.\n  - Convidar a si mesmo falha com 22023.\n  - Convite repetido falha com 23505.\n- [ ] Só o aluno responde (`coach_respond`): aceitar ativa o vínculo e recusar o apaga. Qualquer outro usuário recebe P0002.\n- [ ] `is_coach_of(aluno)` só é verdadeiro com o vínculo ativo.\n- [ ] `coach_end` apaga o vínculo e pode ser chamado pelo treinador ou pelo aluno.\n- [ ] `my_coach_links()` devolve os vínculos do usuário com o `@usuário` e o nome da outra pessoa, e `i_am_coach`. Um terceiro não vê vínculos alheios.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
     },
     {
       "id": 1,
       "subject": "Task 1: Rotinas vinculadas no servidor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: `@usuário` e rotina vinculada nos repositórios",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: API online do treinador",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: `@usuário` no Perfil e rotina vinculada para o aluno",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Aba Trainer",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],
@@ -56,7 +56,7 @@
     {
       "id": 6,
       "subject": "Task 6: Modo somente leitura",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5
       ],
@@ -65,7 +65,7 @@
     {
       "id": 7,
       "subject": "Task 7: Área do aluno para o treinador",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         6
       ],

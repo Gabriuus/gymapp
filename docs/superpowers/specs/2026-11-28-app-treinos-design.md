@@ -207,10 +207,12 @@ Os dados do próprio usuário continuam offline-first (§4, §9). Dados de **out
 - **Instrução da rotina** (`routine_exercises.notes`) aparece no Treino Ativo como texto somente leitura e não é mais copiada para a nota do exercício do treino.
 - **Editar exercício personalizado:** nome, músculos e equipamento. O tipo só pode mudar se o exercício não tiver nenhuma série registrada.
 
-### Plano 6 — Admin e beta fechado
-- `profiles.role` ∈ {`user`, `admin`}. O admin é definido por um comando SQL documentado em `docs/setup.md`; nenhum email fica no repositório.
-- O admin cria e edita exercícios do catálogo global (`user_id IS NULL`). Apagar continua proibido (arquivar).
-- Convites de uso único (código ou link) com validade, gerados e revogados pelo admin. O cadastro sem convite válido é recusado no servidor por um hook de autenticação do Supabase.
+### Plano 6 — Admin, catálogo e beta fechado
+- `profiles.role` ∈ {`user`, `admin`}. O admin é definido por um comando SQL documentado em `docs/setup.md`; nenhum email fica no repositório. O usuário não consegue mudar o próprio papel (trigger no servidor).
+- O admin cria e edita exercícios do catálogo global (`user_id IS NULL`) e promove um personalizado seu a global (cópia; o original e o histórico ficam). Apagar continua proibido (arquivar).
+- **Sugestões:** no detalhe de um exercício personalizado, o usuário sugere incluí-lo no catálogo (com comentário). O admin aprova (podendo ajustar o nome) ou recusa (com motivo) numa tela online; aprovar cria o exercício global. Quem sugeriu vê o status no exercício. Aprovar **não** converte o histórico de quem sugeriu.
+- Convites de uso único (código ou link) com validade, gerados e revogados pelo admin. O cadastro sem convite válido é recusado no servidor por um hook `before_user_created` do Supabase. Contas existentes não são afetadas.
+- Convites e sugestões são lidos e gravados online (não sincronizam).
 
 ### Plano 7 — Trainer
 - Qualquer usuário pode ativar o modo treinador e convidar alunos pelo `@usuário` (nome de usuário único criado neste plano). O aluno aceita ou recusa; qualquer um dos dois encerra o vínculo.

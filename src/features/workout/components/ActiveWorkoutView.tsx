@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { ExercisePicker } from '@/features/exercises/ExercisePicker';
 import { AppText, Button, ConfirmDialog, EmptyState, ScreenContainer } from '@/ui/components';
@@ -27,8 +27,12 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
   const [pickerOpen, setPickerOpen] = useState(false);
   const [dialog, setDialog] = useState<'empty' | 'discard' | null>(null);
   const [finishing, setFinishing] = useState(false);
+  // Saindo da tela (depois de descartar ou finalizar): spinner em vez de "não encontrado"/"finalizado".
+  const [leaving, setLeaving] = useState(false);
+  const finishingRef = useRef(false);
 
-  if (state.loading) {
+  // Enquanto finaliza, o treino pode aparecer como finalizado antes da navegação: mostra o spinner.
+  if (state.loading || leaving || (state.finished && finishing)) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.primary} />
@@ -36,6 +40,13 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
     );
   }
   const workout = state.workout;
+  if (workout && state.finished) {
+    return (
+      <View style={styles.center}>
+        <EmptyState icon="checkmark-circle-outline" title="Treino já finalizado" message="Ele não pode mais ser editado." actionLabel="Ver resumo" onAction={() => onFinished(workoutId)} />
+      </View>
+    );
+  }
   if (!workout) {
     return (
       <View style={styles.center}>
@@ -45,19 +56,33 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
   }
 
   const finish = async () => {
+    // Toque duplo: o segundo toque não navega de novo.
+    if (finishingRef.current) return;
+    finishingRef.current = true;
     setFinishing(true);
     try {
       const decision = await state.actions.finish();
-      if (decision === 'confirm-discard') setDialog('empty');
-      else onFinished(workoutId);
+      if (decision === 'confirm-discard') {
+        setDialog('empty');
+      } else {
+        setLeaving(true);
+        onFinished(workoutId);
+      }
     } finally {
+      finishingRef.current = false;
       setFinishing(false);
     }
   };
 
   const discard = async () => {
     setDialog(null);
-    await state.actions.discard();
+    setLeaving(true);
+    try {
+      await state.actions.discard();
+    } catch (e) {
+      setLeaving(false);
+      throw e;
+    }
     onDiscarded();
   };
 

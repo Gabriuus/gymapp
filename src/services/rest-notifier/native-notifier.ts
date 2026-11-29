@@ -49,6 +49,8 @@ export function createNativeRestNotifier(api: NativeNotificationsApi, opts: Nati
   };
 
   return {
+    // No nativo não há política de gesto: canal e permissão ficam para o primeiro `schedule`.
+    prepare() {},
     async schedule(endsAt) {
       await cancel();
       const date = new Date(endsAt);

@@ -107,4 +107,51 @@ describe('ActiveWorkoutView', () => {
     await waitFor(() => expect(onFinished).toHaveBeenCalledWith(workout.id));
     expect((await repos.workouts.get(workout.id))?.finishedAt).toBe(NOW.toISOString());
   });
+
+  it('✓ e −15/+15 preparam o notificador antes de tudo (gesto do usuário)', async () => {
+    const { notifier } = await setup();
+    await fireEvent.press(screen.getByLabelText(`Concluir série 1, ${BENCH}`));
+    await screen.findByText('1:30');
+    expect(notifier.calls[0]).toBe('prepare');
+    notifier.calls.length = 0;
+    await fireEvent.press(screen.getByLabelText('Mais 15 segundos'));
+    await screen.findByText('1:45');
+    expect(notifier.calls[0]).toBe('prepare');
+    notifier.calls.length = 0;
+    await fireEvent.press(screen.getByLabelText('Menos 15 segundos'));
+    await screen.findByText('1:30');
+    expect(notifier.calls[0]).toBe('prepare');
+  });
+
+  it('treino já finalizado não mostra a tabela editável e leva ao resumo', async () => {
+    const repos = testRepos({ now: clock });
+    const id = await finishedWorkout(repos, '2026-11-27T10:00:00.000Z', BENCH_ID, [{ weightKg: 80, reps: 8, done: true }]);
+    const cb = { onFinished: jest.fn(), onDiscarded: jest.fn(), onMinimize: jest.fn() };
+    await renderWithData(<ActiveWorkoutView workoutId={id} now={clock} {...cb} />, { repos });
+    expect(await screen.findByText('Treino já finalizado')).toBeTruthy();
+    expect(screen.queryByLabelText(`Concluir série 1, ${BENCH}`)).toBeNull();
+    expect(screen.queryByText('Finalizar')).toBeNull();
+    await fireEvent.press(screen.getByText('Ver resumo'));
+    expect(cb.onFinished).toHaveBeenCalledWith(id);
+  });
+
+  it('depois de descartar, não pisca "Treino não encontrado"', async () => {
+    const { repos, workout, onDiscarded } = await setup();
+    await fireEvent.press(screen.getByText('Descartar treino'));
+    await fireEvent.press(await screen.findByText('Descartar'));
+    await waitFor(() => expect(onDiscarded).toHaveBeenCalled());
+    expect(await repos.workouts.get(workout.id)).toBeNull();
+    await waitFor(() => expect(screen.queryByText(BENCH)).toBeNull());
+    expect(screen.queryByText('Treino não encontrado')).toBeNull();
+  });
+
+  it('depois de finalizar, não mostra o estado de treino finalizado', async () => {
+    const { onFinished } = await setup();
+    await fireEvent.press(screen.getByLabelText(`Concluir série 1, ${BENCH}`));
+    await screen.findByText('Descanso');
+    await fireEvent.press(screen.getByText('Finalizar'));
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByText(BENCH)).toBeNull());
+    expect(screen.queryByText('Treino já finalizado')).toBeNull();
+  });
 });

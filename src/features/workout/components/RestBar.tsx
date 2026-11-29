@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { restRemainingSeconds } from '@/domain/rest';
 import { formatDuration } from '@/domain/units';
+import { useRestNotifier } from '@/services/rest-notifier/RestNotifierContext';
 import { AppText, Button } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 import { useNow } from '@/ui/useNow';
@@ -18,6 +19,7 @@ export interface RestBarProps {
 
 /** Spec §8: o tempo exibido é sempre `rest_ends_at − agora`, então sobrevive a fechar/recarregar o app. */
 export function RestBar({ restEndsAt, onAdjust, onSkip, onExpired, now }: RestBarProps) {
+  const notifier = useRestNotifier();
   const tick = useNow(250, !now);
   const current = now ? now() : tick;
   const remaining = restRemainingSeconds(restEndsAt, current);
@@ -35,6 +37,12 @@ export function RestBar({ restEndsAt, onAdjust, onSkip, onExpired, now }: RestBa
     }
   });
 
+  // Ainda dentro do toque: na web, destrava o som e pede a permissão de notificação.
+  const adjust = (delta: number) => {
+    notifier.prepare();
+    onAdjust(delta);
+  };
+
   return (
     <View style={styles.root}>
       <View style={styles.track}>
@@ -45,8 +53,8 @@ export function RestBar({ restEndsAt, onAdjust, onSkip, onExpired, now }: RestBa
           <AppText variant="caption" tone="muted">Descanso</AppText>
           <AppText variant="display" tone="primary" tabular>{formatDuration(remaining)}</AppText>
         </View>
-        <Button label="−15s" variant="secondary" size="sm" accessibilityLabel="Menos 15 segundos" onPress={() => onAdjust(-15)} />
-        <Button label="+15s" variant="secondary" size="sm" accessibilityLabel="Mais 15 segundos" onPress={() => onAdjust(15)} />
+        <Button label="−15s" variant="secondary" size="sm" accessibilityLabel="Menos 15 segundos" onPress={() => adjust(-15)} />
+        <Button label="+15s" variant="secondary" size="sm" accessibilityLabel="Mais 15 segundos" onPress={() => adjust(15)} />
         <Button label="Pular" size="sm" accessibilityLabel="Pular descanso" onPress={onSkip} />
       </View>
     </View>

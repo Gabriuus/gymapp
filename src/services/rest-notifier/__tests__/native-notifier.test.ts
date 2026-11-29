@@ -73,4 +73,10 @@ describe('createNativeRestNotifier', () => {
     await notifier.cancel();
     expect(calls[calls.length - 1]).toBe(`cancel ${REST_NOTIFICATION_ID}`);
   });
+
+  it('prepare não faz nada (a permissão é pedida no schedule)', () => {
+    const { api, calls } = fakeApi({ granted: false, canAskAgain: true });
+    createNativeRestNotifier(api, opts(false)).prepare();
+    expect(calls).toEqual([]);
+  });
 });

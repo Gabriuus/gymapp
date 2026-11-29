@@ -212,4 +212,113 @@ describe('useActiveWorkout', () => {
     expect(await repos.workouts.get(workout.id)).toBeNull();
     await waitFor(() => expect(result.current.notFound).toBe(true));
   });
+
+  it('toque duplo no Finalizar grava finishedAt uma vez; treino finalizado não regrava', async () => {
+    const { result, repos } = await supersetSetup();
+    await act(async () => {
+      await result.current.actions.toggleComplete(result.current.exercises[1].rows[0].set.id);
+    });
+    await waitFor(() => expect(result.current.rest).not.toBeNull());
+    const update = jest.spyOn(repos.workouts, 'update');
+    let decisions: string[] = [];
+    await act(async () => {
+      decisions = await Promise.all([result.current.actions.finish(), result.current.actions.finish()]);
+    });
+    expect(decisions).toEqual(['finish', 'finish']);
+    expect(update.mock.calls.filter(([, patch]) => 'finishedAt' in patch)).toHaveLength(1);
+    await waitFor(() => expect(result.current.finished).toBe(true));
+    await act(async () => {
+      await result.current.actions.finish();
+    });
+    expect(update.mock.calls.filter(([, patch]) => 'finishedAt' in patch)).toHaveLength(1);
+  });
+
+  it('ao montar com descanso futuro, rearma o aviso', async () => {
+    const repos = testRepos({ now: clock });
+    const workout = await startEmptyWorkout(repos);
+    await repos.restTimer.set({ workoutId: workout.id, restEndsAt: '2026-11-28T10:00:45.000Z' });
+    const notifier = createFakeRestNotifier();
+    await mount(repos, workout.id, notifier);
+    await waitFor(() => expect(notifier.calls).toContain('schedule 2026-11-28T10:00:45.000Z'));
+  });
+
+  it('ao montar com descanso já vencido, não rearma', async () => {
+    const repos = testRepos({ now: clock });
+    const workout = await startEmptyWorkout(repos);
+    await repos.restTimer.set({ workoutId: workout.id, restEndsAt: '2026-11-28T09:59:00.000Z' });
+    const notifier = createFakeRestNotifier();
+    const { result } = await mount(repos, workout.id, notifier);
+    await waitFor(() => expect(result.current.rest).not.toBeNull());
+    expect(notifier.calls).toEqual([]);
+  });
+
+  it('toque duplo no ✓ grava a série uma vez', async () => {
+    const { result, repos } = await supersetSetup();
+    const id = result.current.exercises[0].rows[0].set.id;
+    const updateSet = jest.spyOn(repos.workouts, 'updateSet');
+    await act(async () => {
+      await Promise.all([result.current.actions.toggleComplete(id), result.current.actions.toggleComplete(id)]);
+    });
+    expect(updateSet).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(result.current.exercises[0].rows[0].completed).toBe(true));
+  });
+
+  it('dois +15s rápidos somam 30s', async () => {
+    const { result, repos, notifier } = await supersetSetup();
+    await act(async () => {
+      await result.current.actions.toggleComplete(result.current.exercises[1].rows[0].set.id);
+    });
+    await waitFor(() => expect(result.current.rest?.restEndsAt).toBe('2026-11-28T10:01:00.000Z'));
+    await act(async () => {
+      await Promise.all([result.current.actions.adjustRest(15), result.current.actions.adjustRest(15)]);
+    });
+    expect((await repos.restTimer.get())?.restEndsAt).toBe('2026-11-28T10:01:30.000Z');
+    expect(notifier.scheduled).toBe('2026-11-28T10:01:30.000Z');
+  });
+
+  it('desmarcar a série encerra o descanso deste treino e mantém os valores', async () => {
+    const { result, repos, notifier } = await supersetSetup();
+    const id = result.current.exercises[1].rows[0].set.id;
+    await act(async () => {
+      await result.current.actions.toggleComplete(id, { reps: 12 });
+    });
+    await waitFor(() => expect(result.current.rest).not.toBeNull());
+    await act(async () => {
+      await result.current.actions.toggleComplete(id);
+    });
+    await waitFor(() => expect(result.current.exercises[1].rows[0].completed).toBe(false));
+    await waitFor(() => expect(result.current.rest).toBeNull());
+    expect(await repos.restTimer.get()).toBeNull();
+    expect(notifier.calls[notifier.calls.length - 1]).toBe('cancel');
+    expect(result.current.exercises[1].rows[0].set.reps).toBe(12);
+  });
+
+  it('desmarcar sem descanso deste treino não mexe no descanso de outro', async () => {
+    const { result, repos, notifier } = await supersetSetup();
+    await repos.restTimer.set({ workoutId: 'outro', restEndsAt: '2026-11-28T10:05:00.000Z' });
+    const id = result.current.exercises[0].rows[0].set.id;
+    await act(async () => {
+      await result.current.actions.toggleComplete(id);
+    });
+    await waitFor(() => expect(result.current.exercises[0].rows[0].completed).toBe(true));
+    await act(async () => {
+      await result.current.actions.toggleComplete(id);
+    });
+    await waitFor(() => expect(result.current.exercises[0].rows[0].completed).toBe(false));
+    expect(await repos.restTimer.get()).toEqual({ workoutId: 'outro', restEndsAt: '2026-11-28T10:05:00.000Z' });
+    expect(notifier.calls).not.toContain('cancel');
+  });
+
+  it('não lê o relógio durante a renderização', async () => {
+    const repos = testRepos({ now: clock });
+    const workout = await startEmptyWorkout(repos);
+    const now = jest.fn(clock);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <TestProviders repos={repos} notifier={createFakeRestNotifier()}>{children}</TestProviders>
+    );
+    const { result } = await renderHook(() => useActiveWorkout(workout.id, { now }), { wrapper });
+    await waitFor(() => expect(result.current.workout).not.toBeNull());
+    expect(result.current.stats).toEqual({ volumeKg: 0, completedSets: 0 });
+    expect(now).not.toHaveBeenCalled();
+  });
 });

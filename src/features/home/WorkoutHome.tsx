@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useData } from '@/data/DataContext';
 import type { Repos } from '@/data/repositories/types';
@@ -61,6 +61,8 @@ export function WorkoutHome({ onOpenWorkout, onNewRoutine, onEditRoutine, now }:
   const [discarding, setDiscarding] = useState<Workout | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Guarda síncrona contra toque duplo: `busy` só desabilita os botões depois da próxima renderização.
+  const starting = useRef(false);
 
   const start = async (request: StartRequest) => {
     setBusy(true);
@@ -77,34 +79,69 @@ export function WorkoutHome({ onOpenWorkout, onNewRoutine, onEditRoutine, now }:
     }
   };
 
-  /** Spec §5: só um treino em andamento por vez na UI. Confere no banco, não no dado em tela. */
-  const requestStart = async (request: StartRequest) => {
-    if (await repos.workouts.getActive()) {
-      setPending(request);
-      return;
+  /** Roda `task` se nenhum início estiver em andamento (a guarda é marcada antes de qualquer `await`). */
+  const exclusive = async (task: () => Promise<void>) => {
+    if (starting.current) return;
+    starting.current = true;
+    try {
+      await task();
+    } finally {
+      starting.current = false;
     }
-    await start(request);
   };
+
+  /** Spec §5: só um treino em andamento por vez na UI. Confere no banco, não no dado em tela. */
+  const requestStart = (request: StartRequest) =>
+    exclusive(async () => {
+      let active: Workout | null;
+      try {
+        active = await repos.workouts.getActive();
+      } catch {
+        setMessage('Não foi possível iniciar o treino.');
+        return;
+      }
+      if (active) {
+        setPending(request);
+        return;
+      }
+      await start(request);
+    });
 
   const resumeCurrent = async () => {
     setPending(null);
-    const active = await repos.workouts.getActive();
-    if (active) onOpenWorkout(active.id);
+    try {
+      const active = await repos.workouts.getActive();
+      if (active) onOpenWorkout(active.id);
+    } catch {
+      setMessage('Não foi possível abrir o treino.');
+    }
   };
 
-  const discardAndStart = async () => {
-    const request = pending;
-    setPending(null);
-    if (!request) return;
-    const active = await repos.workouts.getActive();
-    if (active) await discardWorkout(repos, notifier, active.id);
-    await start(request);
-  };
+  const discardAndStart = () =>
+    exclusive(async () => {
+      const request = pending;
+      setPending(null);
+      if (!request) return;
+      setMessage(null);
+      try {
+        const active = await repos.workouts.getActive();
+        if (active) await discardWorkout(repos, notifier, active.id);
+      } catch {
+        setMessage('Não foi possível descartar o treino.');
+        return;
+      }
+      await start(request);
+    });
 
   const confirmDiscardOther = async () => {
     const workout = discarding;
     setDiscarding(null);
-    if (workout) await discardWorkout(repos, notifier, workout.id);
+    if (!workout) return;
+    try {
+      await discardWorkout(repos, notifier, workout.id);
+    } catch {
+      setMessage('Não foi possível descartar o treino.');
+    }
   };
 
   const data = home.data;

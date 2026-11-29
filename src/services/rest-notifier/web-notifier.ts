@@ -30,7 +30,19 @@ export function createWebRestNotifier(env: WebNotifierEnv): RestNotifier {
     handle = null;
   };
 
+  /** Pede a permissão uma vez por sessão; a promessa nunca rejeita. */
+  const askPermission = (): Promise<unknown> | null => {
+    if (asked || env.permission() !== 'default') return null;
+    asked = true;
+    return env.requestPermission().catch(() => 'denied');
+  };
+
   return {
+    prepare() {
+      env.unlockAudio();
+      // Sem esperar: o pedido precisa sair ainda dentro do gesto, e o toque não deve travar nisso.
+      void askPermission();
+    },
     async schedule(endsAt) {
       clear();
       env.unlockAudio();
@@ -41,10 +53,7 @@ export function createWebRestNotifier(env: WebNotifierEnv): RestNotifier {
         env.beep();
         if (env.permission() === 'granted') env.notify(REST_CONTENT.title, REST_CONTENT.body);
       }, ms);
-      if (!asked && env.permission() === 'default') {
-        asked = true;
-        await env.requestPermission().catch(() => 'denied');
-      }
+      await askPermission();
     },
     async cancel() {
       clear();

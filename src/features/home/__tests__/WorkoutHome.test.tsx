@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { BENCH_ID } from '@/data/repositories/contract/fixtures';
+import type { Repos } from '@/data/repositories/types';
 import { WorkoutHome } from '@/features/home/WorkoutHome';
 import { startEmptyWorkout } from '@/features/workout/start-workout';
 import { createFakeRestNotifier } from '@/testing/fake-rest-notifier';
@@ -13,6 +14,17 @@ const pushRoutine = {
   id: 'r1', name: 'Push', notes: '', position: 0,
   exercises: [{ id: 're1', exerciseId: BENCH_ID, position: 0, supersetGroup: null, restSeconds: null, notes: '', sets: [] }],
 };
+
+/** `getActive` lê na hora e responde depois: o 2º toque chega com a checagem do 1º ainda em andamento. */
+function slowGetActive(repos: Repos): Repos {
+  const original = repos.workouts.getActive.bind(repos.workouts);
+  jest.spyOn(repos.workouts, 'getActive').mockImplementation(() =>
+    original().then((active) => new Promise<typeof active>((r) => setTimeout(() => r(active), 30))));
+  return repos;
+}
+
+/** Deixa terminar o que ainda estiver em andamento (inclusive um 2º início indevido). */
+const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 100)));
 
 describe('WorkoutHome', () => {
   it('sem rotinas: estado vazio e treino vazio', async () => {
@@ -89,5 +101,71 @@ describe('WorkoutHome', () => {
     await fireEvent.press(await screen.findByText('Descartar'));
     await waitFor(() => expect(screen.queryByText('Do celular')).toBeNull());
     expect(await repos.workouts.get(older.id)).toBeNull();
+  });
+
+  it('toque duplo em "Iniciar treino vazio" cria um treino só', async () => {
+    const repos = slowGetActive(testRepos());
+    const cb = callbacks();
+    await renderWithData(<WorkoutHome {...cb} now={MORNING} />, { repos });
+    const button = await screen.findByText('Iniciar treino vazio');
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    await waitFor(() => expect(cb.onOpenWorkout).toHaveBeenCalled());
+    await settle();
+    expect(cb.onOpenWorkout).toHaveBeenCalledTimes(1);
+    expect(await repos.workouts.listUnfinished()).toHaveLength(1);
+    expect(screen.queryByText('Você já tem um treino em andamento')).toBeNull();
+  });
+
+  it('toque duplo no Iniciar de uma rotina cria um treino só', async () => {
+    const repos = slowGetActive(testRepos());
+    await repos.routines.save(pushRoutine);
+    const cb = callbacks();
+    await renderWithData(<WorkoutHome {...cb} now={MORNING} />, { repos });
+    const button = await screen.findByLabelText('Iniciar Push');
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    await waitFor(() => expect(cb.onOpenWorkout).toHaveBeenCalled());
+    await settle();
+    expect(cb.onOpenWorkout).toHaveBeenCalledTimes(1);
+    expect(await repos.workouts.listUnfinished()).toHaveLength(1);
+  });
+
+  it('falha ao descartar outro treino mostra mensagem', async () => {
+    const repos = testRepos({ now: () => new Date('2026-11-28T09:00:00.000Z') });
+    const older = await repos.workouts.start({ name: 'Do celular', routineId: null, exercises: [] });
+    await repos.workouts.update(older.id, { startedAt: '2026-11-20T10:00:00.000Z' });
+    await startEmptyWorkout(repos);
+    jest.spyOn(repos.workouts, 'delete').mockRejectedValue(new Error('falhou'));
+    await renderWithData(<WorkoutHome {...callbacks()} now={MORNING} />, { repos });
+    await fireEvent.press(await screen.findByLabelText('Descartar Do celular'));
+    await fireEvent.press(await screen.findByText('Descartar'));
+    expect(await screen.findByText('Não foi possível descartar o treino.')).toBeTruthy();
+  });
+
+  it('falha ao descartar e iniciar mostra mensagem', async () => {
+    const repos = testRepos();
+    await startEmptyWorkout(repos);
+    jest.spyOn(repos.workouts, 'delete').mockRejectedValue(new Error('falhou'));
+    const cb = callbacks();
+    await renderWithData(<WorkoutHome {...cb} now={MORNING} />, { repos });
+    await screen.findByLabelText('Continuar treino em andamento');
+    await fireEvent.press(screen.getByText('Iniciar treino vazio'));
+    await fireEvent.press(await screen.findByText('Descartar e iniciar novo'));
+    expect(await screen.findByText('Não foi possível descartar o treino.')).toBeTruthy();
+    expect(cb.onOpenWorkout).not.toHaveBeenCalled();
+  });
+
+  it('falha ao retomar mostra mensagem', async () => {
+    const repos = testRepos();
+    await startEmptyWorkout(repos);
+    const cb = callbacks();
+    await renderWithData(<WorkoutHome {...cb} now={MORNING} />, { repos });
+    await screen.findByLabelText('Continuar treino em andamento');
+    await fireEvent.press(screen.getByText('Iniciar treino vazio'));
+    await screen.findByText('Retomar treino atual');
+    jest.spyOn(repos.workouts, 'getActive').mockRejectedValue(new Error('falhou'));
+    await fireEvent.press(screen.getByText('Retomar treino atual'));
+    expect(await screen.findByText('Não foi possível abrir o treino.')).toBeTruthy();
   });
 });

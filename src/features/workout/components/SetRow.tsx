@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { SetValues, TrackingType, UnitSystem } from '@/domain/types';
 import type { SetErrors, SetField } from '@/domain/validation';
+import { useRestNotifier } from '@/services/rest-notifier/RestNotifierContext';
 import { AppText } from '@/ui/components';
 import { colors, radii, spacing } from '@/ui/theme';
 import { overridesFromDrafts, type SetOverrides, type SetRowVM } from '../active-logic';
@@ -32,6 +33,7 @@ export function SetRow({ row, exerciseName, trackingType, fields, unit, errors, 
   const drafts = useRef<Partial<Record<SetField, string>>>({});
   const committed = useRef<SetOverrides>({});
   const [draftError, setDraftError] = useState<string | null>(null);
+  const notifier = useRestNotifier();
   const where = `série ${row.index + 1}, ${exerciseName}`;
 
   const commit = (field: SetField, value: number | null) => {
@@ -45,6 +47,8 @@ export function SetRow({ row, exerciseName, trackingType, fields, unit, errors, 
   };
 
   const pressCheck = () => {
+    // Ainda dentro do toque: na web, destrava o som e pede a permissão de notificação.
+    notifier.prepare();
     if (row.completed) {
       onToggleComplete({});
       return;

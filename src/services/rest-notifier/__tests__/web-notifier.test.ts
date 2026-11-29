@@ -64,4 +64,29 @@ describe('createWebRestNotifier', () => {
     fire();
     expect(events).toEqual(['unlock', 'unlock', 'beep']);
   });
+
+  it('prepare: no toque, destrava o áudio e pede permissão (sem esperar), uma vez só', async () => {
+    let resolve: (p: WebPermission) => void = () => undefined;
+    const { env, events } = fakeEnv('default');
+    env.requestPermission = () => {
+      events.push('request');
+      return new Promise<WebPermission>((r) => {
+        resolve = r;
+      });
+    };
+    const notifier = createWebRestNotifier(env);
+    const result: unknown = notifier.prepare();
+    expect(result).toBeUndefined();
+    expect(events).toEqual(['unlock', 'request']);
+    resolve('granted');
+    notifier.prepare();
+    await notifier.schedule('2026-11-28T10:01:00.000Z');
+    expect(events.filter((e) => e === 'request')).toHaveLength(1);
+  });
+
+  it('prepare com permissão já decidida só destrava o áudio', () => {
+    const { env, events } = fakeEnv('denied');
+    createWebRestNotifier(env).prepare();
+    expect(events).toEqual(['unlock']);
+  });
 });

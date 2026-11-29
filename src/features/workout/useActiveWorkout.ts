@@ -1,13 +1,14 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '@/data/DataContext';
 import type { Profile, RestTimerState } from '@/data/repositories/types';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { adjustRestEnd, restAfterCompletion, restEndsAtFrom } from '@/domain/rest';
+import { countCompletedSets, workoutVolume } from '@/domain/metrics';
 import type { Exercise, UnitSystem, WorkoutDetail, WorkoutSet } from '@/domain/types';
 import type { SetErrors, SetField } from '@/domain/validation';
 import { useRestNotifier } from '@/services/rest-notifier/RestNotifierContext';
 import {
-  buildExerciseVMs, completeSetPatch, fieldUpdatePatch, finishDecision, headerStats, moveExerciseChanges,
+  buildExerciseVMs, completeSetPatch, fieldUpdatePatch, finishDecision, moveExerciseChanges,
   removeExerciseChanges, supersetChanges, uncompleteSetPatch,
   type ExerciseChange, type ExerciseVM, type FinishDecision, type SetOverrides, type TargetsSnapshot,
 } from './active-logic';
@@ -47,6 +48,8 @@ export interface ActiveWorkoutState {
   loading: boolean;
   /** O treino não existe (descartado, apagado em outro aparelho, id inválido). */
   notFound: boolean;
+  /** O treino já foi finalizado (aqui ou em outro aparelho): não é mais editável. */
+  finished: boolean;
   workout: WorkoutDetail | null;
   exercises: ExerciseVM[];
   stats: { volumeKg: number; completedSets: number };
@@ -69,6 +72,10 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
   // "Anterior" e exercícios só mudam quando OUTRO treino termina: cache por montagem da tela.
   const previousCache = useRef(new Map<string, WorkoutSet[]>());
   const exerciseCache = useRef(new Map<string, Exercise | null>());
+  // Guardas contra toque duplo: a tela só muda depois da re-leitura do banco.
+  const pendingSets = useRef(new Set<string>());
+  const restChain = useRef<Promise<void>>(Promise.resolve());
+  const finishing = useRef<Promise<FinishDecision> | null>(null);
 
   const query = useLiveQuery(async (r): Promise<ActiveData | null> => {
     const workout = await r.workouts.get(workoutId);
@@ -119,23 +126,42 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
     await notifier.schedule(restEndsAt);
   };
 
+  /** Enfileira as mudanças do descanso: cada uma parte do que a anterior gravou. */
+  const serializeRest = (task: () => Promise<void>): Promise<void> => {
+    const next = restChain.current.then(task);
+    restChain.current = next.catch(() => undefined);
+    return next;
+  };
+
   const actions: ActiveWorkoutActions = {
     async toggleComplete(setId, overrides = {}) {
       const found = findRow(setId);
       if (!data || !found) return;
-      if (found.row.completed) {
-        await repos.workouts.updateSet(setId, uncompleteSetPatch());
-        return;
+      // Toque repetido enquanto a gravação anterior desta série não terminou: ignora.
+      if (pendingSets.current.has(setId)) return;
+      pendingSets.current.add(setId);
+      try {
+        if (found.row.completed) {
+          await repos.workouts.updateSet(setId, uncompleteSetPatch());
+          // Desmarcar encerra o descanso deste treino (os valores da série ficam).
+          await serializeRest(() => stopRestFor(repos, notifier, workoutId));
+          return;
+        }
+        const result = completeSetPatch(found.ex.trackingType, found.row, overrides, clock());
+        if (!result.ok) {
+          setSetErrors(setId, result.errors);
+          return;
+        }
+        setSetErrors(setId, null);
+        await repos.workouts.updateSet(setId, result.patch);
+        const seconds = restAfterCompletion(data.workout, setId, data.profile.defaultRestSeconds);
+        if (seconds !== null && seconds > 0) {
+          const endsAt = restEndsAtFrom(seconds, clock());
+          await serializeRest(() => scheduleRest(endsAt));
+        }
+      } finally {
+        pendingSets.current.delete(setId);
       }
-      const result = completeSetPatch(found.ex.trackingType, found.row, overrides, clock());
-      if (!result.ok) {
-        setSetErrors(setId, result.errors);
-        return;
-      }
-      setSetErrors(setId, null);
-      await repos.workouts.updateSet(setId, result.patch);
-      const seconds = restAfterCompletion(data.workout, setId, data.profile.defaultRestSeconds);
-      if (seconds !== null && seconds > 0) await scheduleRest(restEndsAtFrom(seconds, clock()));
     },
 
     async updateField(setId, field, value) {
@@ -187,16 +213,19 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
       if (data) await applyChanges(supersetChanges(data.workout, workoutExerciseId));
     },
 
-    async adjustRest(deltaSeconds) {
-      const rest = data?.rest;
-      if (!rest) return;
-      const next = adjustRestEnd(rest.restEndsAt, deltaSeconds, clock());
-      if (next === null) await stopRestFor(repos, notifier, workoutId);
-      else await scheduleRest(next);
+    adjustRest(deltaSeconds) {
+      // Parte do fim gravado (não do que está na tela), em fila: dois +15s rápidos somam 30s.
+      return serializeRest(async () => {
+        const rest = await repos.restTimer.get();
+        if (rest?.workoutId !== workoutId) return;
+        const next = adjustRestEnd(rest.restEndsAt, deltaSeconds, clock());
+        if (next === null) await stopRestFor(repos, notifier, workoutId);
+        else await scheduleRest(next);
+      });
     },
 
-    async skipRest() {
-      await stopRestFor(repos, notifier, workoutId);
+    skipRest() {
+      return serializeRest(() => stopRestFor(repos, notifier, workoutId));
     },
 
     async expireRest(restEndsAt) {
@@ -204,14 +233,31 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
       if (current?.workoutId === workoutId && current.restEndsAt === restEndsAt) await repos.restTimer.clear();
     },
 
-    async finish() {
-      if (!data) return 'confirm-discard';
-      const decision = finishDecision(data.workout);
-      if (decision === 'confirm-discard') return decision;
-      await stopRestFor(repos, notifier, workoutId);
-      await repos.workouts.update(workoutId, { finishedAt: clock().toISOString() });
-      forgetTargets(workoutId);
-      return 'finish';
+    finish() {
+      // Toque duplo: o segundo recebe a mesma decisão, sem gravar de novo.
+      if (finishing.current) return finishing.current;
+      const run = (async (): Promise<FinishDecision> => {
+        if (!data) return 'confirm-discard';
+        // Já finalizado (aqui ou em outro aparelho): não regrava `finishedAt`.
+        if (data.workout.finishedAt !== null) return 'finish';
+        const decision = finishDecision(data.workout);
+        if (decision === 'confirm-discard') return decision;
+        await serializeRest(() => stopRestFor(repos, notifier, workoutId));
+        await repos.workouts.update(workoutId, { finishedAt: clock().toISOString() });
+        forgetTargets(workoutId);
+        return 'finish';
+      })();
+      finishing.current = run;
+      // Depois de finalizar a guarda fica; libera se não gravou (pedir para descartar) ou se falhou.
+      run.then(
+        (decision) => {
+          if (decision !== 'finish') finishing.current = null;
+        },
+        () => {
+          finishing.current = null;
+        },
+      );
+      return run;
     },
 
     async discard() {
@@ -219,16 +265,33 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
     },
   };
 
-  const stats = data
-    ? headerStats(data.workout, (id) => data.exercisesById.get(id)?.trackingType, clock())
-    : { durationS: 0, volumeKg: 0, completedSets: 0 };
+  // Ao reabrir a tela ou recarregar o app, rearma o aviso de um descanso ainda em curso. É idempotente:
+  // `schedule` substitui o aviso anterior.
+  const restEndsAt = data?.rest?.restEndsAt ?? null;
+  useEffect(() => {
+    if (restEndsAt === null) return;
+    if (new Date(restEndsAt).getTime() > clock().getTime()) void notifier.schedule(restEndsAt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só quando o fim do descanso muda
+  }, [restEndsAt, notifier]);
+
+  // Só o que a renderização precisa; a duração é contada pelo cabeçalho (sem ler o relógio aqui).
+  const stats = useMemo(
+    () => (data
+      ? {
+        volumeKg: workoutVolume(data.workout, (id) => data.exercisesById.get(id)?.trackingType),
+        completedSets: countCompletedSets(data.workout),
+      }
+      : { volumeKg: 0, completedSets: 0 }),
+    [data],
+  );
 
   return {
     loading: query.data === undefined,
     notFound: query.data === null,
+    finished: (data?.workout.finishedAt ?? null) !== null,
     workout: data?.workout ?? null,
     exercises,
-    stats: { volumeKg: stats.volumeKg, completedSets: stats.completedSets },
+    stats,
     unit: data?.profile.unitSystem ?? 'metric',
     rest: data?.rest ?? null,
     errors,

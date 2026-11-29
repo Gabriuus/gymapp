@@ -1941,7 +1941,7 @@ export function ExerciseDetailView({ exerciseId, onClose }: ExerciseDetailViewPr
   const header = (
     <View style={styles.header}>
       <IconButton icon="chevron-back" accessibilityLabel="Voltar" onPress={onClose} />
-      <AppText variant="heading" style={styles.flex} numberOfLines={1}>{exercise.name}</AppText>
+      <AppText variant="heading" style={styles.flex}>Exercício</AppText>
     </View>
   );
 

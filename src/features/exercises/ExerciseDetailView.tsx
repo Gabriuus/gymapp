@@ -38,7 +38,7 @@ function formatMetric(metric: ProgressMetric, value: number, unit: UnitSystem): 
 }
 
 export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDetailViewProps) {
-  const { repos } = useData();
+  const { repos, readOnly } = useData();
   const detail = useLiveQuery((r) => loadExerciseDetail(r, exerciseId), [exerciseId]);
   const [metric, setMetric] = useState<ProgressMetric | null>(null);
   const [confirmArchive, setConfirmArchive] = useState(false);
@@ -63,8 +63,9 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
   const current = metric && metrics.includes(metric) ? metric : metrics[0];
   const series = progressSeries(exercise.trackingType, current, d.completed);
 
-  const isAdmin = role === 'admin';
-  const own = exercise.userId !== null;
+  // Em somente leitura (área do aluno) nenhuma ação aparece.
+  const isAdmin = !readOnly && role === 'admin';
+  const own = !readOnly && exercise.userId !== null;
   const active = exercise.archivedAt === null;
   const canEdit = active && (own || isAdmin);
 

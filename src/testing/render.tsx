@@ -15,20 +15,21 @@ export function testRepos(opts: { now?: () => Date } = {}): Repos {
   return createMemoryRepos({ userId: USER_ID, seedExercises: GLOBAL_EXERCISES, now: opts.now });
 }
 
-export function testDataState(repos: Repos): DataState {
-  return { repos, syncLabel: 'sincronizado', syncError: null, signOutAndClear: async () => ({ status: 'done' }) };
+export function testDataState(repos: Repos, opts: { readOnly?: boolean } = {}): DataState {
+  return { repos, syncLabel: 'sincronizado', syncError: null, signOutAndClear: async () => ({ status: 'done' }), readOnly: opts.readOnly };
 }
 
 export interface TestProvidersProps {
   repos: Repos;
   notifier?: RestNotifier;
   online?: OnlineApi;
+  readOnly?: boolean;
   children: ReactNode;
 }
 
-export function TestProviders({ repos, notifier = noopRestNotifier, online, children }: TestProvidersProps) {
+export function TestProviders({ repos, notifier = noopRestNotifier, online, readOnly, children }: TestProvidersProps) {
   return (
-    <DataContextProvider value={testDataState(repos)}>
+    <DataContextProvider value={testDataState(repos, { readOnly })}>
       <RestNotifierContext.Provider value={notifier}>
         <OnlineApiContext.Provider value={online ?? createFakeOnlineApi()}>{children}</OnlineApiContext.Provider>
       </RestNotifierContext.Provider>
@@ -37,9 +38,9 @@ export function TestProviders({ repos, notifier = noopRestNotifier, online, chil
 }
 
 /** Renderiza `ui` com os repositórios (em memória por padrão) no mesmo contexto que `useData()` lê. */
-export async function renderWithData(ui: ReactElement, opts: { repos?: Repos; notifier?: RestNotifier; online?: OnlineApi } = {}) {
+export async function renderWithData(ui: ReactElement, opts: { repos?: Repos; notifier?: RestNotifier; online?: OnlineApi; readOnly?: boolean } = {}) {
   const repos = opts.repos ?? testRepos();
   const online = opts.online ?? createFakeOnlineApi();
-  const view = await render(<TestProviders repos={repos} notifier={opts.notifier} online={online}>{ui}</TestProviders>);
+  const view = await render(<TestProviders repos={repos} notifier={opts.notifier} online={online} readOnly={opts.readOnly}>{ui}</TestProviders>);
   return { ...view, repos, online };
 }

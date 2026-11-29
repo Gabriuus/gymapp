@@ -25,7 +25,7 @@ export interface HistoryDetailViewProps {
 }
 
 export function HistoryDetailView({ workoutId, onClose, onDeleted, onRoutineCreated, newId = appNewId }: HistoryDetailViewProps) {
-  const { repos } = useData();
+  const { repos, readOnly } = useData();
   const detail = useLiveQuery((r) => loadHistoryDetail(r, workoutId), [workoutId]);
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -84,7 +84,7 @@ export function HistoryDetailView({ workoutId, onClose, onDeleted, onRoutineCrea
     <View style={styles.header}>
       <IconButton icon="chevron-back" accessibilityLabel="Voltar" onPress={onClose} />
       <AppText variant="heading" style={styles.flex}>Detalhe do treino</AppText>
-      <Button label={editing ? 'Concluir' : 'Editar'} size="sm" variant={editing ? 'primary' : 'secondary'} onPress={() => setEditing((e) => !e)} />
+      {readOnly ? null : <Button label={editing ? 'Concluir' : 'Editar'} size="sm" variant={editing ? 'primary' : 'secondary'} onPress={() => setEditing((e) => !e)} />}
     </View>
   );
 
@@ -155,8 +155,12 @@ export function HistoryDetailView({ workoutId, onClose, onDeleted, onRoutineCrea
       })}
 
       {message && <AppText tone="danger">{message}</AppText>}
-      <Button label="Salvar como rotina" variant="secondary" icon="copy-outline" onPress={() => void saveAsRoutine()} disabled={busy} />
-      <Button label="Excluir treino" variant="danger" icon="trash-outline" onPress={() => setConfirmDelete(true)} disabled={busy} />
+      {readOnly ? null : (
+        <>
+          <Button label="Salvar como rotina" variant="secondary" icon="copy-outline" onPress={() => void saveAsRoutine()} disabled={busy} />
+          <Button label="Excluir treino" variant="danger" icon="trash-outline" onPress={() => setConfirmDelete(true)} disabled={busy} />
+        </>
+      )}
 
       <ConfirmDialog
         visible={confirmDelete}

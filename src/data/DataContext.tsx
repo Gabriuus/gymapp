@@ -14,6 +14,8 @@ export interface DataState {
   syncError: string | null;
   /** Ver `SyncedData.signOutAndClear`: sem `force`, devolve `pending` se há alterações não enviadas. */
   signOutAndClear: (opts?: { force?: boolean }) => Promise<SignOutResult>;
+  /** Dados de outra pessoa (área do aluno): as telas escondem as ações de edição. */
+  readOnly?: boolean;
 }
 
 export const DataContext = createContext<DataState | null>(null);

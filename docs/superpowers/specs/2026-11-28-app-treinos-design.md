@@ -104,7 +104,7 @@ Unidades armazenadas: **kg, metros e segundos**. A conversão para lb acontece a
   - `duration`: `duration_s` obrigatório. `weight_kg` é opcional.
   - `distance_duration`: `distance_m` > 0 e `duration_s` > 0 obrigatórios; `duration_s` é um número inteiro de segundos.
 - `rpe` é opcional e vai de 6 a 10, em passos de 0,5. `reps`, `duration_s` e `distance_m` não podem ser negativos.
-- Só pode existir um treino em andamento por vez na UI. Se houver mais de um (vindos de dispositivos diferentes), o app mostra o mais recente no banner e lista os outros no histórico como "não finalizados".
+- Só pode existir um treino em andamento por vez na UI. Se houver mais de um (vindos de dispositivos diferentes), o app mostra o mais recente no banner e lista os outros no histórico como "não finalizados". Até o Plano 4 (Histórico), esses treinos não finalizados de outros aparelhos ficam listados na aba Treino.
 - **Pré-preenchimento "Anterior":** para cada exercício, usa o treino finalizado mais recente em que o exercício tem ao menos uma série concluída, considerando só a primeira ocorrência do exercício nesse treino e casando pela posição da série entre todas as séries dele. Uma série do treino anterior que não foi concluída não gera valor "Anterior" e cai para o alvo da rotina.
 - **Recordes e gráficos não são armazenados.** São calculados por consultas no SQLite local, considerando apenas séries com `completed_at` preenchido e `set_type ≠ warmup`.
 

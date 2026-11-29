@@ -83,7 +83,12 @@ export async function computeSummary(repos: Repos, workoutId: string): Promise<W
     const exercise = exercises.get(id);
     if (!exercise) continue;
     const current = ordered.filter((e) => e.exerciseId === id).flatMap((e) => e.sets);
-    const previous = (await repos.stats.completedSets(id, { excludeWorkoutId: workoutId })).map((r) => r.set);
+    // Só treinos finalizados antes deste: um treino posterior não apaga os recordes daqui.
+    // ISO canônico compara como instante.
+    const finishedAt = workout.finishedAt;
+    const previous = (await repos.stats.completedSets(id, { excludeWorkoutId: workoutId }))
+      .filter((r) => r.finishedAt < finishedAt)
+      .map((r) => r.set);
     const values = computeRecords(exercise.trackingType, current);
     const records = newRecords(exercise.trackingType, previous, current).map((kind) => ({
       kind,

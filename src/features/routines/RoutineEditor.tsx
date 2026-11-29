@@ -52,7 +52,12 @@ export function RoutineEditor({ initial, isNew, onSaved, onCancel, onDeleted, ne
 
   const remove = async () => {
     setConfirmDelete(false);
-    await repos.routines.delete(draft.id);
+    try {
+      await repos.routines.delete(draft.id);
+    } catch {
+      setError('Não foi possível excluir a rotina.');
+      return;
+    }
     onDeleted();
   };
 

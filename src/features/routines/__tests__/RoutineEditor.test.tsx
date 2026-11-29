@@ -87,4 +87,17 @@ describe('RoutineEditor', () => {
     await waitFor(() => expect(cb.onDeleted).toHaveBeenCalled());
     expect(await repos.routines.get('r1')).toBeNull();
   });
+
+  it('falha ao excluir mostra mensagem e não sai da tela', async () => {
+    const repos = testRepos();
+    const routine: RoutineDetail = { id: 'r1', name: 'Legs', notes: '', position: 0, exercises: [] };
+    await repos.routines.save(routine);
+    jest.spyOn(repos.routines, 'delete').mockRejectedValue(new Error('falhou'));
+    const cb = callbacks();
+    await renderWithData(<RoutineEditor initial={routine} isNew={false} newId={counter()} {...cb} />, { repos });
+    await fireEvent.press(screen.getByText('Excluir rotina'));
+    await fireEvent.press(await screen.findByText('Excluir'));
+    expect(await screen.findByText('Não foi possível excluir a rotina.')).toBeTruthy();
+    expect(cb.onDeleted).not.toHaveBeenCalled();
+  });
 });

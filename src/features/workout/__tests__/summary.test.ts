@@ -29,6 +29,15 @@ describe('computeSummary', () => {
     expect(s?.exercises[0].records[0]).toEqual({ kind: 'max_weight', label: 'Maior carga', value: '85 kg' });
   });
 
+  it('um treino posterior mais pesado não apaga o recorde deste', async () => {
+    const repos = testRepos();
+    await finishedWorkout(repos, '2026-11-27T11:00:00.000Z', BENCH_ID, [{ weightKg: 80, reps: 8, done: true }]);
+    const id = await finishedWorkout(repos, '2026-11-28T11:00:00.000Z', BENCH_ID, [{ weightKg: 85, reps: 8, done: true }]);
+    await finishedWorkout(repos, '2026-11-29T11:00:00.000Z', BENCH_ID, [{ weightKg: 100, reps: 8, done: true }]);
+    const s = await computeSummary(repos, id);
+    expect(s?.exercises[0].records.map((r) => r.kind)).toEqual(['max_weight', 'max_e1rm', 'max_set_volume']);
+  });
+
   it('null para treino inexistente ou em andamento', async () => {
     const repos = testRepos();
     const w = await repos.workouts.start({ name: 'X', routineId: null, exercises: [] });

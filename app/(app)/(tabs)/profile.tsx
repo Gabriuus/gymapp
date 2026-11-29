@@ -1,9 +1,11 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useData } from '@/data/DataProvider';
 import { useSession } from '@/services/SessionProvider';
 import { colors, radii, spacing } from '@/ui/theme';
 import { diagnoseSync } from '@/data/powersync/diagnose';
+import { AdminCard } from '@/features/admin/AdminCard';
 import { PreferencesCard } from '@/features/profile/PreferencesCard';
 
 const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'Offline' } as const;
@@ -11,6 +13,7 @@ const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'O
 export default function ProfileTab() {
   const { repos, syncLabel, syncError, signOutAndClear } = useData();
   const { user, offline } = useSession();
+  const router = useRouter();
   const [catalogCount, setCatalogCount] = useState(0);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState('');
@@ -101,6 +104,9 @@ export default function ProfileTab() {
       />
       <View style={styles.spaced}>
         <PreferencesCard />
+      </View>
+      <View style={styles.spaced}>
+        <AdminCard onInvites={() => router.push('/admin/invites')} onSuggestions={() => router.push('/admin/suggestions')} />
       </View>
       {message &&<Text style={styles.muted}>{message}</Text>}
       {pendingCount === null ? (

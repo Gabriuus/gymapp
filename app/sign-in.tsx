@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 import { signIn, signUp } from '@/services/auth';
 import { authErrorMessage, validateCredentials, validateInviteCode } from '@/services/auth-rules';
 import { colors, radii, spacing } from '@/ui/theme';
@@ -12,6 +12,7 @@ export default function SignInScreen() {
   const params = useLocalSearchParams<{ invite?: string }>();
   const [invite, setInvite] = useState(typeof params.invite === 'string' ? params.invite : '');
   const [busy, setBusy] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   async function submit(mode: 'signIn' | 'signUp') {
     const errors = validateCredentials(email, password);
@@ -42,8 +43,20 @@ export default function SignInScreen() {
   return (
     <View style={styles.root}>
       <Text style={styles.title}>Treinos</Text>
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor={colors.textFaint} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.input} placeholder="Senha" placeholderTextColor={colors.textFaint} secureTextEntry value={password} onChangeText={setPassword} />
+      <TextInput style={styles.input} placeholder="Email" placeholderTextColor={colors.textFaint} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
+      <TextInput
+        ref={passwordRef}
+        style={styles.input}
+        placeholder="Senha"
+        placeholderTextColor={colors.textFaint}
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+        returnKeyType="go"
+        onSubmitEditing={() => {
+          if (!busy) submit('signIn');
+        }}
+      />
       <TextInput
         style={styles.input}
         placeholder="Código de convite (para criar conta)"

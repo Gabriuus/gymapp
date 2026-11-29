@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Papel de admin e catálogo no servidor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Criar a coluna `profiles.role`, impedir que o app mude o papel, criar `is_admin()` e permitir que só o admin crie e edite exercícios globais.\n\n**Files:**\n- Create: `supabase/migrations/20261129000000_admin_role.sql`\n- Test: `supabase/tests/admin.test.sql`\n\n**Acceptance Criteria:**\n- [ ] O superusuário (SQL editor ou service role) define `role = 'admin'`, mas o usuário pelo app não consegue mudar o próprio papel e recebe 42501 com a mensagem do trigger.\n- [ ] Um perfil inserido pelo app sempre nasce com o papel `user`.\n- [ ] `is_admin()` é falso para um usuário comum e verdadeiro para o admin.\n- [ ] Só o admin cria e edita exercícios globais. O usuário comum recebe 42501 ao tentar criar um, e a tentativa de editar não afeta nenhuma linha.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
     },
     {
       "id": 1,
       "subject": "Task 1: Sugestões no servidor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Convites e hook de cadastro",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: Papel e catálogo nos repositórios",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: API online de convites e sugestões",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Cadastro com convite",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],
@@ -56,7 +56,7 @@
     {
       "id": 6,
       "subject": "Task 6: Catálogo, promover e sugerir nas telas de exercício",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5
       ],
@@ -65,7 +65,7 @@
     {
       "id": 7,
       "subject": "Task 7: Tela de convites (admin) e seção Admin no Perfil",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         6
       ],
@@ -74,7 +74,7 @@
     {
       "id": 8,
       "subject": "Task 8: Tela de sugestões (admin)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         7
       ],

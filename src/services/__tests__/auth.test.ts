@@ -15,7 +15,11 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage('Invalid login credentials')).toBe('Email ou senha incorretos');
     expect(authErrorMessage('User already registered')).toBe('Já existe uma conta com esse email');
     expect(authErrorMessage('Email not confirmed')).toBe('Confirme seu email antes de entrar');
-    expect(authErrorMessage('qualquer outra coisa')).toBe('Não foi possível concluir. Tente novamente.');
+    expect(authErrorMessage('qualquer outra coisa')).toBe('Não foi possível concluir: qualquer outra coisa');
+    expect(authErrorMessage('')).toBe('Não foi possível concluir. Tente novamente.');
+    expect(authErrorMessage('Email address "usuario@example.com" is invalid')).toBe('O Supabase recusou esse email. Use um endereço real.');
+    expect(authErrorMessage('Error sending confirmation email')).toBe('Não foi possível enviar o email de confirmação. Use um email real ou desative "Confirm email" no Supabase.');
+    expect(authErrorMessage('email rate limit exceeded')).toBe('Muitas tentativas seguidas. Espere alguns minutos e tente de novo.');
   });
 });
 

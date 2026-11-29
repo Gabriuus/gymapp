@@ -18,7 +18,13 @@ const MESSAGES: Record<string, string> = {
 };
 
 export function authErrorMessage(message: string): string {
-  return MESSAGES[message] ?? 'Não foi possível concluir. Tente novamente.';
+  const known = MESSAGES[message];
+  if (known) return known;
+  if (/^Email address .* is invalid$/i.test(message)) return 'O Supabase recusou esse email. Use um endereço real.';
+  if (/sending confirmation email/i.test(message)) return 'Não foi possível enviar o email de confirmação. Use um email real ou desative "Confirm email" no Supabase.';
+  if (/rate limit/i.test(message)) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  // Mostra o motivo original: sem ele, falhas novas viram uma mensagem genérica impossível de diagnosticar.
+  return message.trim() ? `Não foi possível concluir: ${message.trim()}` : 'Não foi possível concluir. Tente novamente.';
 }
 
 const INVITE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;

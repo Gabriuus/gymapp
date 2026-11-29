@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useData } from '@/data/DataContext';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { formatDuration, formatWeight } from '@/domain/units';
 import { AppText, Button, Card, EmptyState, ScreenContainer, type IconName } from '@/ui/components';
 import { colors, radii, spacing } from '@/ui/theme';
 import { computeSummary } from '../summary';
+import { NoteField } from './NoteField';
 
 export interface WorkoutSummaryViewProps {
   workoutId: string;
@@ -12,6 +14,7 @@ export interface WorkoutSummaryViewProps {
 }
 
 export function WorkoutSummaryView({ workoutId, onDone }: WorkoutSummaryViewProps) {
+  const { repos } = useData();
   const summary = useLiveQuery((r) => computeSummary(r, workoutId), [workoutId]);
 
   if (summary.data === undefined) {
@@ -46,6 +49,8 @@ export function WorkoutSummaryView({ workoutId, onDone }: WorkoutSummaryViewProp
         <StatTile icon="barbell-outline" label="Volume" value={formatWeight(s.volumeKg, s.unit)} />
         <StatTile icon="checkmark-done-outline" label="Séries" value={String(s.completedSets)} />
       </View>
+
+      <NoteField value={s.notes} accessibilityLabel="Notas do treino" placeholder="Notas do treino" onCommit={(text) => void repos.workouts.update(s.workoutId, { notes: text })} />
 
       <AppText variant="caption" tone="muted">{s.recordCount === 0 ? 'Recordes' : `Recordes (${s.recordCount})`}</AppText>
       {withRecords.length === 0 ? (

@@ -155,3 +155,34 @@ describe('ActiveWorkoutView', () => {
     expect(screen.queryByText('Treino já finalizado')).toBeNull();
   });
 });
+
+
+describe('notas no Treino Ativo', () => {
+  it('mostra instrução, nota anterior e grava as notas', async () => {
+    const repos = testRepos();
+    await repos.routines.save({
+      id: 'r1', name: 'Push', notes: '', position: 0,
+      exercises: [{ id: 're1', exerciseId: BENCH_ID, position: 0, supersetGroup: null, restSeconds: null, notes: 'Pausa no peito', sets: [] }],
+    });
+    const prev = await finishedWorkout(repos, '2026-11-20T10:00:00.000Z', BENCH_ID, [{ weightKg: 80, reps: 8, done: true }]);
+    await repos.workouts.updateExercise((await repos.workouts.get(prev))!.exercises[0].id, { notes: 'banco 3' });
+    const w = await startRoutineWorkout(repos, 'r1');
+    await renderWithData(<ActiveWorkoutView workoutId={w.id} onMinimize={jest.fn()} onFinished={jest.fn()} onDiscarded={jest.fn()} />, { repos });
+
+    expect(await screen.findByText('Pausa no peito')).toBeTruthy();
+    const note = screen.getByLabelText('Anotação de Supino reto (barra)');
+    expect(note.props.placeholder).toBe('Última vez: banco 3');
+    await fireEvent(note, 'focus');
+    await fireEvent.changeText(note, 'banco 4');
+    await fireEvent(note, 'blur');
+    const general = screen.getByLabelText('Notas do treino');
+    await fireEvent(general, 'focus');
+    await fireEvent.changeText(general, 'Dia pesado');
+    await fireEvent(general, 'blur');
+    await waitFor(async () => {
+      const saved = await repos.workouts.get(w.id);
+      expect(saved?.exercises[0].notes).toBe('banco 4');
+      expect(saved?.notes).toBe('Dia pesado');
+    });
+  });
+});

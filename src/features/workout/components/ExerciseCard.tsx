@@ -7,6 +7,7 @@ import { AppText, Button, Card, ConfirmDialog, IconButton } from '@/ui/component
 import { colors, spacing, supersetColor } from '@/ui/theme';
 import type { ExerciseVM, SetOverrides } from '../active-logic';
 import { fieldLabel } from '../set-fields';
+import { NoteField } from './NoteField';
 import { SET_COLUMNS, SetRow } from './SetRow';
 
 export interface ExerciseCardProps {
@@ -21,10 +22,11 @@ export interface ExerciseCardProps {
   onMove: (direction: -1 | 1) => void;
   onToggleSuperset: () => void;
   onRemove: () => void;
+  onUpdateNote: (text: string) => void;
 }
 
 export function ExerciseCard({
-  vm, unit, errors, onToggleComplete, onUpdateField, onCycleType, onAddSet, onRemoveSet, onMove, onToggleSuperset, onRemove,
+  vm, unit, errors, onToggleComplete, onUpdateField, onCycleType, onAddSet, onRemoveSet, onMove, onToggleSuperset, onRemove, onUpdateNote,
 }: ExerciseCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [removingSet, setRemovingSet] = useState<string | null>(null);
@@ -56,6 +58,19 @@ export function ExerciseCard({
           <Button label="Remover exercício" icon="trash-outline" size="sm" variant="danger" onPress={() => setConfirmRemove(true)} />
         </View>
       ) : null}
+
+      {vm.instruction ? (
+        <View style={styles.instruction}>
+          <Ionicons name="information-circle-outline" size={16} color={colors.primary} />
+          <AppText tone="muted" style={styles.instructionText}>{vm.instruction}</AppText>
+        </View>
+      ) : null}
+      <NoteField
+        value={vm.note}
+        accessibilityLabel={`Anotação de ${vm.name}`}
+        placeholder={vm.previousNote ? `Última vez: ${vm.previousNote}` : 'Anotação'}
+        onCommit={onUpdateNote}
+      />
 
       <View style={styles.tableHeader}>
         <AppText variant="caption" tone="faint" center style={{ width: SET_COLUMNS.set }}>Série</AppText>
@@ -123,4 +138,6 @@ const styles = StyleSheet.create({
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: 4 },
   prev: { flex: 1, minWidth: 48 },
   checkHeader: { alignItems: 'center' },
+  instruction: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
+  instructionText: { flex: 1 },
 });

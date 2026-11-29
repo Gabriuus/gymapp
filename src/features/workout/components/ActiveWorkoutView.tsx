@@ -6,6 +6,7 @@ import { AppText, Button, Card, ConfirmDialog, EmptyState, ScreenContainer } fro
 import { colors, spacing } from '@/ui/theme';
 import { useActiveWorkout } from '../useActiveWorkout';
 import { ExerciseCard } from './ExerciseCard';
+import { NoteField } from './NoteField';
 import { RestBar } from './RestBar';
 import { SetTypeLegendButton } from './SetTypeLegend';
 import { WorkoutHeader } from './WorkoutHeader';
@@ -110,6 +111,7 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
             <AppText tone="muted">Toque no ✓ para concluir a série com os valores mostrados. Toque no número da série para marcar aquecimento (A), drop set (D) ou falha (F).</AppText>
           </Card>
         ) : null}
+        <NoteField value={workout.notes} accessibilityLabel="Notas do treino" placeholder="Notas do treino (como você está, o que ajustar…)" onCommit={(text) => run(actions.updateWorkoutNotes(text))} />
         {state.exercises.length === 0 ? (
           <EmptyState icon="barbell-outline" title="Treino vazio" message="Adicione o primeiro exercício para começar." />
         ) : null}
@@ -129,6 +131,7 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
               onMove={(direction) => run(actions.moveExercise(id, direction))}
               onToggleSuperset={() => run(actions.toggleSuperset(id))}
               onRemove={() => run(actions.removeExercise(id))}
+              onUpdateNote={(text) => run(actions.updateExerciseNote(id, text))}
             />
           );
         })}

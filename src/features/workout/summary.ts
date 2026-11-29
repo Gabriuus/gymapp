@@ -19,6 +19,7 @@ export interface ExerciseSummary {
 export interface WorkoutSummary {
   workoutId: string;
   name: string;
+  notes: string;
   durationS: number;
   volumeKg: number;
   completedSets: number;
@@ -102,6 +103,7 @@ export async function computeSummary(repos: Repos, workoutId: string): Promise<W
   return {
     workoutId,
     name: workout.name,
+    notes: workout.notes,
     durationS: Math.max(0, Math.round(durationMs / 1000)),
     volumeKg: workoutVolume(workout, (eid) => exercises.get(eid)?.trackingType),
     completedSets: countCompletedSets(workout),

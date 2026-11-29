@@ -5,7 +5,8 @@ export function workoutExercisesFromRoutine(r: RoutineDetail): NewWorkoutExercis
     exerciseId: e.exerciseId,
     supersetGroup: e.supersetGroup,
     restSeconds: e.restSeconds,
-    notes: e.notes,
+    // A nota da rotina é instrução (somente leitura no treino); a nota do treino é do usuário.
+    notes: '',
     sets: [...e.sets].sort(byPosition).map((s) => ({ setType: s.setType })),
   }));
 }

@@ -15,7 +15,8 @@ export type DraftAction =
   | { type: 'cycleSetType'; routineExerciseId: string; setId: string }
   | { type: 'setTarget'; routineExerciseId: string; setId: string; field: TargetField; value: number | null }
   | { type: 'setRest'; routineExerciseId: string; restSeconds: number | null }
-  | { type: 'toggleSupersetWithNext'; routineExerciseId: string };
+  | { type: 'toggleSupersetWithNext'; routineExerciseId: string }
+  | { type: 'setNotes'; routineExerciseId: string; notes: string };
 
 export const DEFAULT_ROUTINE_SETS = 3;
 
@@ -110,6 +111,8 @@ export function routineDraftReducer(state: RoutineDetail, action: DraftAction): 
       return mapExercise(state, action.routineExerciseId, (e) => mapSet(e, action.setId, (s) => withTarget(s, action.field, action.value)));
     case 'setRest':
       return mapExercise(state, action.routineExerciseId, (e) => ({ ...e, restSeconds: action.restSeconds }));
+    case 'setNotes':
+      return mapExercise(state, action.routineExerciseId, (e) => ({ ...e, notes: action.notes }));
     case 'toggleSupersetWithNext':
       return { ...state, exercises: toggleSupersetWithNext(ordered(state), action.routineExerciseId) };
   }

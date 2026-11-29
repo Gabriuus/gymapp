@@ -17,7 +17,7 @@ describe('workoutExercisesFromRoutine', () => {
     };
     expect(workoutExercisesFromRoutine(routine)).toEqual([
       { exerciseId: 'bench', supersetGroup: null, restSeconds: null, notes: '', sets: [{ setType: 'warmup' }, { setType: 'normal' }] },
-      { exerciseId: 'fly', supersetGroup: 1, restSeconds: 60, notes: 'leve', sets: [{ setType: 'normal' }] },
+      { exerciseId: 'fly', supersetGroup: 1, restSeconds: 60, notes: '', sets: [{ setType: 'normal' }] },
     ]);
   });
 });

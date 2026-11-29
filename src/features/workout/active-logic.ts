@@ -34,6 +34,22 @@ export function snapshotTargets(routine: RoutineDetail | null, workout: WorkoutD
   return snapshot;
 }
 
+/** Instruções da rotina por exercício do treino (mesmo casamento de `snapshotTargets`). */
+export function snapshotInstructions(routine: RoutineDetail | null, workout: WorkoutDetail): Record<string, string> {
+  if (!routine) return {};
+  const pools = new Map<string, RoutineExercise[]>();
+  for (const re of [...routine.exercises].sort(byPosition)) pools.set(re.exerciseId, [...(pools.get(re.exerciseId) ?? []), re]);
+  const used = new Map<string, number>();
+  const out: Record<string, string> = {};
+  for (const we of orderedExercises(workout)) {
+    const k = used.get(we.exerciseId) ?? 0;
+    used.set(we.exerciseId, k + 1);
+    const note = pools.get(we.exerciseId)?.[k]?.notes.trim();
+    if (note) out[we.id] = note;
+  }
+  return out;
+}
+
 export interface SetRowVM {
   set: WorkoutSet;
   /** Índice 0-based na ordem de position (é o que casa com "Anterior" e com o alvo). */
@@ -48,6 +64,12 @@ export interface ExerciseVM {
   workoutExercise: WorkoutExercise;
   name: string;
   trackingType: TrackingType;
+  /** Nota do usuário neste treino. */
+  note: string;
+  /** Última nota do usuário para este exercício em outro treino (dica). */
+  previousNote: string | null;
+  /** Instrução da rotina, congelada no início do treino (somente leitura). */
+  instruction: string | null;
   /** Colunas de valores (sem RPE, que é sempre a penúltima coluna). */
   fields: SetField[];
   rows: SetRowVM[];
@@ -63,9 +85,13 @@ export interface BuildInput {
   /** `stats.lastWorkoutSets(exerciseId, { excludeWorkoutId })` por exerciseId: todas as séries, concluídas ou não. */
   previousSets: Readonly<Record<string, WorkoutSet[]>>;
   targets: TargetsSnapshot;
+  /** Por id de exercício do catálogo. */
+  previousNotes?: Record<string, string | null>;
+  /** Por id de exercício do treino. */
+  instructions?: Record<string, string>;
 }
 
-export function buildExerciseVMs({ workout, exercisesById, previousSets, targets }: BuildInput): ExerciseVM[] {
+export function buildExerciseVMs({ workout, exercisesById, previousSets, targets, previousNotes = {}, instructions = {} }: BuildInput): ExerciseVM[] {
   const ordered = orderedExercises(workout);
   return ordered.map((we, i) => {
     const exercise = exercisesById.get(we.exerciseId);
@@ -78,6 +104,9 @@ export function buildExerciseVMs({ workout, exercisesById, previousSets, targets
       workoutExercise: we,
       name: exercise?.name ?? 'Exercício indisponível',
       trackingType,
+      note: we.notes,
+      previousNote: previousNotes[we.exerciseId] ?? null,
+      instruction: instructions[we.id] ?? null,
       fields: visibleFields(trackingType),
       rows: sets.map((set, index) => ({
         set,

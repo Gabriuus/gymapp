@@ -2,7 +2,7 @@ import type { Repos } from '@/data/repositories/types';
 import { workoutExercisesFromRoutine } from '@/domain/routine-copy';
 import type { WorkoutDetail } from '@/domain/types';
 import type { RestNotifier } from '@/services/rest-notifier/types';
-import { snapshotTargets, type TargetsSnapshot } from './active-logic';
+import { snapshotInstructions, snapshotTargets, type TargetsSnapshot } from './active-logic';
 
 /**
  * Alvos da rotina congelados no início do treino, em memória (notas do Plano 2): editar a rotina no
@@ -17,6 +17,19 @@ export function rememberTargets(workoutId: string, targets: TargetsSnapshot): vo
 
 export function forgetTargets(workoutId: string): void {
   targetsByWorkout.delete(workoutId);
+  instructionsByWorkout.delete(workoutId);
+}
+
+/** Instruções da rotina congeladas no início (mesma regra dos alvos). */
+const instructionsByWorkout = new Map<string, Record<string, string>>();
+
+export async function loadInstructions(repos: Repos, workout: WorkoutDetail): Promise<Record<string, string>> {
+  const cached = instructionsByWorkout.get(workout.id);
+  if (cached) return cached;
+  const routine = workout.routineId ? await repos.routines.get(workout.routineId) : null;
+  const instructions = snapshotInstructions(routine, workout);
+  instructionsByWorkout.set(workout.id, instructions);
+  return instructions;
 }
 
 export async function loadTargets(repos: Repos, workout: WorkoutDetail): Promise<TargetsSnapshot> {
@@ -49,6 +62,7 @@ export async function startRoutineWorkout(repos: Repos, routineId: string): Prom
     exercises: workoutExercisesFromRoutine(routine),
   });
   rememberTargets(workout.id, snapshotTargets(routine, workout));
+  instructionsByWorkout.set(workout.id, snapshotInstructions(routine, workout));
   return workout;
 }
 

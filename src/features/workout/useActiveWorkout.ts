@@ -13,7 +13,7 @@ import {
   type ExerciseChange, type ExerciseVM, type FinishDecision, type SetOverrides, type TargetsSnapshot,
 } from './active-logic';
 import { nextSetType } from './set-fields';
-import { discardWorkout, forgetTargets, loadTargets, stopRestFor } from './start-workout';
+import { discardWorkout, forgetTargets, loadInstructions, loadTargets, stopRestFor } from './start-workout';
 
 interface ActiveData {
   workout: WorkoutDetail;
@@ -22,6 +22,8 @@ interface ActiveData {
   exercisesById: Map<string, Exercise>;
   previousSets: Record<string, WorkoutSet[]>;
   targets: TargetsSnapshot;
+  previousNotes: Record<string, string | null>;
+  instructions: Record<string, string>;
 }
 
 export interface ActiveWorkoutActions {
@@ -35,6 +37,10 @@ export interface ActiveWorkoutActions {
   removeExercise(workoutExerciseId: string): Promise<void>;
   moveExercise(workoutExerciseId: string, direction: -1 | 1): Promise<void>;
   toggleSuperset(workoutExerciseId: string): Promise<void>;
+  /** Grava a nota do exercício (só se mudou). */
+  updateExerciseNote(workoutExerciseId: string, text: string): Promise<void>;
+  /** Grava a nota geral do treino (só se mudou). */
+  updateWorkoutNotes(text: string): Promise<void>;
   adjustRest(deltaSeconds: number): Promise<void>;
   skipRest(): Promise<void>;
   /** A contagem chegou a zero na tela: limpa o descanso se o fim ainda é `restEndsAt`. */
@@ -72,6 +78,7 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
   // "Anterior" e exercícios só mudam quando OUTRO treino termina: cache por montagem da tela.
   const previousCache = useRef(new Map<string, WorkoutSet[]>());
   const exerciseCache = useRef(new Map<string, Exercise | null>());
+  const noteCache = useRef(new Map<string, string | null>());
   // Guardas contra toque duplo: a tela só muda depois da re-leitura do banco.
   const pendingSets = useRef(new Set<string>());
   const restChain = useRef<Promise<void>>(Promise.resolve());
@@ -80,22 +87,25 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
   const query = useLiveQuery(async (r): Promise<ActiveData | null> => {
     const workout = await r.workouts.get(workoutId);
     if (!workout) return null;
-    const [profile, rest, targets] = await Promise.all([r.profile.get(), r.restTimer.get(), loadTargets(r, workout)]);
+    const [profile, rest, targets, instructions] = await Promise.all([r.profile.get(), r.restTimer.get(), loadTargets(r, workout), loadInstructions(r, workout)]);
     const ids = [...new Set(workout.exercises.map((e) => e.exerciseId))];
     for (const id of ids) {
       if (!exerciseCache.current.has(id)) exerciseCache.current.set(id, await r.exercises.get(id));
       if (!previousCache.current.has(id)) {
         previousCache.current.set(id, await r.stats.lastWorkoutSets(id, { excludeWorkoutId: workoutId }));
       }
+      if (!noteCache.current.has(id)) noteCache.current.set(id, await r.stats.lastExerciseNote(id, { excludeWorkoutId: workoutId }));
     }
     const exercisesById = new Map<string, Exercise>();
     const previousSets: Record<string, WorkoutSet[]> = {};
+    const previousNotes: Record<string, string | null> = {};
     for (const id of ids) {
       const exercise = exerciseCache.current.get(id);
       if (exercise) exercisesById.set(id, exercise);
       previousSets[id] = previousCache.current.get(id) ?? [];
+      previousNotes[id] = noteCache.current.get(id) ?? null;
     }
-    return { workout, profile, rest: rest?.workoutId === workoutId ? rest : null, exercisesById, previousSets, targets };
+    return { workout, profile, rest: rest?.workoutId === workoutId ? rest : null, exercisesById, previousSets, targets, previousNotes, instructions };
   }, [workoutId]);
 
   const data = query.data ?? null;
@@ -262,6 +272,17 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
 
     async discard() {
       await discardWorkout(repos, notifier, workoutId);
+    },
+
+    async updateExerciseNote(workoutExerciseId, text) {
+      const current = data?.workout.exercises.find((e) => e.id === workoutExerciseId)?.notes;
+      if (current === undefined || current === text) return;
+      await repos.workouts.updateExercise(workoutExerciseId, { notes: text });
+    },
+
+    async updateWorkoutNotes(text) {
+      if (!data || data.workout.notes === text) return;
+      await repos.workouts.update(workoutId, { notes: text });
     },
   };
 

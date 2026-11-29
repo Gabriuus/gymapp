@@ -190,3 +190,42 @@ describe('mudanças de estrutura', () => {
     expect(removeExerciseChanges(w(), 'b')).toEqual([{ id: 'a', patch: { supersetGroup: null } }]);
   });
 });
+
+import { snapshotInstructions } from '@/features/workout/active-logic';
+
+describe('instruções e notas', () => {
+  const routine: RoutineDetail = {
+    id: 'r', name: 'R', notes: '', position: 0,
+    exercises: [
+      { id: 're1', exerciseId: 'bench', position: 0, supersetGroup: null, restSeconds: null, notes: 'Pausa no peito', sets: [] },
+      { id: 're2', exerciseId: 'bench', position: 1, supersetGroup: null, restSeconds: null, notes: '', sets: [] },
+    ],
+  };
+  const notesWorkout: WorkoutDetail = {
+    id: 'w', routineId: 'r', name: 'R', notes: '', startedAt: '2026-11-29T10:00:00.000Z', finishedAt: null,
+    exercises: [
+      { id: 'we1', workoutId: 'w', exerciseId: 'bench', position: 0, supersetGroup: null, restSeconds: null, notes: 'minha nota', sets: [] },
+      { id: 'we2', workoutId: 'w', exerciseId: 'bench', position: 1, supersetGroup: null, restSeconds: null, notes: '', sets: [] },
+    ],
+  };
+
+  it('snapshotInstructions casa a k-ésima ocorrência e ignora vazias', () => {
+    expect(snapshotInstructions(routine, notesWorkout)).toEqual({ we1: 'Pausa no peito' });
+    expect(snapshotInstructions(null, notesWorkout)).toEqual({});
+  });
+
+  it('VM traz nota, nota anterior e instrução', () => {
+    const vms = buildExerciseVMs({
+      workout: notesWorkout,
+      exercisesById: new Map(),
+      previousSets: {},
+      targets: {},
+      previousNotes: { bench: 'banco 3' },
+      instructions: { we1: 'Pausa no peito' },
+    });
+    expect(vms.map((v) => [v.note, v.previousNote, v.instruction])).toEqual([
+      ['minha nota', 'banco 3', 'Pausa no peito'],
+      ['', 'banco 3', null],
+    ]);
+  });
+});

@@ -105,3 +105,13 @@ describe('auxiliares', () => {
     expect(nextRestOption(100)).toBeNull();
   });
 });
+
+describe('instrução da rotina', () => {
+  it('setNotes altera a instrução do exercício', () => {
+    const state = routineDraftReducer(emptyRoutine('r1'), addExercisesAction(['e1'], counter(), 1));
+    const reId = state.exercises[0].id;
+    const next = routineDraftReducer(state, { type: 'setNotes', routineExerciseId: reId, notes: 'Descer em 3 s' });
+    expect(next.exercises[0].notes).toBe('Descer em 3 s');
+    expect(state.exercises[0].notes).toBe('');
+  });
+});

@@ -322,3 +322,24 @@ describe('useActiveWorkout', () => {
     expect(now).not.toHaveBeenCalled();
   });
 });
+
+describe('notas no treino ativo', () => {
+  it('expõe notas e grava a nota do exercício e do treino só quando mudam', async () => {
+    const repos = testRepos();
+    const prev = await finishedWorkout(repos, '2026-11-20T10:00:00.000Z', BENCH_ID, [{ weightKg: 80, reps: 8, done: true }]);
+    const prevWorkout = await repos.workouts.get(prev);
+    await repos.workouts.updateExercise(prevWorkout!.exercises[0].id, { notes: 'banco 3' });
+    const w = await repos.workouts.start({ name: 'T', routineId: null, exercises: [{ exerciseId: BENCH_ID, sets: [{}] }] });
+    const { result } = await mount(repos, w.id, createFakeRestNotifier());
+    await waitFor(() => expect(result.current.exercises[0]?.previousNote).toBe('banco 3'));
+
+    const spy = jest.spyOn(repos.workouts, 'updateExercise');
+    await act(() => result.current.actions.updateExerciseNote(w.exercises[0].id, 'pegada fechada'));
+    await waitFor(() => expect(result.current.exercises[0].note).toBe('pegada fechada'));
+    await act(() => result.current.actions.updateExerciseNote(w.exercises[0].id, 'pegada fechada'));
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    await act(() => result.current.actions.updateWorkoutNotes('Dia pesado'));
+    expect((await repos.workouts.get(w.id))?.notes).toBe('Dia pesado');
+  });
+});

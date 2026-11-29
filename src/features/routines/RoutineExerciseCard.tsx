@@ -6,7 +6,7 @@ import { visibleFields, type SetField } from '@/domain/validation';
 import { FieldCell } from '@/features/workout/components/FieldCell';
 import { SetBadge } from '@/features/workout/components/SetBadge';
 import { FIELD_NAMES, fieldLabel, setBadges } from '@/features/workout/set-fields';
-import { AppText, Button, Card, IconButton } from '@/ui/components';
+import { AppText, Button, Card, IconButton, TextField } from '@/ui/components';
 import { colors, spacing, supersetColor } from '@/ui/theme';
 import { nextRestOption, type DraftAction, type TargetField } from './routine-draft';
 
@@ -102,6 +102,14 @@ export function RoutineExerciseCard({ routineExercise: re, exercise, unit, isFir
         </View>
       ))}
 
+      <TextField
+        label="Instrução"
+        placeholder="Ex.: descer em 3 s, banco no 3"
+        accessibilityLabel={`Instrução de ${name}`}
+        value={re.notes}
+        onChangeText={(notes) => dispatch({ type: 'setNotes', routineExerciseId: re.id, notes })}
+        multiline
+      />
       <Button label="Adicionar série" icon="add" variant="ghost" size="sm" onPress={() => dispatch({ type: 'addSet', routineExerciseId: re.id, setId: newId() })} />
     </Card>
   );

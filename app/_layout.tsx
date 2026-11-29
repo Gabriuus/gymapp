@@ -2,7 +2,10 @@ import '@azure/core-asynciterator-polyfill';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, Platform, View } from 'react-native';
+import { baseUrl } from '@/services/base-url';
+import { setupPwa } from '@/services/pwa';
 import { SessionProvider, useSession } from '@/services/SessionProvider';
 import { colors } from '@/ui/theme';
 
@@ -30,6 +33,12 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    // Spec §14: app web instalável. Só na web; o service worker só em produção.
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      setupPwa({ doc: document, nav: navigator, base: baseUrl(), production: !__DEV__ });
+    }
+  }, []);
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   // Com erro na fonte, segue com a fonte do sistema (o texto continua legível).
   if (!fontsLoaded && !fontError) return <Splash />;

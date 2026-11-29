@@ -45,3 +45,8 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
   - O navegador embutido do app de desenvolvimento não carrega scripts em SharedWorker; use Chrome/Opera para testar a web.
   - PowerShell com scripts bloqueados: use `npx.cmd`/`npm.cmd`.
 - Timestamps: com edition 3 o PowerSync entrega ISO 8601 em UTC, aceito por `toCanonicalIso`. Ainda não observado com um treino real (não há tela de treino); conferir no Plano 3.
+
+## Resultado da verificação do Plano 3 (Task 14, 2026-11-29)
+- Web (Opera): rotina com supersérie, treino com ✓ e placeholders, descanso (bipe, notificação, ±15s, Pular), recarregar no meio do treino, resumo e recorde no segundo treino, e os dados no Supabase: tudo confirmado pelo usuário.
+- Formato de `finished_at` visto no Supabase: não registrado. Conferir quando o Histórico (Plano 4) ler treinos sincronizados de outro aparelho.
+- Pendente: Android e iOS (sem Android Studio nesta máquina; iOS via EAS Build).

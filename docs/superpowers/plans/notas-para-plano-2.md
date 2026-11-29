@@ -68,3 +68,8 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Nuvem: as 2 migrations do Plano 7 foram aplicadas com `db push --remote`.
 - Cadastro do beta: o servidor de email padrão do Supabase limita os envios (cerca de 2 por hora) e só entrega para emails da equipe, então cadastros com "Confirm email" ligado falhavam por limite. "Confirm email" foi desligado no painel (o beta já é fechado por convite). A tela de login passou a mostrar o motivo real das falhas.
 - Web (Opera), com duas contas: @usuário no Perfil, convite pela aba Trainer, aceite pelo aluno, área do aluno (histórico, exercícios e detalhe sem edição), rotina criada pelo treinador no aluno, rotina "Do treinador" no aluno: tudo confirmado pelo usuário.
+
+## Resultado da verificação do Plano 8 (Task 7, 2026-12-01)
+- Nuvem: as 2 migrations do Plano 8 foram aplicadas com `db push --remote`. Antes disso o Feed mostrava o erro genérico, porque a RPC `feed` ainda não existia na nuvem.
+- Web (Opera), com duas contas: seguir pela tela Pessoas, treino no Feed, curtir e comentar, o dono do treino vê e apaga o comentário, perfil privado exigindo aprovação e deixar de seguir tirando os treinos do Feed: tudo confirmado pelo usuário.
+- v1.1 completa (Planos 5 a 8) na web. Pendente: Android e iOS.

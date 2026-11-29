@@ -65,7 +65,7 @@
     {
       "id": 7,
       "subject": "Task 7: Implantação e verificação real (manual)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         6
       ],

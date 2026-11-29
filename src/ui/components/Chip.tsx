@@ -6,13 +6,15 @@ export interface ChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** Padrão: o próprio `label`. */
+  accessibilityLabel?: string;
 }
 
-export function Chip({ label, selected, onPress }: ChipProps) {
+export function Chip({ label, selected, onPress, accessibilityLabel }: ChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       onPress={onPress}
       hitSlop={8}

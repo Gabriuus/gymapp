@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Seguidores no servidor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Criar o perfil público ou privado, seguir com aprovação e a leitura dos treinos por quem segue.\n\n**Files:**\n- Create: `supabase/migrations/20261201000000_follows.sql`\n- Test: `supabase/tests/follows.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `follow_user('@usuário')` devolve `active` para perfil público e `pending` para privado.\n  - Usuário inexistente falha com P0002.\n  - Seguir a si mesmo falha com 22023.\n  - Seguir de novo falha com 23505.\n- [ ] `respond_follow` só funciona para quem é seguido: aceitar ativa o pedido e recusar o apaga. Qualquer outro usuário recebe P0002.\n- [ ] `remove_follow` apaga o vínculo e pode ser chamado por quem segue ou por quem é seguido.\n- [ ] `set_profile_private(false)` aceita os pedidos pendentes.\n- [ ] `is_following(x)` só é verdadeiro com o vínculo aceito, e só então o usuário lê os treinos, exercícios e séries de `x`.\n- [ ] `my_follows()` devolve os vínculos do usuário com o `@usuário` e o nome da outra pessoa, e `i_follow`.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
     },
     {
       "id": 1,
       "subject": "Task 1: Feed, curtidas e comentários no servidor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Perfil privado nos repositórios",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: API online do social",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Tela Pessoas",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Aba Feed",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],
@@ -56,7 +56,7 @@
     {
       "id": 6,
       "subject": "Task 6: Treino com curtidas e comentários",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5
       ],

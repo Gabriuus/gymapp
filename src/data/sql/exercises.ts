@@ -1,6 +1,6 @@
 import { normalizeSearch } from '@/domain/text';
 import type { Exercise } from '@/domain/types';
-import type { ExerciseFilter, ExerciseRepo, NewExercise } from '../repositories/types';
+import type { ExerciseFilter, ExercisePatch, ExerciseRepo, NewExercise } from '../repositories/types';
 import { notFound } from './errors';
 import { toExercise, type ExerciseRow } from './rows';
 import type { SqlDb, SqlParam } from './types';
@@ -53,6 +53,27 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
         [exercise.id, userId, exercise.name, exercise.trackingType, exercise.primaryMuscle, JSON.stringify(exercise.secondaryMuscles), exercise.equipment, null],
       );
       return exercise;
+    },
+
+    async update(id, patch: ExercisePatch) {
+      const row = await db.getOptional<ExerciseRow>(`SELECT ${COLUMNS} FROM exercises WHERE id = ? AND ${visible}`, [id, userId]);
+      if (!row) throw notFound('Exercício', id);
+      if (row.user_id === null) throw new Error('Exercícios do catálogo não podem ser editados');
+      const name = patch.name === undefined ? undefined : patch.name.trim();
+      if (name === '') throw new Error('Nome do exercício não pode ficar vazio');
+      const sets: string[] = [];
+      const params: SqlParam[] = [];
+      const put = (column: string, value: SqlParam) => {
+        sets.push(`${column} = ?`);
+        params.push(value);
+      };
+      if (name !== undefined) put('name', name);
+      if (patch.trackingType !== undefined) put('tracking_type', patch.trackingType);
+      if (patch.primaryMuscle !== undefined) put('primary_muscle', patch.primaryMuscle);
+      if (patch.secondaryMuscles !== undefined) put('secondary_muscles', JSON.stringify(patch.secondaryMuscles));
+      if (patch.equipment !== undefined) put('equipment', patch.equipment);
+      if (sets.length === 0) return;
+      await db.execute(`UPDATE exercises SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`, [...params, id, userId]);
     },
 
     async archive(id) {

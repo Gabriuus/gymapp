@@ -46,5 +46,19 @@ export function sqlStatsRepo(db: SqlDb, userId: string): StatsRepo {
       );
       return rows.map(toWorkoutSet);
     },
+
+    async lastExerciseNote(exerciseId, opts = {}) {
+      const exclude = opts.excludeWorkoutId ?? null;
+      const row = await db.getOptional<{ notes: string }>(
+        `SELECT we.notes FROM workout_exercises we
+         JOIN workouts w ON w.id = we.workout_id
+         WHERE w.user_id = ? AND we.user_id = w.user_id AND we.exercise_id = ? AND w.finished_at IS NOT NULL
+           AND (? IS NULL OR w.id <> ?) AND TRIM(COALESCE(we.notes, '')) <> ''
+         ORDER BY ${tsKey('w.finished_at')} DESC, w.id DESC, we.position, we.id
+         LIMIT 1`,
+        [userId, exerciseId, exclude, exclude],
+      );
+      return row ? row.notes.trim() : null;
+    },
   };
 }

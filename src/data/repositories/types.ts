@@ -54,6 +54,9 @@ export interface NewExercise {
   equipment: string;
 }
 
+/** Ver "Patches" no topo: `undefined` mantém. Chaves fora deste tipo são ignoradas. */
+export type ExercisePatch = Partial<Pick<Exercise, 'name' | 'trackingType' | 'primaryMuscle' | 'secondaryMuscles' | 'equipment'>>;
+
 export interface ExerciseRepo {
   /**
    * Catálogo global + exercícios do usuário (nunca os de outro usuário), ordenados por nome com
@@ -69,6 +72,11 @@ export interface ExerciseRepo {
    * `archivedAt` = null.
    */
   create(input: NewExercise): Promise<Exercise>;
+  /**
+   * Edita um exercício do usuário (o Plano 6 estende ao admin no catálogo). Nome é aparado e não pode
+   * ficar vazio. Rejeita catálogo global, outro usuário ou id desconhecido.
+   */
+  update(id: string, patch: ExercisePatch): Promise<void>;
   /** Só exercícios do usuário. Rejeita para o catálogo global, outro usuário ou id desconhecido. */
   archive(id: string): Promise<void>;
 }
@@ -151,6 +159,11 @@ export interface StatsRepo {
    * Alimenta `previousValues`, que casa por posição.
    */
   lastWorkoutSets(exerciseId: string, opts?: { excludeWorkoutId?: string }): Promise<WorkoutSet[]>;
+  /**
+   * Nota não vazia (aparada) mais recente do usuário para o exercício: percorre os treinos finalizados
+   * por `finishedAt DESC, id DESC` e, em cada um, as ocorrências por position. `null` se não houver.
+   */
+  lastExerciseNote(exerciseId: string, opts?: { excludeWorkoutId?: string }): Promise<string | null>;
 }
 
 export interface Profile {

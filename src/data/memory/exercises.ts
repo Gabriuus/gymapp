@@ -1,6 +1,6 @@
 import { normalizeSearch } from '@/domain/text';
 import type { Exercise } from '@/domain/types';
-import type { ExerciseFilter, ExerciseRepo, NewExercise } from '../repositories/types';
+import type { ExerciseFilter, ExercisePatch, ExerciseRepo, NewExercise } from '../repositories/types';
 import { clone, notFound, type MemoryStore } from './store';
 
 const collator = new Intl.Collator('pt-BR');
@@ -41,6 +41,20 @@ export function memoryExerciseRepo(store: MemoryStore): ExerciseRepo {
       store.exercises.push(exercise);
       store.changed();
       return clone(exercise);
+    },
+
+    async update(id, patch: ExercisePatch) {
+      const found = store.exercises.find((e) => e.id === id && visible(e));
+      if (!found) throw notFound('Exercício', id);
+      if (found.userId === null) throw new Error('Exercícios do catálogo não podem ser editados');
+      const name = patch.name === undefined ? undefined : patch.name.trim();
+      if (name === '') throw new Error('Nome do exercício não pode ficar vazio');
+      if (name !== undefined) found.name = name;
+      if (patch.trackingType !== undefined) found.trackingType = patch.trackingType;
+      if (patch.primaryMuscle !== undefined) found.primaryMuscle = patch.primaryMuscle;
+      if (patch.secondaryMuscles !== undefined) found.secondaryMuscles = [...patch.secondaryMuscles];
+      if (patch.equipment !== undefined) found.equipment = patch.equipment;
+      store.changed();
     },
 
     async archive(id) {

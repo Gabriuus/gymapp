@@ -36,5 +36,15 @@ export function memoryStatsRepo(store: MemoryStore): StatsRepo {
       }
       return [];
     },
+
+    async lastExerciseNote(exerciseId, opts = {}) {
+      for (const w of finishedAsc(opts.excludeWorkoutId).reverse()) {
+        const note = occurrences(w, exerciseId)
+          .map((e) => e.notes.trim())
+          .find((n) => n !== '');
+        if (note) return note;
+      }
+      return null;
+    },
   };
 }

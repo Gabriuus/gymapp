@@ -4,28 +4,28 @@
     {
       "id": 0,
       "subject": "Task 0: Legenda dos tipos de série",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Explicar o que significam o número, A, D e F. A explicação abre por um botão \"?\" no Treino Ativo e no editor de rotina. Quem ainda não finalizou nenhum treino vê também uma dica fixa.\n\n**Files:**\n- Create: `src/features/workout/set-type-help.ts`, `src/features/workout/components/SetTypeLegend.tsx`\n- Modify: `src/features/workout/components/ActiveWorkoutView.tsx`, `src/features/routines/RoutineEditor.tsx`\n- Test: `src/features/workout/components/__tests__/SetTypeLegend.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] `SET_TYPE_HELP` lista 4 entradas em ordem: Normal (badge \"1\"), Aquecimento (A), Drop set (D) e Até a falha (F), cada uma com uma explicação curta.\n- [ ] O botão de acessibilidade \"O que significam A, D e F?\" abre um modal com as 4 explicações. \"Entendi\" fecha.\n- [ ] O Treino Ativo mostra o botão no lugar do texto de rodapé atual. Sem nenhum treino finalizado, mostra também o cartão de dica.\n- [ ] O editor de rotina mostra o botão logo abaixo do campo Nome.\n\n**Verify:** `npx jest src/features/workout src/features/routines` → PASS\n\n```json:metadata\n{\"files\": [\"src/features/workout/set-type-help.ts\", \"src/features/workout/components/SetTypeLegend.tsx\", \"src/features/workout/components/ActiveWorkoutView.tsx\", \"src/features/routines/RoutineEditor.tsx\", \"src/features/workout/components/__tests__/SetTypeLegend.test.tsx\"], \"verifyCommand\": \"`npx jest src/features/workout src/features/routines` → PASS\", \"acceptanceCriteria\": [\"`SET_TYPE_HELP` lista 4 entradas em ordem: Normal (badge \\\"1\\\"), Aquecimento (A), Drop set (D) e Até a falha (F), cada uma com uma explicação curta.\", \"O botão de acessibilidade \\\"O que significam A, D e F?\\\" abre um modal com as 4 explicações. \\\"Entendi\\\" fecha.\", \"O Treino Ativo mostra o botão no lugar do texto de rodapé atual. Sem nenhum treino finalizado, mostra também o cartão de dica.\", \"O editor de rotina mostra o botão logo abaixo do campo Nome.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: `stats.lastExerciseNote`",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Obter a nota mais recente que o usuário escreveu para um exercício, para mostrá-la como dica no próximo treino.\n\n**Files:**\n- Modify: `src/data/repositories/types.ts`, `src/data/memory/stats.ts`, `src/data/sql/stats.ts`\n- Create: `src/data/repositories/contract/notes-contract.ts`\n- Test: `src/data/memory/__tests__/notes.test.ts`, `src/data/sql/__tests__/notes.test.ts`\n\n**Acceptance Criteria:**\n- [ ] A função percorre os treinos finalizados do mais recente para o mais antigo, por `finishedAt DESC, id DESC`, e devolve a primeira nota não vazia (aparada) de uma ocorrência do exercício.\n- [ ] Ignora treinos em andamento e o `excludeWorkoutId`. Sem nota, devolve `null`.\n- [ ] O contrato passa na memória e no SQL.\n\n**Verify:** `npx jest src/data` → PASS\n\n```json:metadata\n{\"files\": [\"src/data/repositories/types.ts\", \"src/data/memory/stats.ts\", \"src/data/sql/stats.ts\", \"src/data/repositories/contract/notes-contract.ts\", \"src/data/memory/__tests__/notes.test.ts\", \"src/data/sql/__tests__/notes.test.ts\"], \"verifyCommand\": \"`npx jest src/data` → PASS\", \"acceptanceCriteria\": [\"A função percorre os treinos finalizados do mais recente para o mais antigo, por `finishedAt DESC, id DESC`, e devolve a primeira nota não vazia (aparada) de uma ocorrência do exercício.\", \"Ignora treinos em andamento e o `excludeWorkoutId`. Sem nota, devolve `null`.\", \"O contrato passa na memória e no SQL.\"]}\n```"
     },
     {
       "id": 2,
       "subject": "Task 2: `exercises.update`",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Editar um exercício personalizado do próprio usuário.\n\n**Files:**\n- Modify: `src/data/repositories/types.ts`, `src/data/memory/exercises.ts`, `src/data/sql/exercises.ts`\n- Create: `src/data/repositories/contract/exercise-edit-contract.ts`\n- Test: `src/data/memory/__tests__/exercise-edit.test.ts`, `src/data/sql/__tests__/exercise-edit.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `update(id, patch)` altera nome (aparado), tipo, músculo principal, músculos secundários e equipamento. `undefined` mantém o valor atual. Chaves fora da lista são ignoradas.\n- [ ] Rejeita exercício do catálogo global, de outro usuário ou com id desconhecido. Rejeita nome vazio sem alterar nada.\n- [ ] Notifica os assinantes, e o contrato passa na memória e no SQL.\n\n**Verify:** `npx jest src/data` → PASS\n\n```json:metadata\n{\"files\": [\"src/data/repositories/types.ts\", \"src/data/memory/exercises.ts\", \"src/data/sql/exercises.ts\", \"src/data/repositories/contract/exercise-edit-contract.ts\", \"src/data/memory/__tests__/exercise-edit.test.ts\", \"src/data/sql/__tests__/exercise-edit.test.ts\"], \"verifyCommand\": \"`npx jest src/data` → PASS\", \"acceptanceCriteria\": [\"`update(id, patch)` altera nome (aparado), tipo, músculo principal, músculos secundários e equipamento. `undefined` mantém o valor atual. Chaves fora da lista são ignoradas.\", \"Rejeita exercício do catálogo global, de outro usuário ou com id desconhecido. Rejeita nome vazio sem alterar nada.\", \"Notifica os assinantes, e o contrato passa na memória e no SQL.\"]}\n```"
     },
     {
       "id": 3,
       "subject": "Task 3: Instrução da rotina e notas na lógica do treino",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -34,7 +34,7 @@
     {
       "id": 4,
       "subject": "Task 4: Notas na tela do treino e no resumo",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         3
@@ -44,7 +44,7 @@
     {
       "id": 5,
       "subject": "Task 5: Editar exercício personalizado",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],

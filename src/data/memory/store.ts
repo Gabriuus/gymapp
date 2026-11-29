@@ -14,6 +14,8 @@ export interface MemoryStore {
   role?: UserRole;
   /** `@usuário` sincronizado (ausente = null). */
   username?: string;
+  /** Perfil privado sincronizado (ausente = público). */
+  isPrivate?: boolean;
   /** routineId → coachId das rotinas vinculadas (vêm do sync; o app nunca as cria). */
   routineCoaches: Record<string, string>;
   /** Descanso em andamento (ausente = nenhum). */

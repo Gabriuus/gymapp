@@ -12,6 +12,9 @@ export function memoryProfileRepo(store: MemoryStore): ProfileRepo {
       store.profile = mergeProfile(store.profile ?? DEFAULT_PROFILE, patch);
       store.changed();
     },
+    async isPrivate() {
+      return store.isPrivate === true;
+    },
     async username() {
       return store.username ?? null;
     },

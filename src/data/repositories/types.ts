@@ -192,6 +192,8 @@ export interface ProfileRepo {
   role(): Promise<UserRole>;
   /** `@usuário` sincronizado (sem o `@`), ou `null`. Gravado online por `OnlineApi.setUsername`. */
   username(): Promise<string | null>;
+  /** Perfil privado (seguir exige aprovação). Gravado online por `OnlineApi.setPrivate`. */
+  isPrivate(): Promise<boolean>;
 }
 
 /** Descanso em andamento NESTE aparelho (tabela local-only, nunca sincronizada; spec §8). */
@@ -232,6 +234,7 @@ export type ReposFactory = (opts: {
   seedExercises: Exercise[];
   role?: UserRole;
   username?: string;
+  isPrivate?: boolean;
   /** Rotinas vinculadas que chegam pelo sync (o app nunca escreve `coach_id`). */
   coachedRoutines?: { detail: RoutineDetail; coachId: string }[];
 }) => Promise<Repos>;

@@ -16,6 +16,7 @@ export interface MemoryReposOptions {
   newId?: () => string;
   role?: UserRole;
   username?: string;
+  isPrivate?: boolean;
   /** Cópia inicial (área do aluno, testes). */
   seedRoutines?: RoutineDetail[];
   seedWorkouts?: WorkoutDetail[];
@@ -34,6 +35,7 @@ export function createMemoryRepos(opts: MemoryReposOptions): Repos {
     routines: clone(opts.seedRoutines ?? []),
     workouts: clone(opts.seedWorkouts ?? []),
     username: opts.username,
+    isPrivate: opts.isPrivate,
     routineCoaches: { ...(opts.routineCoaches ?? {}) },
     profile: opts.profile ? clone(opts.profile) : undefined,
     changed: () => {

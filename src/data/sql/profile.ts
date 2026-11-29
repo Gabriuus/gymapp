@@ -55,6 +55,10 @@ export function sqlProfileRepo(db: SqlDb, userId: string): ProfileRepo {
         );
       });
     },
+    async isPrivate() {
+      const row = await db.getOptional<{ is_private: number | boolean | null }>('SELECT is_private FROM profiles WHERE id = ?', [userId]);
+      return row?.is_private === 1 || row?.is_private === true;
+    },
     async username() {
       const row = await db.getOptional<{ username: string | null }>('SELECT username FROM profiles WHERE id = ?', [userId]);
       return row?.username ?? null;

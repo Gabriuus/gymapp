@@ -50,3 +50,13 @@ where id = (select id from auth.users where email = 'seu-email@exemplo.com');
 
 ### Supabase local não sobe (imagem do PostgREST não encontrada)
 Depois de `supabase link`, o arquivo `supabase/.temp/rest-version` fixa a versão do PostgREST da nuvem, que pode não existir como imagem local. Apague esse arquivo e rode `npx supabase start` de novo.
+
+## Publicar a versão web (GitHub Pages)
+O workflow `.github/workflows/deploy-web.yml` publica a web em `https://<usuario>.github.io/<repo>/` a cada push na `main` (roda os testes antes).
+
+Configuração, uma vez:
+1. Repositório **público** (o Pages grátis exige) e Settings → Pages → Source: **GitHub Actions**.
+2. Settings → Secrets and variables → Actions → **Variables**: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` e `EXPO_PUBLIC_POWERSYNC_URL`, com os mesmos valores do `.env` (públicos por natureza; nunca a secret/service role).
+3. Supabase → Authentication → URL Configuration: **Site URL** = o endereço publicado.
+
+O subcaminho (`/gymapp`) vem de `EXPO_BASE_URL`, lido em `app.config.js`. Em desenvolvimento a variável não existe e o app fica na raiz. Para testar o build localmente no Git Bash, use `MSYS_NO_PATHCONV=1 EXPO_BASE_URL=/gymapp npx expo export --platform web` (sem `MSYS_NO_PATHCONV`, o Git Bash converte `/gymapp` num caminho do Windows).

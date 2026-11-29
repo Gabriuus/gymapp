@@ -1,0 +1,61 @@
+# Publica a versão web no GitHub Pages (usuario.github.io/<repo>) a cada push na main.
+# As três variáveis EXPO_PUBLIC_* ficam em Settings → Secrets and variables → Actions → Variables.
+# São valores públicos por natureza (a chave é a publishable/anon, protegida por RLS).
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # O postinstall copia os workers do PowerSync para public/@powersync.
+      - run: npm ci
+
+      - name: Testes
+        run: npx jest --ci
+
+      - name: Build web
+        run: npx expo export --platform web
+        env:
+          EXPO_BASE_URL: /${{ github.event.repository.name }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
+          EXPO_PUBLIC_POWERSYNC_URL: ${{ vars.EXPO_PUBLIC_POWERSYNC_URL }}
+
+      # O Pages não tem fallback de rotas: o 404.html devolve o app para links diretos (ex.: /history/123).
+      - name: Fallback de rotas
+        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

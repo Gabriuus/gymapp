@@ -1,6 +1,7 @@
 import type { RoutineDetail } from '@/domain/types';
 import type { CoachLink, Invite, NewSuggestion, OnlineApi, Suggestion, SuggestionStatus } from '@/services/online-api';
 import type { StudentData } from '@/services/student-data';
+import type { FeedItem, Follow, SocialWorkout, WorkoutComment } from '@/services/social';
 
 export interface FakeOnlineApi extends OnlineApi {
   invites: Invite[];
@@ -12,9 +13,16 @@ export interface FakeOnlineApi extends OnlineApi {
   takenUsernames: string[];
   links: CoachLink[];
   /** `@usuário` → pessoa que pode ser convidada. */
-  knownUsers: Record<string, { id: string; displayName: string }>;
+  knownUsers: Record<string, { id: string; displayName: string; isPrivate?: boolean }>;
   /** studentId → cópia devolvida por fetchStudentData. */
   students: Record<string, StudentData>;
+  isPrivate: boolean;
+  follows: Follow[];
+  feedItems: FeedItem[];
+  /** workoutId → comentários. */
+  comments: Record<string, WorkoutComment[]>;
+  /** workoutId → treino devolvido por fetchWorkout. */
+  socialWorkouts: Record<string, SocialWorkout>;
 }
 
 export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnlineApi {
@@ -28,6 +36,11 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
     links: [],
     knownUsers: {},
     students: {},
+    isPrivate: false,
+    follows: [],
+    feedItems: [],
+    comments: {},
+    socialWorkouts: {},
     async listInvites() {
       if (api.failWith) throw api.failWith;
       return [...api.invites].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
@@ -121,6 +134,86 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
         data.routines = data.routines.filter((r) => r.id !== routineId);
         delete data.routineCoaches[routineId];
       }
+    },
+    async setPrivate(isPrivate) {
+      if (api.failWith) throw api.failWith;
+      api.isPrivate = isPrivate;
+      if (!isPrivate) for (const f of api.follows) if (!f.iFollow) f.status = 'active';
+    },
+    async followUser(username) {
+      if (api.failWith) throw api.failWith;
+      const value = username.trim().replace(/^@/, '').toLowerCase();
+      const user = api.knownUsers[value];
+      if (!user) throw Object.assign(new Error('Usuário não encontrado'), { code: 'P0002' });
+      if (api.follows.some((f) => f.iFollow && f.followeeId === user.id)) throw Object.assign(new Error('duplicate'), { code: '23505' });
+      const status = user.isPrivate ? 'pending' : 'active';
+      api.follows.push({ id: `follow-${++seq}`, followerId: 'me', followeeId: user.id, status, createdAt: now().toISOString(), name: `@${value}`, iFollow: true });
+      return status;
+    },
+    async respondFollow(followId, accept) {
+      if (api.failWith) throw api.failWith;
+      const f = api.follows.find((x) => x.id === followId && !x.iFollow && x.status === 'pending');
+      if (!f) throw Object.assign(new Error('Pedido não encontrado'), { code: 'P0002' });
+      if (accept) f.status = 'active';
+      else api.follows = api.follows.filter((x) => x.id !== followId);
+    },
+    async removeFollow(followId) {
+      if (api.failWith) throw api.failWith;
+      api.follows = api.follows.filter((x) => x.id !== followId);
+    },
+    async listFollows() {
+      if (api.failWith) throw api.failWith;
+      return api.follows.map((f) => ({ ...f }));
+    },
+    async feed({ limit, before }) {
+      if (api.failWith) throw api.failWith;
+      const key = (i: { finishedAt: string; id: string }) => `${i.finishedAt}|${i.id}`;
+      return [...api.feedItems]
+        .sort((a, b) => (key(a) < key(b) ? 1 : -1))
+        .filter((i) => !before || key(i) < key(before))
+        .slice(0, limit)
+        .map((i) => ({ ...i }));
+    },
+    async setLike(workoutId, liked) {
+      if (api.failWith) throw api.failWith;
+      let item = api.feedItems.find((i) => i.id === workoutId);
+      if (!item) {
+        item = { id: workoutId, userId: 'x', authorName: 'x', name: '', notes: '', startedAt: now().toISOString(), finishedAt: now().toISOString(), exerciseNames: [], completedSets: 0, volumeKg: 0, likeCount: 0, commentCount: 0, likedByMe: false };
+        api.feedItems.push(item);
+      }
+      if (item.likedByMe !== liked) item.likeCount += liked ? 1 : -1;
+      item.likedByMe = liked;
+    },
+    async workoutSocial(workoutId) {
+      if (api.failWith) throw api.failWith;
+      const item = api.feedItems.find((i) => i.id === workoutId);
+      return { likeCount: item?.likeCount ?? 0, likedByMe: item?.likedByMe ?? false };
+    },
+    async listComments(workoutId) {
+      if (api.failWith) throw api.failWith;
+      return (api.comments[workoutId] ?? []).map((c) => ({ ...c }));
+    },
+    async addComment(workoutId, body) {
+      if (api.failWith) throw api.failWith;
+      const list = (api.comments[workoutId] ??= []);
+      list.push({ id: `comment-${++seq}`, userId: 'me', authorName: '@eu', body: body.trim(), createdAt: new Date(now().getTime() + seq).toISOString(), canDelete: true });
+      const item = api.feedItems.find((i) => i.id === workoutId);
+      if (item) item.commentCount += 1;
+    },
+    async deleteComment(commentId) {
+      if (api.failWith) throw api.failWith;
+      for (const [workoutId, list] of Object.entries(api.comments)) {
+        if (list.some((c) => c.id === commentId)) {
+          api.comments[workoutId] = list.filter((c) => c.id !== commentId);
+          const item = api.feedItems.find((i) => i.id === workoutId);
+          if (item) item.commentCount -= 1;
+        }
+      }
+    },
+    async fetchWorkout(workoutId) {
+      if (api.failWith) throw api.failWith;
+      const found = api.socialWorkouts[workoutId];
+      return found ? (JSON.parse(JSON.stringify(found)) as SocialWorkout) : null;
     },
   };
   return api;

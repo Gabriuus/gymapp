@@ -3,6 +3,7 @@ import { toCanonicalIso, toCanonicalIsoOrNull } from '@/data/sql/timestamps';
 import type { RoutineDetail, TrackingType } from '@/domain/types';
 import { appNewId } from './ids';
 import { buildStudentData, type PgRow, type StudentData } from './student-data';
+import { toComment, toFeedItem, toFollow, type FeedCursor, type FeedItem, type Follow, type FollowStatus, type SocialWorkout, type WorkoutComment, type WorkoutSocial } from './social';
 
 export interface Invite {
   code: string;
@@ -92,6 +93,21 @@ export interface OnlineApi {
   fetchStudentData(studentId: string): Promise<StudentData>;
   coachSaveRoutine(studentId: string, routine: RoutineDetail): Promise<void>;
   coachDeleteRoutine(routineId: string): Promise<void>;
+  setPrivate(isPrivate: boolean): Promise<void>;
+  /** Devolve `active` (perfil público) ou `pending` (privado). P0002, 23505, 22023 como em follow_user. */
+  followUser(username: string): Promise<FollowStatus>;
+  respondFollow(followId: string, accept: boolean): Promise<void>;
+  removeFollow(followId: string): Promise<void>;
+  listFollows(): Promise<Follow[]>;
+  /** Treinos finalizados visíveis, `finishedAt DESC, id DESC`. `before` = último item da página anterior. */
+  feed(opts: { limit: number; before?: FeedCursor }): Promise<FeedItem[]>;
+  setLike(workoutId: string, liked: boolean): Promise<void>;
+  workoutSocial(workoutId: string): Promise<WorkoutSocial>;
+  listComments(workoutId: string): Promise<WorkoutComment[]>;
+  addComment(workoutId: string, body: string): Promise<void>;
+  deleteComment(commentId: string): Promise<void>;
+  /** `null` se o treino não existe ou não é visível. */
+  fetchWorkout(workoutId: string): Promise<SocialWorkout | null>;
 }
 
 /** Código `XXXX-XXXX` a partir de um UUID aleatório (hex em maiúsculas). */
@@ -238,6 +254,68 @@ export function supabaseOnlineApi(client: SupabaseClient): OnlineApi {
     },
     async coachDeleteRoutine(routineId) {
       check((await client.rpc('coach_delete_routine', { p_id: routineId })).error);
+    },
+    async setPrivate(isPrivate) {
+      check((await client.rpc('set_profile_private', { p_private: isPrivate })).error);
+    },
+    async followUser(username) {
+      const { data, error } = await client.rpc('follow_user', { p_username: username });
+      check(error);
+      return data === 'active' ? 'active' : 'pending';
+    },
+    async respondFollow(followId, accept) {
+      check((await client.rpc('respond_follow', { p_id: followId, p_accept: accept })).error);
+    },
+    async removeFollow(followId) {
+      check((await client.rpc('remove_follow', { p_id: followId })).error);
+    },
+    async listFollows() {
+      const { data, error } = await client.rpc('my_follows');
+      check(error);
+      return ((data ?? []) as PgRow[]).map(toFollow);
+    },
+    async feed({ limit, before }) {
+      const { data, error } = await client.rpc('feed', {
+        p_before_finished: before?.finishedAt ?? null,
+        p_before_id: before?.id ?? null,
+        p_limit: limit,
+      });
+      check(error);
+      return ((data ?? []) as PgRow[]).map(toFeedItem);
+    },
+    async setLike(workoutId, liked) {
+      check((await client.rpc('set_like', { p_workout: workoutId, p_liked: liked })).error);
+    },
+    async workoutSocial(workoutId) {
+      const { data, error } = await client.rpc('workout_social', { p_workout: workoutId });
+      check(error);
+      const row = ((data ?? []) as PgRow[])[0];
+      return { likeCount: Number(row?.like_count ?? 0), likedByMe: row?.liked_by_me === true };
+    },
+    async listComments(workoutId) {
+      const { data, error } = await client.rpc('list_comments', { p_workout: workoutId });
+      check(error);
+      return ((data ?? []) as PgRow[]).map(toComment);
+    },
+    async addComment(workoutId, body) {
+      check((await client.rpc('add_comment', { p_workout: workoutId, p_body: body })).error);
+    },
+    async deleteComment(commentId) {
+      check((await client.rpc('delete_comment', { p_id: commentId })).error);
+    },
+    async fetchWorkout(workoutId) {
+      const { data: workout, error } = await client.from('workouts').select('*').eq('id', workoutId).not('finished_at', 'is', null).maybeSingle();
+      check(error);
+      if (!workout) return null;
+      const workoutExercises = await fetchAll((from, to) => client.from('workout_exercises').select('*').eq('workout_id', workoutId).order('id').range(from, to));
+      const ids = workoutExercises.map((r) => String(r.id));
+      const exerciseIds = [...new Set(workoutExercises.map((r) => String(r.exercise_id)))];
+      const [workoutSets, exercises] = await Promise.all([
+        ids.length === 0 ? Promise.resolve([] as PgRow[]) : fetchAll((from, to) => client.from('workout_sets').select('*').in('workout_exercise_id', ids).order('id').range(from, to)),
+        exerciseIds.length === 0 ? Promise.resolve([] as PgRow[]) : fetchAll((from, to) => client.from('exercises').select('*').in('id', exerciseIds).order('id').range(from, to)),
+      ]);
+      const data = buildStudentData({ exercises, routines: [], routineExercises: [], routineSets: [], workouts: [workout as PgRow], workoutExercises, workoutSets });
+      return data.workouts[0] ? { workout: data.workouts[0], exercises: data.exercises } : null;
     },
   };
 }

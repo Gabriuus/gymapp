@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Verificação no celular (manual)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],

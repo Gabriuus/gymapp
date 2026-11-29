@@ -73,3 +73,9 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Nuvem: as 2 migrations do Plano 8 foram aplicadas com `db push --remote`. Antes disso o Feed mostrava o erro genérico, porque a RPC `feed` ainda não existia na nuvem.
 - Web (Opera), com duas contas: seguir pela tela Pessoas, treino no Feed, curtir e comentar, o dono do treino vê e apaga o comentário, perfil privado exigindo aprovação e deixar de seguir tirando os treinos do Feed: tudo confirmado pelo usuário.
 - v1.1 completa (Planos 5 a 8) na web. Pendente: Android e iOS.
+
+## Resultado da verificação do PWA (Task 4, 2026-11-29)
+- Android (Galaxy S8, Chrome 138): na primeira versão o ícone abria numa aba comum, porque o manifest só entrava no `<head>` depois que o JavaScript rodava. Agora o build grava as tags no `index.html` (`scripts/inject-head.js`), o menu oferece "Instalar app" e o app abre em tela cheia.
+- Offline: com o app aberto uma vez online, o treino foi iniciado e finalizado no modo avião e sincronizou ao voltar a rede. Confirmado pelo usuário.
+- Não testados: iPhone/Safari e a atualização automática depois de um novo deploy (o S8 foi reinstalado depois da correção).
+- Também entrou: Enter no login (email → senha → entrar).

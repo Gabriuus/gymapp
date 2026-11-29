@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Ícone próprio",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Desenhar o ícone do app (halter azul `#3478F6` sobre `#0F1115`) e gerá-lo em todos os tamanhos.\n\n**Files:**\n- Create: `scripts/make-icons.py`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/maskable-512.png`, `public/icons/apple-touch-icon.png`\n- Modify (sobrescritos pelo script): `assets/images/icon.png`, `assets/images/favicon.png`\n\n**Acceptance Criteria:**\n- [ ] `python scripts/make-icons.py` gera os 6 PNGs nos tamanhos 1024, 48, 192, 512, 512 e 180.\n- [ ] O desenho cabe na zona segura do ícone maskable: até 40% do lado a partir do centro.\n- [ ] O fundo é opaco (o iOS não aceita transparência no ícone).\n- [ ] Olhando o `icon-512.png`, o halter está centralizado e legível também no favicon de 48 px.\n\n**Verify:** `python scripts/make-icons.py` → lista os arquivos gerados. Abra o `icon-512.png` e o `favicon.png` para conferir o desenho."
     },
     {
       "id": 1,
       "subject": "Task 1: Manifest, tags e registro",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Service worker e lista de pré-cache",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: Deploy com versão e pré-cache",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],

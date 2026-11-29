@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { toCanonicalIso, toCanonicalIsoOrNull } from '@/data/sql/timestamps';
-import type { TrackingType } from '@/domain/types';
+import type { RoutineDetail, TrackingType } from '@/domain/types';
 import { appNewId } from './ids';
+import { buildStudentData, type PgRow, type StudentData } from './student-data';
 
 export interface Invite {
   code: string;
@@ -38,6 +39,37 @@ export interface Suggestion extends NewSuggestion {
 }
 
 /** Dados que não sincronizam (spec §13): lidos e gravados direto no Supabase, só com internet. */
+export type CoachLinkStatus = 'pending' | 'active';
+
+export interface CoachLink {
+  id: string;
+  coachId: string;
+  studentId: string;
+  status: CoachLinkStatus;
+  createdAt: string;
+  /** `@usuário` da outra pessoa do vínculo (sem `@`), se definido. */
+  otherUsername: string | null;
+  otherDisplayName: string;
+  /** `true` quando o usuário atual é o treinador deste vínculo. */
+  iAmCoach: boolean;
+}
+
+export const toCoachLink = (r: PgRow): CoachLink => ({
+  id: String(r.id),
+  coachId: String(r.coach_id),
+  studentId: String(r.student_id),
+  status: r.status === 'active' ? 'active' : 'pending',
+  createdAt: toCanonicalIso(String(r.created_at)),
+  otherUsername: typeof r.other_username === 'string' ? r.other_username : null,
+  otherDisplayName: typeof r.other_display_name === 'string' ? r.other_display_name : '',
+  iAmCoach: r.i_am_coach === true,
+});
+
+export function linkName(l: Pick<CoachLink, 'otherUsername' | 'otherDisplayName'>): string {
+  if (l.otherUsername) return `@${l.otherUsername}`;
+  return l.otherDisplayName.trim() || 'Sem nome';
+}
+
 export interface OnlineApi {
   listInvites(): Promise<Invite[]>;
   createInvite(input: { code: string; expiresAt: string; note: string }): Promise<void>;
@@ -49,6 +81,17 @@ export interface OnlineApi {
   /** Cria o exercício global e devolve o id. `name` vazio mantém o sugerido. */
   approveSuggestion(id: string, name: string): Promise<string>;
   rejectSuggestion(id: string, note: string): Promise<void>;
+  /** Grava o `@usuário` (o servidor apara e põe em minúsculas). 23505 = já existe. */
+  setUsername(username: string): Promise<void>;
+  listCoachLinks(): Promise<CoachLink[]>;
+  /** P0002 = usuário inexistente; 23505 = já convidado; 22023 = a si mesmo. */
+  inviteStudent(username: string): Promise<void>;
+  respondCoachInvite(linkId: string, accept: boolean): Promise<void>;
+  endCoachLink(linkId: string): Promise<void>;
+  /** Cópia completa dos dados do aluno (exige vínculo ativo). */
+  fetchStudentData(studentId: string): Promise<StudentData>;
+  coachSaveRoutine(studentId: string, routine: RoutineDetail): Promise<void>;
+  coachDeleteRoutine(routineId: string): Promise<void>;
 }
 
 /** Código `XXXX-XXXX` a partir de um UUID aleatório (hex em maiúsculas). */
@@ -106,6 +149,21 @@ const check = (error: { message: string; code?: string } | null) => {
   if (error) throw Object.assign(new Error(error.message), { code: error.code });
 };
 
+type Page = PromiseLike<{ data: unknown[] | null; error: { message: string; code?: string } | null }>;
+
+/** Lê todas as páginas (o PostgREST devolve no máximo 1000 linhas por pedido). */
+async function fetchAll(page: (from: number, to: number) => Page): Promise<PgRow[]> {
+  const size = 1000;
+  const out: PgRow[] = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    check(error);
+    const rows = (data ?? []) as PgRow[];
+    out.push(...rows);
+    if (rows.length < size) return out;
+  }
+}
+
 export function supabaseOnlineApi(client: SupabaseClient): OnlineApi {
   return {
     async listInvites() {
@@ -144,6 +202,43 @@ export function supabaseOnlineApi(client: SupabaseClient): OnlineApi {
     async rejectSuggestion(id, note) {
       check((await client.rpc('reject_suggestion', { p_id: id, p_note: note })).error);
     },
+    async setUsername(username) {
+      check((await client.rpc('set_username', { p_username: username })).error);
+    },
+    async listCoachLinks() {
+      const { data, error } = await client.rpc('my_coach_links');
+      check(error);
+      return ((data ?? []) as PgRow[]).map(toCoachLink);
+    },
+    async inviteStudent(username) {
+      check((await client.rpc('coach_invite', { p_username: username })).error);
+    },
+    async respondCoachInvite(linkId, accept) {
+      check((await client.rpc('coach_respond', { p_link: linkId, p_accept: accept })).error);
+    },
+    async endCoachLink(linkId) {
+      check((await client.rpc('coach_end', { p_link: linkId })).error);
+    },
+    async fetchStudentData(studentId) {
+      const own = (table: string) =>
+        fetchAll((from, to) => client.from(table).select('*').eq('user_id', studentId).order('id').range(from, to));
+      const [exercises, routines, routineExercises, routineSets, workouts, workoutExercises, workoutSets] = await Promise.all([
+        fetchAll((from, to) => client.from('exercises').select('*').or(`user_id.is.null,user_id.eq.${studentId}`).order('id').range(from, to)),
+        own('routines'),
+        own('routine_exercises'),
+        own('routine_sets'),
+        fetchAll((from, to) => client.from('workouts').select('*').eq('user_id', studentId).not('finished_at', 'is', null).order('id').range(from, to)),
+        own('workout_exercises'),
+        own('workout_sets'),
+      ]);
+      return buildStudentData({ exercises, routines, routineExercises, routineSets, workouts, workoutExercises, workoutSets });
+    },
+    async coachSaveRoutine(studentId, routine) {
+      check((await client.rpc('coach_save_routine', { p_student: studentId, p_routine: routine })).error);
+    },
+    async coachDeleteRoutine(routineId) {
+      check((await client.rpc('coach_delete_routine', { p_id: routineId })).error);
+    },
   };
 }
 
@@ -152,5 +247,6 @@ export function onlineErrorMessage(e: unknown): string {
   const code = (e as { code?: string } | null)?.code;
   if (code === '23505') return 'Já existe um exercício com esse nome no catálogo.';
   if (code === '42501') return 'Você não tem permissão para isso.';
+  if (code === 'P0002') return 'Não encontrado.';
   return 'Não foi possível concluir. Verifique a conexão e tente de novo.';
 }

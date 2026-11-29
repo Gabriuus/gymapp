@@ -1,10 +1,20 @@
-import type { Invite, NewSuggestion, OnlineApi, Suggestion, SuggestionStatus } from '@/services/online-api';
+import type { RoutineDetail } from '@/domain/types';
+import type { CoachLink, Invite, NewSuggestion, OnlineApi, Suggestion, SuggestionStatus } from '@/services/online-api';
+import type { StudentData } from '@/services/student-data';
 
 export interface FakeOnlineApi extends OnlineApi {
   invites: Invite[];
   suggestions: Suggestion[];
   /** Próximas chamadas falham com este erro (simula sem rede). */
   failWith: Error | null;
+  username: string | null;
+  /** `@usuário`s já usados por outras pessoas (setUsername falha com 23505). */
+  takenUsernames: string[];
+  links: CoachLink[];
+  /** `@usuário` → pessoa que pode ser convidada. */
+  knownUsers: Record<string, { id: string; displayName: string }>;
+  /** studentId → cópia devolvida por fetchStudentData. */
+  students: Record<string, StudentData>;
 }
 
 export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnlineApi {
@@ -13,6 +23,11 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
     invites: [],
     suggestions: [],
     failWith: null,
+    username: null,
+    takenUsernames: [],
+    links: [],
+    knownUsers: {},
+    students: {},
     async listInvites() {
       if (api.failWith) throw api.failWith;
       return [...api.invites].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
@@ -54,6 +69,58 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
       if (!s) throw new Error('Sugestão já revisada');
       s.status = 'rejected';
       s.reviewNote = note;
+    },
+    async setUsername(username) {
+      if (api.failWith) throw api.failWith;
+      const value = username.trim().toLowerCase();
+      if (api.takenUsernames.includes(value)) throw Object.assign(new Error('duplicate'), { code: '23505' });
+      api.username = value;
+    },
+    async listCoachLinks() {
+      if (api.failWith) throw api.failWith;
+      return api.links.map((l) => ({ ...l }));
+    },
+    async inviteStudent(username) {
+      if (api.failWith) throw api.failWith;
+      const value = username.trim().replace(/^@/, '').toLowerCase();
+      const user = api.knownUsers[value];
+      if (!user) throw Object.assign(new Error('Usuário não encontrado'), { code: 'P0002' });
+      if (api.links.some((l) => l.studentId === user.id && l.iAmCoach)) throw Object.assign(new Error('duplicate'), { code: '23505' });
+      api.links.push({
+        id: `link-${++seq}`, coachId: 'me', studentId: user.id, status: 'pending', createdAt: now().toISOString(),
+        otherUsername: value, otherDisplayName: user.displayName, iAmCoach: true,
+      });
+    },
+    async respondCoachInvite(linkId, accept) {
+      if (api.failWith) throw api.failWith;
+      const link = api.links.find((l) => l.id === linkId && l.status === 'pending');
+      if (!link) throw Object.assign(new Error('Convite não encontrado'), { code: 'P0002' });
+      if (accept) link.status = 'active';
+      else api.links = api.links.filter((l) => l.id !== linkId);
+    },
+    async endCoachLink(linkId) {
+      if (api.failWith) throw api.failWith;
+      api.links = api.links.filter((l) => l.id !== linkId);
+    },
+    async fetchStudentData(studentId) {
+      if (api.failWith) throw api.failWith;
+      const data = api.students[studentId];
+      if (!data) throw Object.assign(new Error('Aluno não encontrado'), { code: '42501' });
+      return JSON.parse(JSON.stringify(data)) as StudentData;
+    },
+    async coachSaveRoutine(studentId, routine: RoutineDetail) {
+      if (api.failWith) throw api.failWith;
+      const data = api.students[studentId];
+      if (!data) throw Object.assign(new Error('sem vínculo'), { code: '42501' });
+      data.routines = [...data.routines.filter((r) => r.id !== routine.id), JSON.parse(JSON.stringify(routine)) as RoutineDetail];
+      data.routineCoaches[routine.id] = 'me';
+    },
+    async coachDeleteRoutine(routineId) {
+      if (api.failWith) throw api.failWith;
+      for (const data of Object.values(api.students)) {
+        data.routines = data.routines.filter((r) => r.id !== routineId);
+        delete data.routineCoaches[routineId];
+      }
     },
   };
   return api;

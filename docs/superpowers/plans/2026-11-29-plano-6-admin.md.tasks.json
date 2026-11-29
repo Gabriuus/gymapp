@@ -1,0 +1,93 @@
+{
+  "planPath": "docs/superpowers/plans/2026-11-29-plano-6-admin.md",
+  "tasks": [
+    {
+      "id": 0,
+      "subject": "Task 0: Papel de admin e catálogo no servidor",
+      "status": "pending",
+      "blockedBy": [],
+      "description": "**Goal:** Criar a coluna `profiles.role`, impedir que o app mude o papel, criar `is_admin()` e permitir que só o admin crie e edite exercícios globais.\n\n**Files:**\n- Create: `supabase/migrations/20261129000000_admin_role.sql`\n- Test: `supabase/tests/admin.test.sql`\n\n**Acceptance Criteria:**\n- [ ] O superusuário (SQL editor ou service role) define `role = 'admin'`, mas o usuário pelo app não consegue mudar o próprio papel e recebe 42501 com a mensagem do trigger.\n- [ ] Um perfil inserido pelo app sempre nasce com o papel `user`.\n- [ ] `is_admin()` é falso para um usuário comum e verdadeiro para o admin.\n- [ ] Só o admin cria e edita exercícios globais. O usuário comum recebe 42501 ao tentar criar um, e a tentativa de editar não afeta nenhuma linha.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 1,
+      "subject": "Task 1: Sugestões no servidor",
+      "status": "pending",
+      "blockedBy": [
+        0
+      ],
+      "description": "**Goal:** Criar a tabela de sugestões com RLS, deixar cada usuário sugerir a partir dos próprios exercícios e dar ao admin as funções de aprovar e recusar.\n\n**Files:**\n- Create: `supabase/migrations/20261129000100_exercise_suggestions.sql`\n- Test: `supabase/tests/suggestions.test.sql`\n\n**Acceptance Criteria:**\n- [ ] O usuário insere uma sugestão `pending` para um exercício próprio, ou sem exercício, e vê apenas as próprias sugestões.\n- [ ] Sugerir um exercício de outro usuário, ou inserir com status diferente de `pending`, falha com 42501.\n- [ ] Uma segunda sugestão pendente para o mesmo exercício falha com 23505.\n- [ ] O admin vê todas as sugestões.\n- [ ] `approve_suggestion(id, nome)` cria o exercício global e marca a sugestão como `approved`. Aprovar de novo falha com P0001.\n- [ ] `reject_suggestion(id, motivo)` marca como `rejected` e grava o motivo.\n- [ ] Quem não é admin recebe 42501 nas duas funções.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 2,
+      "subject": "Task 2: Convites e hook de cadastro",
+      "status": "pending",
+      "blockedBy": [
+        1
+      ],
+      "description": "**Goal:** Criar a tabela de convites (só o admin acessa) e o hook `before_user_created`, que recusa cadastros sem convite válido e marca o convite usado. O hook fica ligado no Supabase local, e o `setup.md` documenta como virar admin e ligar o hook na nuvem.\n\n**Files:**\n- Create: `supabase/migrations/20261129000200_invites.sql`\n- Modify: `supabase/config.jsonc`, `docs/setup.md`\n- Test: `supabase/tests/invites.test.sql`\n\n**Acceptance Criteria:**\n- [ ] Só o admin lê, cria e revoga convites. O usuário comum recebe 42501 ao tentar criar.\n- [ ] O código tem o formato `XXXX-XXXX` (A–Z e 0–9).\n- [ ] Um código válido, não usado, não revogado e dentro da validade libera o cadastro (retorno `{}`), e o convite fica marcado com o `id` do novo usuário. O código é aceito em minúsculas.\n- [ ] Convite usado, expirado, revogado ou ausente devolve `{\"error\": {\"http_code\": 403, \"message\": \"Convite inválido ou expirado\"}}`.\n- [ ] O hook é ligado em `supabase/config.jsonc` (`auth.hook.before_user_created`) e documentado em `docs/setup.md`, junto com o comando SQL para virar admin. O comando usa um email de exemplo, nunca o real.\n\n**Verify:** `npx supabase stop && npx supabase start && npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 3,
+      "subject": "Task 3: Papel e catálogo nos repositórios",
+      "status": "pending",
+      "blockedBy": [
+        2
+      ],
+      "description": "**Goal:** Sincronizar `profiles.role`, expor `profile.role()` e permitir que o admin crie e edite exercícios globais pelos repositórios, na memória e em SQL.\n\n**Files:**\n- Modify: `src/data/sql/schema-def.ts`, `src/data/repositories/types.ts`\n- Modify: `src/data/memory/store.ts`, `src/data/memory/index.ts`, `src/data/memory/profile.ts`, `src/data/memory/exercises.ts`\n- Modify: `src/data/sql/profile.ts`, `src/data/sql/exercises.ts`, `src/data/sql/testing/node-sqlite.ts`\n- Create: `src/data/repositories/contract/admin-catalog-contract.ts`\n- Test: `src/data/memory/__tests__/admin-catalog.test.ts`, `src/data/sql/__tests__/admin-catalog.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `profiles` ganha a coluna `role` em `schema-def`, e o teste de paridade com o servidor continua passando.\n- [ ] `profile.role()` devolve `'user'` sem linha de perfil ou com papel desconhecido, e `'admin'` quando o perfil é de admin.\n- [ ] `exercises.create(input, { catalog: true })` cria um exercício com `userId: null` se o usuário for admin, e rejeita se não for.\n- [ ] O admin edita exercícios globais com `update`. O usuário comum continua sendo rejeitado. Arquivar um exercício global segue proibido para todos.\n- [ ] O contrato passa na memória e no SQL, e as suítes existentes continuam verdes.\n\n**Verify:** `npx jest src/data && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 4,
+      "subject": "Task 4: API online de convites e sugestões",
+      "status": "pending",
+      "blockedBy": [
+        3
+      ],
+      "description": "**Goal:** Criar a interface `OnlineApi`, com a implementação sobre o Supabase, uma versão falsa em memória para os testes e um contexto React. Também gerar o código e o link do convite.\n\n**Files:**\n- Create: `src/services/online-api.ts`, `src/services/OnlineApiContext.tsx`, `src/testing/fake-online-api.ts`\n- Modify: `src/testing/render.tsx`, `app/(app)/_layout.tsx`\n- Test: `src/services/__tests__/online-api.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `newInviteCode(random)` devolve um código `XXXX-XXXX` em maiúsculas, e `inviteLink(code, origin)` monta `${origin}/sign-in?invite=CODE`.\n- [ ] `toInvite` e `toSuggestion` convertem as linhas do Postgres. `inviteStatus` devolve `ativo`, `usado`, `expirado` ou `revogado`.\n- [ ] `createFakeOnlineApi()` implementa a interface inteira em memória: aprova criando o id, recusa e devolve a sugestão mais recente por exercício.\n- [ ] `useOnlineApi()` lê o contexto. O layout `(app)` fornece `supabaseOnlineApi(supabase)`, e `renderWithData` aceita `online` (padrão: um fake novo).\n\n**Verify:** `npx jest src/services && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 5,
+      "subject": "Task 5: Cadastro com convite",
+      "status": "pending",
+      "blockedBy": [
+        4
+      ],
+      "description": "**Goal:** A tela de login passa a aceitar um código de convite, inclusive vindo do link `?invite=`. O código é obrigatório para criar conta e vai para o Supabase em `user_metadata.invite_code`.\n\n**Files:**\n- Modify: `src/services/auth-rules.ts`, `src/services/auth.ts`, `app/sign-in.tsx`\n- Test: `src/services/__tests__/auth.test.ts` (acrescentar)\n\n**Acceptance Criteria:**\n- [ ] `normalizeInviteCode` apara as pontas e coloca em maiúsculas. `validateInviteCode` aceita `XXXX-XXXX` e, para qualquer outra coisa, devolve `'Informe um código de convite válido (ex.: AB12-CD34)'`.\n- [ ] `authErrorMessage('Convite inválido ou expirado')` devolve `'Convite inválido, já usado ou expirado'`.\n- [ ] `signUp(email, senha, código)` envia `options.data.invite_code` normalizado.\n- [ ] A tela tem o campo \"Código de convite\", preenchido por `?invite=` quando houver. \"Criar conta\" valida o código antes de chamar o servidor, e \"Entrar\" ignora o campo.\n\n**Verify:** `npx jest src/services && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 6,
+      "subject": "Task 6: Catálogo, promover e sugerir nas telas de exercício",
+      "status": "pending",
+      "blockedBy": [
+        5
+      ],
+      "description": "**Goal:** Nas telas de exercício:\n- o admin cria exercícios no catálogo e edita exercícios globais;\n- o admin promove um exercício próprio ao catálogo;\n- o usuário comum sugere um exercício personalizado e acompanha o status da sugestão.\n\n**Files:**\n- Create: `src/features/exercises/SuggestionSection.tsx`\n- Modify: `src/features/exercises/NewExerciseView.tsx`, `src/features/exercises/ExerciseDetailView.tsx`, `app/(app)/exercise/edit/[id].tsx`\n- Test: `src/features/exercises/__tests__/AdminCatalog.test.tsx`, `src/features/exercises/__tests__/SuggestionSection.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] Ao criar um exercício, o admin vê o chip \"No catálogo (para todos)\". Selecionado, o exercício é criado com `userId: null`. Usuários comuns não veem o chip.\n- [ ] No detalhe, \"Editar exercício\" aparece para exercícios próprios e, para o admin, também para os globais. A rota de edição aceita exercício global quando o usuário é admin.\n- [ ] O admin vê \"Promover ao catálogo\" nos próprios exercícios personalizados. Depois de confirmar, o app cria a cópia global e mostra \"Promovido ao catálogo.\".\n- [ ] O usuário comum vê, nos próprios personalizados:\n  - \"Sugerir para o catálogo\", que abre um comentário opcional e envia com \"Enviar sugestão\";\n  - depois disso, \"Sugestão pendente\", \"Aprovada: já está no catálogo\" ou \"Recusada: {motivo}\". Com a sugestão recusada, ele pode sugerir de novo.\n- [ ] Se a sugestão falhar, aparece a mensagem de `onlineErrorMessage`.\n\n**Verify:** `npx jest src/features/exercises && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 7,
+      "subject": "Task 7: Tela de convites (admin) e seção Admin no Perfil",
+      "status": "pending",
+      "blockedBy": [
+        6
+      ],
+      "description": "**Goal:** O admin gera convites com validade e observação, vê o status de cada um, copia o código ou o link e revoga os que ainda estão ativos. O Perfil ganha uma seção \"Admin\" com acesso a Convites e Sugestões.\n\n**Files:**\n- Create: `src/features/admin/AdminCard.tsx`, `src/features/admin/InvitesView.tsx`, `app/(app)/admin/invites.tsx`\n- Modify: `app/(app)/(tabs)/profile.tsx`\n- Test: `src/features/admin/__tests__/InvitesView.test.tsx`, `src/features/admin/__tests__/AdminCard.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] O `AdminCard` só aparece para o admin e tem os botões \"Convites\" e \"Sugestões\".\n- [ ] O `InvitesView` lista os convites com código, status (`Ativo até dd/mm`, `Usado`, `Expirado`, `Revogado`) e observação.\n- [ ] \"Gerar convite\" usa a validade escolhida (7, 30 ou 90 dias) e a observação, e mostra o código novo, mais o link quando houver `origin`.\n- [ ] \"Revogar\" aparece só nos convites ativos e pede confirmação.\n- [ ] Sem conexão, aparece a mensagem de `onlineErrorMessage`.\n\n**Verify:** `npx jest src/features/admin && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 8,
+      "subject": "Task 8: Tela de sugestões (admin)",
+      "status": "pending",
+      "blockedBy": [
+        7
+      ],
+      "description": "**Goal:** O admin revisa as sugestões. Filtra por status, aprova ajustando o nome ou recusa informando o motivo.\n\n**Files:**\n- Create: `src/features/admin/SuggestionsView.tsx`\n- Modify: `app/(app)/admin/suggestions.tsx` (substituir inteiro)\n- Test: `src/features/admin/__tests__/SuggestionsView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] Os chips \"Pendentes\", \"Aprovadas\" e \"Recusadas\" filtram a lista. O padrão é \"Pendentes\".\n- [ ] Cada cartão mostra nome, \"Músculo · Equipamento · Tipo\", o comentário e a data.\n- [ ] Nas pendentes, o campo \"Nome no catálogo\" vem preenchido. \"Aprovar\" chama `approveSuggestion(id, nome)`. \"Recusar\" exige um motivo, digitado no campo \"Motivo da recusa\", e chama `rejectSuggestion`.\n- [ ] Depois de cada ação, a lista é recarregada. Sem pendentes, aparece \"Nenhuma sugestão pendente\".\n- [ ] Um erro de nome duplicado mostra \"Já existe um exercício com esse nome no catálogo.\".\n\n**Verify:** `npx jest src/features/admin && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 9,
+      "subject": "Task 9: Implantação e verificação real (manual)",
+      "status": "pending",
+      "blockedBy": [
+        8
+      ],
+      "description": "**Goal:** Aplicar as migrations na nuvem, tornar o seu usuário admin, ligar o hook e conferir tudo no Chrome ou no Opera.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] `npx supabase db push --remote` aplicou as três migrations.\n- [ ] O usuário, pelo SQL Editor, se torna admin, e o Perfil passa a mostrar a seção \"Admin\".\n- [ ] O hook \"Before User Created\" está ligado no dashboard. Um cadastro sem convite é recusado com \"Convite inválido, já usado ou expirado\".\n- [ ] Um convite gerado no app permite cadastrar uma conta nova, em outro navegador ou numa janela anônima, e aparece como \"Usado\".\n- [ ] Como admin:\n  - criar um exercício \"No catálogo\" faz ele aparecer para a outra conta, depois do sync;\n  - editar um exercício global funciona;\n  - promover um exercício próprio funciona.\n- [ ] Como usuário comum, na outra conta:\n  - sugerir um exercício personalizado funciona;\n  - como admin, aprovar a sugestão faz o exercício aparecer no catálogo para todos;\n  - recusar mostra o motivo para quem sugeriu.\n\n**Verify:** Manual. Registrar o resultado nas notas, na seção \"Resultado da verificação do Plano 6\"."
+    }
+  ]
+}

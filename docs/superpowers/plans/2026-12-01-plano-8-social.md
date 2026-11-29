@@ -1609,7 +1609,7 @@ describe('SocialWorkoutView', () => {
     expect(screen.getByText('Supino reto (barra)')).toBeTruthy();
     expect(screen.getByText(/2 séries$/)).toBeTruthy();
     // Só as séries concluídas: o aquecimento (A) e a primeira normal (1).
-    expect(screen.getAllByText(/^(A|1)  /)).toHaveLength(2);
+    expect(screen.getAllByText(/^(A|1) \d/)).toHaveLength(2);
 
     await fireEvent.press(screen.getByLabelText('Curtir'));
     expect(await screen.findByText('1 curtida')).toBeTruthy();

@@ -58,3 +58,8 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 
 ## Resultado da verificação do Plano 5 (Task 6, 2026-11-29)
 - Web (Opera): legenda A/D/F, instrução da rotina no treino, "Última vez" da nota do exercício, nota do treino no treino/resumo/histórico e edição de exercício personalizado com tipo travado: tudo confirmado pelo usuário.
+
+## Resultado da verificação do Plano 6 (Task 9, 2026-11-29)
+- Nuvem: as 3 migrations do Plano 6 foram aplicadas com `db push --remote`. O admin foi definido pelo SQL Editor e o hook Before User Created foi ligado no painel.
+- Web (Opera): seção Admin no Perfil, convite gerado e usado num cadastro novo, cadastro sem convite recusado, exercício criado no catálogo, edição de global, promoção, sugestão aprovada e recusada entre duas contas: tudo confirmado pelo usuário.
+- Supabase local: depois de `supabase link`, apagar `supabase/.temp/rest-version` se a imagem do PostgREST não existir (anotado em `docs/setup.md`).

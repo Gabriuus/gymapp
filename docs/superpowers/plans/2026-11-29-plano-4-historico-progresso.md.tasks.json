@@ -4,21 +4,21 @@
     {
       "id": 0,
       "subject": "Task 0: Séries de progresso (domínio)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Calcular, para um exercício e uma métrica, um ponto por treino finalizado, que é o que o gráfico vai desenhar.\n\n**Files:**\n- Create: `src/domain/progress.ts`\n- Test: `src/domain/__tests__/progress.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `progressMetricsFor` dá `weight_reps` → `e1rm, max_weight, volume`; `bodyweight_reps` → `max_reps, max_weight`; `duration` → `max_duration`; `distance_duration` → `max_distance, best_pace`.\n- [ ] `progressSeries` devolve um ponto por treino, na ordem recebida. Considera só séries que contam para estatística: concluídas e não aquecimento. Ignora valores ≤ 0.\n- [ ] `volume` soma o volume das séries do treino. `best_pace` pega o menor ritmo. As demais métricas pegam o maior valor.\n- [ ] Em `bodyweight_reps`, `max_weight` trata peso nulo como 0. Treinos sem valor válido não geram ponto.\n\n**Verify:** `npx jest src/domain/__tests__/progress.test.ts` → PASS\n\n```json:metadata\n{\"files\": [\"src/domain/progress.ts\", \"src/domain/__tests__/progress.test.ts\"], \"verifyCommand\": \"`npx jest src/domain/__tests__/progress.test.ts` → PASS\", \"acceptanceCriteria\": [\"`progressMetricsFor` dá `weight_reps` → `e1rm, max_weight, volume`; `bodyweight_reps` → `max_reps, max_weight`; `duration` → `max_duration`; `distance_duration` → `max_distance, best_pace`.\", \"`progressSeries` devolve um ponto por treino, na ordem recebida. Considera só séries que contam para estatística: concluídas e não aquecimento. Ignora valores ≤ 0.\", \"`volume` soma o volume das séries do treino. `best_pace` pega o menor ritmo. As demais métricas pegam o maior valor.\", \"Em `bodyweight_reps`, `max_weight` trata peso nulo como 0. Treinos sem valor válido não geram ponto.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Dados do histórico",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Carregar os treinos finalizados mais recentes, com o resumo de cada um, e formatar os rótulos de data.\n\n**Files:**\n- Create: `src/features/history/history-data.ts`\n- Test: `src/features/history/__tests__/history-data.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `loadHistory(repos, limit)` devolve até `limit` itens, do mais recente para o mais antigo, e `hasMore` diz se existem mais.\n- [ ] Cada item traz `id`, `name`, `finishedAt`, `durationS`, `volumeKg`, `completedSets`, `recordCount` e `exerciseNames` (na ordem do treino, sem repetir). Esses dados vêm de `computeSummary`.\n- [ ] Treinos em andamento não aparecem.\n- [ ] `historyDateLabel` produz algo como `\"sex., 28/11\"`, e `monthLabel` produz `\"novembro de 2026\"`.\n\n**Verify:** `npx jest src/features/history` → PASS\n\n```json:metadata\n{\"files\": [\"src/features/history/history-data.ts\", \"src/features/history/__tests__/history-data.test.ts\"], \"verifyCommand\": \"`npx jest src/features/history` → PASS\", \"acceptanceCriteria\": [\"`loadHistory(repos, limit)` devolve até `limit` itens, do mais recente para o mais antigo, e `hasMore` diz se existem mais.\", \"Cada item traz `id`, `name`, `finishedAt`, `durationS`, `volumeKg`, `completedSets`, `recordCount` e `exerciseNames` (na ordem do treino, sem repetir). Esses dados vêm de `computeSummary`.\", \"Treinos em andamento não aparecem.\", \"`historyDateLabel` produz algo como `\\\"sex., 28/11\\\"`, e `monthLabel` produz `\\\"novembro de 2026\\\"`.\"]}\n```"
     },
     {
       "id": 2,
       "subject": "Task 2: Aba Histórico",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -27,7 +27,7 @@
     {
       "id": 3,
       "subject": "Task 3: Detalhe do treino (ver, editar, excluir, salvar como rotina)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -36,14 +36,14 @@
     {
       "id": 4,
       "subject": "Task 4: Aba Exercícios",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Biblioteca com busca, filtro por músculo, marcação de exercícios personalizados, botão de novo exercício e toque que abre o detalhe.\n\n**Files:**\n- Create: `src/features/exercises/ExerciseLibraryView.tsx`\n- Modify: `app/(app)/(tabs)/exercises.tsx` (substituir inteiro)\n- Create (provisório, substituído nas Tasks 5 e 7): `app/(app)/exercise/new.tsx`, `app/(app)/exercise/[id].tsx`\n- Test: `src/features/exercises/__tests__/ExerciseLibraryView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] A lista mostra o catálogo e os exercícios do usuário. Cada item tem o nome e \"Músculo · Equipamento\". Os personalizados têm a etiqueta \"Personalizado\".\n- [ ] A busca ignora acentos e caixa. Os chips de músculo filtram, e \"Todos\" limpa o filtro.\n- [ ] Tocar num item chama `onOpen(id)`. \"Novo exercício\" chama `onCreate()`.\n- [ ] Sem resultados, aparece \"Nenhum exercício encontrado\".\n\n**Verify:** `npx jest src/features/exercises && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros\n\n```json:metadata\n{\"files\": [\"src/features/exercises/ExerciseLibraryView.tsx\", \"app/(app)/(tabs)/exercises.tsx\", \"app/(app)/exercise/new.tsx\", \"app/(app)/exercise/[id].tsx\", \"src/features/exercises/__tests__/ExerciseLibraryView.test.tsx\"], \"verifyCommand\": \"`npx jest src/features/exercises && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros\", \"acceptanceCriteria\": [\"A lista mostra o catálogo e os exercícios do usuário. Cada item tem o nome e \\\"Músculo · Equipamento\\\". Os personalizados têm a etiqueta \\\"Personalizado\\\".\", \"A busca ignora acentos e caixa. Os chips de músculo filtram, e \\\"Todos\\\" limpa o filtro.\", \"Tocar num item chama `onOpen(id)`. \\\"Novo exercício\\\" chama `onCreate()`.\", \"Sem resultados, aparece \\\"Nenhum exercício encontrado\\\".\"]}\n```"
     },
     {
       "id": 5,
       "subject": "Task 5: Exercício personalizado",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],
@@ -52,14 +52,14 @@
     {
       "id": 6,
       "subject": "Task 6: Gráfico de linha",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Componente `LineChart`, desenhado com `react-native-svg`. Mostra pontos ligados, valores mínimo e máximo no eixo, e um aviso quando há poucos dados.\n\n**Files:**\n- Create: `src/ui/components/LineChart.tsx`\n- Modify: `src/ui/components/index.ts` (exportar), `package.json`, `package-lock.json`\n- Test: `src/ui/components/__tests__/LineChart.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] `react-native-svg` instalado com `npx expo install react-native-svg`.\n- [ ] Com menos de 2 pontos, mostra \"Treine mais vezes para ver o gráfico\" e o último valor formatado, se existir.\n- [ ] Com 2 pontos ou mais, desenha uma polilinha e um círculo por ponto, e mostra o maior e o menor valor formatados com `formatValue`.\n- [ ] A largura é medida com `onLayout`. Antes da medição não desenha nada, mas o container ocupa a altura informada.\n\n**Verify:** `npx jest src/ui && npx tsc --noEmit` → PASS / sem erros\n\n```json:metadata\n{\"files\": [\"src/ui/components/LineChart.tsx\", \"src/ui/components/index.ts\", \"package.json\", \"package-lock.json\", \"src/ui/components/__tests__/LineChart.test.tsx\"], \"verifyCommand\": \"`npx jest src/ui && npx tsc --noEmit` → PASS / sem erros\", \"acceptanceCriteria\": [\"`react-native-svg` instalado com `npx expo install react-native-svg`.\", \"Com menos de 2 pontos, mostra \\\"Treine mais vezes para ver o gráfico\\\" e o último valor formatado, se existir.\", \"Com 2 pontos ou mais, desenha uma polilinha e um círculo por ponto, e mostra o maior e o menor valor formatados com `formatValue`.\", \"A largura é medida com `onLayout`. Antes da medição não desenha nada, mas o container ocupa a altura informada.\"]}\n```"
     },
     {
       "id": 7,
       "subject": "Task 7: Detalhe do exercício",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         5,
@@ -70,7 +70,7 @@
     {
       "id": 8,
       "subject": "Task 8: Preferências do Perfil",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5
       ],
@@ -94,5 +94,5 @@
       "description": "**Goal:** Confirmar no Chrome ou no Opera, com dados reais sincronizados, o histórico, os exercícios, o gráfico e as preferências.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] **Histórico:** lista os treinos agrupados por mês. O detalhe mostra as séries e os recordes.\n- [ ] **Edição no detalhe:** editar um valor e o nome persiste depois de recarregar a página.\n- [ ] **Salvar como rotina:** abre o editor da nova rotina.\n- [ ] **Excluir treino:** remove o treino da lista.\n- [ ] **Exercícios:** busca e filtro funcionam. Criar um exercício personalizado abre o detalhe dele. Esse exercício aparece no seletor do treino.\n- [ ] **Detalhe do exercício (Supino ou outro já treinado):** gráfico com 2 ou mais pontos, troca de métrica, recordes e últimas sessões.\n- [ ] **Perfil:** trocar para lb faz o treino ativo, o histórico e o gráfico mostrarem lb. Voltar para kg restaura. O descanso padrão novo vale no próximo ✓ de um exercício sem descanso próprio.\n- [ ] **Formato de `finished_at`:** registrar como aparece no Supabase Table Editor.\n\n**Verify:** Manual. As evidências ficam na seção \"Resultado da verificação do Plano 4\" das notas.\n\n```json:metadata\n{\"files\": [\"docs/superpowers/plans/notas-para-plano-2.md\"], \"verifyCommand\": \"Manual. As evidências ficam na seção \\\"Resultado da verificação do Plano 4\\\" das notas.\", \"acceptanceCriteria\": [\"**Histórico:** lista os treinos agrupados por mês. O detalhe mostra as séries e os recordes.\", \"**Edição no detalhe:** editar um valor e o nome persiste depois de recarregar a página.\", \"**Salvar como rotina:** abre o editor da nova rotina.\", \"**Excluir treino:** remove o treino da lista.\", \"**Exercícios:** busca e filtro funcionam. Criar um exercício personalizado abre o detalhe dele. Esse exercício aparece no seletor do treino.\", \"**Detalhe do exercício (Supino ou outro já treinado):** gráfico com 2 ou mais pontos, troca de métrica, recordes e últimas sessões.\", \"**Perfil:** trocar para lb faz o treino ativo, o histórico e o gráfico mostrarem lb. Voltar para kg restaura. O descanso padrão novo vale no próximo ✓ de um exercício sem descanso próprio.\", \"**Formato de `finished_at`:** registrar como aparece no Supabase Table Editor.\"], \"userGate\": true, \"tags\": [\"user-gate\"]}\n```"
     }
   ],
-  "lastUpdated": "2026-11-29T03:00:00Z"
+  "lastUpdated": "2026-11-29T04:00:00Z"
 }

@@ -1,0 +1,84 @@
+{
+  "planPath": "docs/superpowers/plans/2026-11-30-plano-7-trainer.md",
+  "tasks": [
+    {
+      "id": 0,
+      "subject": "Task 0: Vínculo treinador ↔ aluno no servidor",
+      "status": "pending",
+      "blockedBy": [],
+      "description": "**Goal:** Criar o `@usuário` único e a tabela de vínculos, com as funções para convidar, responder, encerrar e listar.\n\n**Files:**\n- Create: `supabase/migrations/20261130000000_coach_links.sql`\n- Test: `supabase/tests/coach_links.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `set_username` grava o valor aparado e em minúsculas. Um valor fora de `^[a-z0-9_]{3,20}$` falha com 23514, e um valor repetido falha com 23505.\n- [ ] `coach_invite('@usuário')` cria um vínculo pendente, sem diferenciar maiúsculas.\n  - Usuário inexistente falha com P0002.\n  - Convidar a si mesmo falha com 22023.\n  - Convite repetido falha com 23505.\n- [ ] Só o aluno responde (`coach_respond`): aceitar ativa o vínculo e recusar o apaga. Qualquer outro usuário recebe P0002.\n- [ ] `is_coach_of(aluno)` só é verdadeiro com o vínculo ativo.\n- [ ] `coach_end` apaga o vínculo e pode ser chamado pelo treinador ou pelo aluno.\n- [ ] `my_coach_links()` devolve os vínculos do usuário com o `@usuário` e o nome da outra pessoa, e `i_am_coach`. Um terceiro não vê vínculos alheios.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 1,
+      "subject": "Task 1: Rotinas vinculadas no servidor",
+      "status": "pending",
+      "blockedBy": [
+        0
+      ],
+      "description": "**Goal:** O treinador cria e edita rotinas na conta do aluno por RPC e lê os dados do aluno. O aluno não altera rotinas do treinador. Encerrar o vínculo devolve as rotinas ao aluno.\n\n**Files:**\n- Create: `supabase/migrations/20261130000100_coached_routines.sql`\n- Test: `supabase/tests/coached_routines.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `coach_save_routine(aluno, json)` cria ou substitui a rotina inteira, com `user_id = aluno` e `coach_id = treinador`.\n  - Exige vínculo ativo; sem ele, falha com 42501.\n  - Só substitui rotinas que o próprio treinador criou (42501).\n  - Só aceita exercícios do catálogo ou personalizados do aluno (42501).\n- [ ] `coach_delete_routine(id)` apaga uma rotina do treinador e é idempotente.\n- [ ] O aluno lê a rotina vinculada, mas não consegue atualizá-la nem apagá-la: a operação não afeta nenhuma linha. Inserir séries nela falha com 42501, e criar uma rotina com `coach_id` também.\n- [ ] O treinador com vínculo ativo lê rotinas, treinos, séries e exercícios personalizados do aluno. Um terceiro não lê.\n- [ ] `coach_end` passa as rotinas do treinador para o aluno (`coach_id = null`).\n- [ ] Os testes de RLS existentes continuam verdes.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 2,
+      "subject": "Task 2: `@usuário` e rotina vinculada nos repositórios",
+      "status": "pending",
+      "blockedBy": [
+        1
+      ],
+      "description": "**Goal:** Sincronizar `profiles.username` e `routines.coach_id`, expor `profile.username()` e `routines.coachOf(id)`, e permitir que os repositórios em memória nasçam com rotinas, treinos e perfil (usado na área do aluno).\n\n**Files:**\n- Modify: `src/data/sql/schema-def.ts`, `src/data/repositories/types.ts`\n- Modify: `src/data/memory/store.ts`, `src/data/memory/index.ts`, `src/data/memory/profile.ts`, `src/data/memory/routines.ts`\n- Modify: `src/data/sql/profile.ts`, `src/data/sql/routines.ts`\n- Create: `src/data/repositories/contract/coaching-contract.ts`\n- Test: `src/data/memory/__tests__/coaching.test.ts`, `src/data/sql/__tests__/coaching.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `schema-def` ganha `profiles.username` e `routines.coach_id`, e o teste de paridade continua passando.\n- [ ] `profile.username()` devolve `null` sem valor e o `@usuário` sincronizado quando houver.\n- [ ] `routines.coachOf(id)` devolve o id do treinador numa rotina vinculada e `null` numa rotina própria ou desconhecida. A rotina vinculada aparece em `list` e `get`.\n- [ ] `createMemoryRepos` aceita `seedRoutines`, `seedWorkouts`, `routineCoaches`, `profile` e `username`.\n- [ ] O contrato passa na memória e no SQL, e as suítes existentes continuam verdes.\n\n**Verify:** `npx jest src/data && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 3,
+      "subject": "Task 3: API online do treinador",
+      "status": "pending",
+      "blockedBy": [
+        2
+      ],
+      "description": "**Goal:** Estender a `OnlineApi` (e o fake) com `@usuário`, vínculos, cópia dos dados do aluno e as RPCs de rotina. A conversão das linhas do Postgres para os tipos do app fica numa função pura testada.\n\n**Files:**\n- Create: `src/services/student-data.ts`\n- Modify: `src/services/online-api.ts`, `src/testing/fake-online-api.ts`\n- Test: `src/services/__tests__/student-data.test.ts`, `src/services/__tests__/coach-api.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `buildStudentData` monta exercícios, rotinas (com exercícios e séries ordenados por `position`), o mapa `routineCoaches` e só os treinos finalizados, com timestamps canônicos e números convertidos.\n- [ ] `toCoachLink` converte a linha de `my_coach_links`, e `linkName` devolve `@usuário`, o nome ou \"Sem nome\".\n- [ ] A `OnlineApi` ganha `setUsername`, `listCoachLinks`, `inviteStudent`, `respondCoachInvite`, `endCoachLink`, `fetchStudentData`, `coachSaveRoutine` e `coachDeleteRoutine`, com a implementação Supabase (RPCs e leitura paginada) e o fake.\n- [ ] `onlineErrorMessage` traduz P0002 como \"Não encontrado.\".\n\n**Verify:** `npx jest src/services && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 4,
+      "subject": "Task 4: `@usuário` no Perfil e rotina vinculada para o aluno",
+      "status": "pending",
+      "blockedBy": [
+        3
+      ],
+      "description": "**Goal:**\n- O usuário define o `@usuário` no Perfil.\n- Na tela inicial, a rotina vinculada mostra \"Do treinador\" no lugar do botão de editar, e continua podendo ser iniciada.\n- A rota de edição recusa rotina vinculada.\n\n**Files:**\n- Create: `src/features/trainer/username.ts`, `src/features/trainer/UsernameCard.tsx`\n- Modify: `app/(app)/(tabs)/profile.tsx`, `src/features/home/RoutineCard.tsx`, `src/features/home/WorkoutHome.tsx`, `app/(app)/routine/[id].tsx`\n- Test: `src/features/trainer/__tests__/UsernameCard.test.tsx`, `src/features/home/__tests__/CoachedRoutine.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] `normalizeUsername` tira o `@`, apara e põe em minúsculas. `validateUsername` aceita `^[a-z0-9_]{3,20}$` e devolve \"Use de 3 a 20 caracteres: letras minúsculas, números ou _.\" para o resto.\n- [ ] O `UsernameCard` mostra o `@usuário` atual e salva pela `OnlineApi`. Mostra \"Nome de usuário salvo.\" ou \"Esse nome de usuário já está em uso.\" (23505).\n- [ ] O Perfil mostra o `UsernameCard` depois das preferências.\n- [ ] O `RoutineCard` de uma rotina vinculada mostra \"Do treinador\", sem o botão \"Editar\", e mantém \"Iniciar rotina\".\n- [ ] A rota `/routine/[id]` de uma rotina vinculada mostra \"Rotina do treinador\" e \"Só o treinador edita esta rotina.\".\n\n**Verify:** `npx jest src/features && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 5,
+      "subject": "Task 5: Aba Trainer",
+      "status": "pending",
+      "blockedBy": [
+        4
+      ],
+      "description": "**Goal:** Criar a aba Trainer, onde o usuário:\n- convida alunos pelo `@usuário`;\n- vê os alunos (ativos e aguardando), abre os ativos e encerra vínculos;\n- aceita ou recusa os convites recebidos;\n- vê e encerra os vínculos com os próprios treinadores.\n\n**Files:**\n- Create: `src/features/trainer/TrainerView.tsx`, `app/(app)/(tabs)/trainer.tsx`\n- Modify: `app/(app)/(tabs)/_layout.tsx`\n- Test: `src/features/trainer/__tests__/TrainerView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] Sem `@usuário`, aparece o aviso \"Defina seu @usuário no Perfil para receber convites de treinadores.\".\n- [ ] \"Convidar\" envia o convite e mostra \"Convite enviado para @x.\". Os erros aparecem como:\n  - \"Usuário não encontrado.\" (P0002);\n  - \"Esse aluno já foi convidado.\" (23505);\n  - \"Você não pode ser seu próprio aluno.\" (22023).\n- [ ] Em \"Meus alunos\", cada aluno aparece com o status (\"Aluno\" ou \"Aguardando resposta\"). O botão \"Abrir\" chama `onOpenStudent(id, nome)` e só aparece para alunos ativos. \"Encerrar\" pede confirmação.\n- [ ] Em \"Convites recebidos\" há \"Aceitar\" e \"Recusar\". Depois de aceitar, o treinador passa para \"Meus treinadores\".\n- [ ] A lista é recarregada depois de cada ação e quando a aba ganha foco (`refreshToken`).\n- [ ] A aba aparece na barra como \"Trainer\", com o ícone `people`.\n\n**Verify:** `npx jest src/features/trainer && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 6,
+      "subject": "Task 6: Modo somente leitura",
+      "status": "pending",
+      "blockedBy": [
+        5
+      ],
+      "description": "**Goal:** Criar `DataState.readOnly`. Com ele ligado, o detalhe do treino e o detalhe do exercício escondem todas as ações de edição, para que a área do aluno reaproveite essas telas.\n\n**Files:**\n- Modify: `src/data/DataContext.tsx`, `src/testing/render.tsx`, `src/features/history/HistoryDetailView.tsx`, `src/features/exercises/ExerciseDetailView.tsx`\n- Test: `src/features/history/__tests__/ReadOnly.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] `DataState` ganha `readOnly?: boolean`. `TestProviders` e `renderWithData` aceitam `readOnly`.\n- [ ] Com `readOnly`, o `HistoryDetailView` não mostra \"Editar\", \"Salvar como rotina\" nem \"Excluir treino\", mas mostra os dados.\n- [ ] Com `readOnly`, o `ExerciseDetailView` de um exercício personalizado não mostra editar, sugerir, promover nem arquivar, mas mostra o gráfico e os recordes.\n- [ ] Sem `readOnly`, nada muda: os testes existentes passam.\n\n**Verify:** `npx jest src/features && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 7,
+      "subject": "Task 7: Área do aluno para o treinador",
+      "status": "pending",
+      "blockedBy": [
+        6
+      ],
+      "description": "**Goal:** Ao abrir um aluno, o app carrega a cópia online e a coloca num `DataContext` próprio (memória e `readOnly`). Nele:\n- a tela do aluno mostra as rotinas, o histórico e os exercícios treinados;\n- o treinador cria e edita as próprias rotinas no aluno pelas RPCs;\n- histórico, detalhe do treino e detalhe do exercício são as telas existentes.\n\n**Files:**\n- Create: `src/features/trainer/StudentDataProvider.tsx`, `src/features/trainer/student-home.ts`, `src/features/trainer/StudentView.tsx`\n- Create: `app/(app)/student/[studentId]/_layout.tsx`, `history.tsx`, `workout/[id].tsx`, `exercise/[id].tsx`, `routine/[id].tsx`, `routine/new.tsx`\n- Modify: `app/(app)/student/[studentId]/index.tsx` (substituir inteiro)\n- Test: `src/features/trainer/__tests__/student-home.test.ts`, `src/features/trainer/__tests__/StudentView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] O `StudentDataProvider` mostra um indicador de carregamento. Se der erro, mostra \"Não foi possível carregar o aluno\" com \"Tentar de novo\".\n- [ ] Os repositórios em memória do provider usam a cópia do aluno e o perfil do treinador (unidades), com `readOnly: true`.\n- [ ] Neles, `routines.save` e `routines.delete` chamam `coachSaveRoutine` / `coachDeleteRoutine`, e uma rotina salva passa a ter `coachOf = treinador`.\n- [ ] `loadStudentHome` devolve:\n  - as rotinas, com `mine` = criada pelo treinador e os nomes dos exercícios;\n  - o total de treinos finalizados e a data do último;\n  - os exercícios com pelo menos uma série concluída, do mais recente para o mais antigo.\n- [ ] O `StudentView` mostra o nome do aluno e:\n  - em \"Rotinas\", com \"Nova rotina\", cada rotina marcada como \"Criada por você\" (com editar) ou \"Do aluno\" (sem editar);\n  - em \"Treinos\", o total e \"Ver histórico\";\n  - em \"Exercícios treinados\", as linhas que abrem o detalhe.\n  - \"Atualizar\" recarrega a cópia.\n- [ ] As rotas `/student/[studentId]/…` (index, history, workout/[id], exercise/[id], routine/[id], routine/new) funcionam dentro do provider, com botão de voltar.\n\n**Verify:** `npx jest && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 8,
+      "subject": "Task 8: Implantação e verificação real (manual)",
+      "status": "pending",
+      "blockedBy": [
+        7
+      ],
+      "description": "**Goal:** Aplicar as migrations na nuvem e conferir o fluxo completo com duas contas no Opera.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] `npx supabase db push --remote` aplicou as duas migrations.\n- [ ] Na conta B (aluno): o `@usuário` foi definido no Perfil.\n- [ ] Na conta A (treinador), na aba Trainer: convidou `@B`, e o convite aparece como \"Aguardando resposta\".\n- [ ] Na conta B, na aba Trainer: aceitou o convite, e A aparece em \"Meus treinadores\".\n- [ ] Em A, ao abrir o aluno, a área mostra o histórico, os exercícios treinados e o detalhe do treino sem botões de edição.\n- [ ] Em A, \"Nova rotina\" foi criada e salva no aluno.\n- [ ] Em B, a rotina aparece na tela inicial com \"Do treinador\", sem editar, e inicia um treino normalmente (inclusive offline, depois do sync).\n- [ ] Encerrar o vínculo, em qualquer lado, faz a rotina ficar editável para B.\n\n**Verify:** Manual. Registrar o resultado nas notas, na seção \"Resultado da verificação do Plano 7\"."
+    }
+  ]
+}

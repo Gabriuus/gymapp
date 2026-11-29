@@ -215,9 +215,9 @@ Os dados do próprio usuário continuam offline-first (§4, §9). Dados de **out
 - Convites e sugestões são lidos e gravados online (não sincronizam).
 
 ### Plano 7 — Trainer
-- Qualquer usuário pode ativar o modo treinador e convidar alunos pelo `@usuário` (nome de usuário único criado neste plano). O aluno aceita ou recusa; qualquer um dos dois encerra o vínculo.
-- **Rotina vinculada:** o treinador cria e edita rotinas na conta do aluno (`routines.coach_id`). O aluno usa, mas não edita; o RLS garante isso.
-- **Progresso:** aba Trainer com a lista de alunos; histórico, gráficos e recordes do aluno lidos online, reaproveitando as telas existentes em modo somente leitura.
+- A aba **Trainer** fica disponível para todos (não há interruptor de "modo treinador"): nela qualquer usuário convida alunos pelo `@usuário` e responde aos convites que recebe. O `@usuário` é único (3–20 de `a-z`, `0-9`, `_`), definido no Perfil e gravado online. O aluno aceita ou recusa; qualquer um dos dois encerra o vínculo. Um treinador tem vários alunos e um aluno pode ter vários treinadores.
+- **Rotina vinculada:** o treinador cria e edita rotinas na conta do aluno (`routines.coach_id`) por uma função do servidor que confere o vínculo. Ele usa exercícios do catálogo ou personalizados do aluno. O aluno vê e usa a rotina (ela sincroniza para treinar sem sinal), mas não edita nem apaga; o RLS garante isso. Ao encerrar o vínculo, as rotinas ficam com o aluno e passam a ser dele (editáveis).
+- **Progresso:** na aba Trainer, cada aluno abre uma área com as rotinas, o histórico e os exercícios treinados. Os dados são lidos online ao abrir (uma cópia em memória) e mostrados pelas telas existentes em modo somente leitura, nas unidades do treinador.
 
 ### Plano 8 — Social
 - Perfil público ou privado; seguir (com aprovação, se privado); aba Feed com os treinos de quem se segue, carregada online.

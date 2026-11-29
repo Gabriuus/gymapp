@@ -23,6 +23,8 @@ export function NewExerciseView({ onCreated, onCancel, initial }: NewExerciseVie
   const [errors, setErrors] = useState<ExerciseFormErrors>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const role = useLiveQuery((r) => r.profile.role(), []).data;
+  const [catalog, setCatalog] = useState(false);
 
   const toggleSecondary = (m: string) =>
     setForm((f) => ({ ...f, secondaryMuscles: f.secondaryMuscles.includes(m) ? f.secondaryMuscles.filter((x) => x !== m) : [...f.secondaryMuscles, m] }));
@@ -46,7 +48,7 @@ export function NewExerciseView({ onCreated, onCancel, initial }: NewExerciseVie
         await repos.exercises.update(initial.id, locked ? { ...fields, trackingType: undefined } : fields);
         onCreated(initial.id);
       } else {
-        onCreated((await repos.exercises.create(fields)).id);
+        onCreated((await repos.exercises.create(fields, { catalog })).id);
       }
     } catch {
       setFailure(initial ? 'Não foi possível salvar o exercício.' : 'Não foi possível criar o exercício.');
@@ -65,6 +67,9 @@ export function NewExerciseView({ onCreated, onCancel, initial }: NewExerciseVie
   return (
     <ScreenContainer header={header} footer={<View style={styles.footer}><Button label={initial ? 'Salvar' : 'Criar'} onPress={() => void create()} loading={busy} fullWidth /></View>}>
       <TextField label="Nome" accessibilityLabel="Nome do exercício" value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} error={errors.name} />
+      {!initial && role === 'admin' ? (
+        <Chip label="No catálogo (para todos)" accessibilityLabel="No catálogo (para todos)" selected={catalog} onPress={() => setCatalog((c) => !c)} />
+      ) : null}
 
       <Section title="Tipo" error={errors.trackingType}>
         {(Object.keys(TRACKING_LABELS) as TrackingType[]).map((t) => (

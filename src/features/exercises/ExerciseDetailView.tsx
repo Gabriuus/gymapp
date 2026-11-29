@@ -12,6 +12,7 @@ import { AppText, Button, Card, Chip, ConfirmDialog, EmptyState, IconButton, Lin
 import { colors, spacing } from '@/ui/theme';
 import { loadExerciseDetail } from './exercise-detail';
 import { equipmentLabel, muscleLabel, TRACKING_LABELS } from './labels';
+import { SuggestionSection } from './SuggestionSection';
 
 export interface ExerciseDetailViewProps {
   exerciseId: string;
@@ -42,6 +43,9 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
   const [metric, setMetric] = useState<ProgressMetric | null>(null);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const role = useLiveQuery((r) => r.profile.role(), []).data;
+  const [confirmPromote, setConfirmPromote] = useState(false);
+  const [promoted, setPromoted] = useState(false);
 
   if (detail.data === undefined) {
     return (
@@ -58,6 +62,23 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
   const metrics = progressMetricsFor(exercise.trackingType);
   const current = metric && metrics.includes(metric) ? metric : metrics[0];
   const series = progressSeries(exercise.trackingType, current, d.completed);
+
+  const isAdmin = role === 'admin';
+  const own = exercise.userId !== null;
+  const active = exercise.archivedAt === null;
+  const canEdit = active && (own || isAdmin);
+
+  const promote = async () => {
+    try {
+      await repos.exercises.create(
+        { name: exercise.name, trackingType: exercise.trackingType, primaryMuscle: exercise.primaryMuscle, secondaryMuscles: exercise.secondaryMuscles, equipment: exercise.equipment },
+        { catalog: true },
+      );
+      setPromoted(true);
+    } catch {
+      setFailure('Não foi possível promover. Já existe um exercício com esse nome no catálogo?');
+    }
+  };
 
   const archive = async () => {
     try {
@@ -125,12 +146,16 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
       )}
 
       {failure && <AppText tone="danger">{failure}</AppText>}
-      {exercise.userId !== null && exercise.archivedAt === null && (
-        <>
-          {onEdit ? <Button label="Editar exercício" variant="secondary" icon="create-outline" onPress={() => onEdit(exercise.id)} /> : null}
-          <Button label="Arquivar exercício" variant="danger" icon="archive-outline" onPress={() => setConfirmArchive(true)} />
-        </>
-      )}
+      {canEdit && onEdit ? <Button label="Editar exercício" variant="secondary" icon="create-outline" onPress={() => onEdit(exercise.id)} /> : null}
+      {own && active && role === 'user' ? <SuggestionSection exercise={exercise} /> : null}
+      {own && active && isAdmin ? (
+        promoted ? (
+          <AppText tone="success">Promovido ao catálogo.</AppText>
+        ) : (
+          <Button label="Promover ao catálogo" variant="secondary" icon="globe-outline" onPress={() => setConfirmPromote(true)} />
+        )
+      ) : null}
+      {own && active ? <Button label="Arquivar exercício" variant="danger" icon="archive-outline" onPress={() => setConfirmArchive(true)} /> : null}
 
       <ConfirmDialog
         visible={confirmArchive}
@@ -143,6 +168,17 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
           void archive();
         }}
         onCancel={() => setConfirmArchive(false)}
+      />
+      <ConfirmDialog
+        visible={confirmPromote}
+        title="Promover ao catálogo?"
+        message="Uma cópia vira exercício do catálogo, para todos. O seu exercício e o histórico continuam como estão."
+        confirmLabel="Promover"
+        onConfirm={() => {
+          setConfirmPromote(false);
+          void promote();
+        }}
+        onCancel={() => setConfirmPromote(false)}
       />
     </ScreenContainer>
   );

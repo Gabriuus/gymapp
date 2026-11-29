@@ -1,20 +1,25 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useData } from '@/data/DataContext';
-import type { TrackingType } from '@/domain/types';
+import { useLiveQuery } from '@/data/useLiveQuery';
+import type { Exercise, TrackingType } from '@/domain/types';
 import { AppText, Button, Chip, IconButton, ScreenContainer, TextField } from '@/ui/components';
 import { spacing } from '@/ui/theme';
-import { emptyExerciseForm, validateExerciseForm, type ExerciseFormErrors } from './exercise-form';
+import { emptyExerciseForm, formFromExercise, validateExerciseForm, type ExerciseFormErrors } from './exercise-form';
 import { EQUIPMENT_LABELS, MUSCLE_FILTERS, muscleLabel, TRACKING_LABELS } from './labels';
 
 export interface NewExerciseViewProps {
   onCreated: (exerciseId: string) => void;
   onCancel: () => void;
+  /** Com um exercício: modo edição (grava com `exercises.update`). */
+  initial?: Exercise;
 }
 
-export function NewExerciseView({ onCreated, onCancel }: NewExerciseViewProps) {
+export function NewExerciseView({ onCreated, onCancel, initial }: NewExerciseViewProps) {
   const { repos } = useData();
-  const [form, setForm] = useState(emptyExerciseForm);
+  const [form, setForm] = useState(() => (initial ? formFromExercise(initial) : emptyExerciseForm()));
+  // Com séries registradas, mudar o tipo corromperia o histórico.
+  const locked = useLiveQuery(async (r) => (initial ? (await r.stats.completedSets(initial.id)).length > 0 : false), [initial?.id]).data === true;
   const [errors, setErrors] = useState<ExerciseFormErrors>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -27,19 +32,24 @@ export function NewExerciseView({ onCreated, onCancel }: NewExerciseViewProps) {
     setBusy(true);
     setFailure(null);
     try {
-      const found = validateExerciseForm(form, await repos.exercises.list());
+      const found = validateExerciseForm(form, await repos.exercises.list(), { ignoreId: initial?.id });
       setErrors(found);
       if (Object.keys(found).length > 0) return;
-      const created = await repos.exercises.create({
+      const fields = {
         name: form.name.trim(),
         trackingType: form.trackingType as TrackingType,
         primaryMuscle: form.primaryMuscle as string,
         secondaryMuscles: form.secondaryMuscles.filter((m) => m !== form.primaryMuscle),
         equipment: form.equipment as string,
-      });
-      onCreated(created.id);
+      };
+      if (initial) {
+        await repos.exercises.update(initial.id, locked ? { ...fields, trackingType: undefined } : fields);
+        onCreated(initial.id);
+      } else {
+        onCreated((await repos.exercises.create(fields)).id);
+      }
     } catch {
-      setFailure('Não foi possível criar o exercício.');
+      setFailure(initial ? 'Não foi possível salvar o exercício.' : 'Não foi possível criar o exercício.');
     } finally {
       setBusy(false);
     }
@@ -48,18 +58,19 @@ export function NewExerciseView({ onCreated, onCancel }: NewExerciseViewProps) {
   const header = (
     <View style={styles.header}>
       <IconButton icon="close" accessibilityLabel="Cancelar" onPress={onCancel} />
-      <AppText variant="heading">Novo exercício</AppText>
+      <AppText variant="heading">{initial ? 'Editar exercício' : 'Novo exercício'}</AppText>
     </View>
   );
 
   return (
-    <ScreenContainer header={header} footer={<View style={styles.footer}><Button label="Criar" onPress={() => void create()} loading={busy} fullWidth /></View>}>
+    <ScreenContainer header={header} footer={<View style={styles.footer}><Button label={initial ? 'Salvar' : 'Criar'} onPress={() => void create()} loading={busy} fullWidth /></View>}>
       <TextField label="Nome" accessibilityLabel="Nome do exercício" value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} error={errors.name} />
 
       <Section title="Tipo" error={errors.trackingType}>
         {(Object.keys(TRACKING_LABELS) as TrackingType[]).map((t) => (
-          <Chip key={t} label={TRACKING_LABELS[t]} accessibilityLabel={`Tipo: ${TRACKING_LABELS[t]}`} selected={form.trackingType === t} onPress={() => setForm((f) => ({ ...f, trackingType: t }))} />
+          <Chip key={t} label={TRACKING_LABELS[t]} accessibilityLabel={`Tipo: ${TRACKING_LABELS[t]}`} selected={form.trackingType === t} onPress={() => !locked && setForm((f) => ({ ...f, trackingType: t }))} />
         ))}
+        {locked ? <AppText tone="faint">O tipo não pode mudar porque já há séries registradas</AppText> : null}
       </Section>
 
       <Section title="Músculo principal" error={errors.primaryMuscle}>

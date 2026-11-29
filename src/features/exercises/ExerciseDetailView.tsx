@@ -16,6 +16,7 @@ import { equipmentLabel, muscleLabel, TRACKING_LABELS } from './labels';
 export interface ExerciseDetailViewProps {
   exerciseId: string;
   onClose: () => void;
+  onEdit?: (exerciseId: string) => void;
 }
 
 function formatMetric(metric: ProgressMetric, value: number, unit: UnitSystem): string {
@@ -35,7 +36,7 @@ function formatMetric(metric: ProgressMetric, value: number, unit: UnitSystem): 
   }
 }
 
-export function ExerciseDetailView({ exerciseId, onClose }: ExerciseDetailViewProps) {
+export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDetailViewProps) {
   const { repos } = useData();
   const detail = useLiveQuery((r) => loadExerciseDetail(r, exerciseId), [exerciseId]);
   const [metric, setMetric] = useState<ProgressMetric | null>(null);
@@ -125,7 +126,10 @@ export function ExerciseDetailView({ exerciseId, onClose }: ExerciseDetailViewPr
 
       {failure && <AppText tone="danger">{failure}</AppText>}
       {exercise.userId !== null && exercise.archivedAt === null && (
-        <Button label="Arquivar exercício" variant="danger" icon="archive-outline" onPress={() => setConfirmArchive(true)} />
+        <>
+          {onEdit ? <Button label="Editar exercício" variant="secondary" icon="create-outline" onPress={() => onEdit(exercise.id)} /> : null}
+          <Button label="Arquivar exercício" variant="danger" icon="archive-outline" onPress={() => setConfirmArchive(true)} />
+        </>
       )}
 
       <ConfirmDialog

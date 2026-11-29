@@ -1095,7 +1095,7 @@ Em `src/features/exercises/exercise-form.ts`:
    ```ts
    export function validateExerciseForm(form: ExerciseForm, existing: { id?: string; name: string }[], opts: { ignoreId?: string } = {}): ExerciseFormErrors {
    ```
-3. Na checagem de duplicidade, filtre o próprio exercício: `existing.some((e) => e.id !== opts.ignoreId && normalizeSearch(e.name) === normalizeSearch(name))`.
+3. Na checagem de duplicidade, filtre o próprio exercício: `existing.some((e) => (opts.ignoreId === undefined || e.id !== opts.ignoreId) && normalizeSearch(e.name) === normalizeSearch(name))`.
 4. Acrescente:
    ```ts
    export const formFromExercise = (e: Exercise): ExerciseForm => ({

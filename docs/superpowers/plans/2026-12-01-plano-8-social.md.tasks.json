@@ -1,0 +1,75 @@
+{
+  "planPath": "docs/superpowers/plans/2026-12-01-plano-8-social.md",
+  "tasks": [
+    {
+      "id": 0,
+      "subject": "Task 0: Seguidores no servidor",
+      "status": "pending",
+      "blockedBy": [],
+      "description": "**Goal:** Criar o perfil público ou privado, seguir com aprovação e a leitura dos treinos por quem segue.\n\n**Files:**\n- Create: `supabase/migrations/20261201000000_follows.sql`\n- Test: `supabase/tests/follows.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `follow_user('@usuário')` devolve `active` para perfil público e `pending` para privado.\n  - Usuário inexistente falha com P0002.\n  - Seguir a si mesmo falha com 22023.\n  - Seguir de novo falha com 23505.\n- [ ] `respond_follow` só funciona para quem é seguido: aceitar ativa o pedido e recusar o apaga. Qualquer outro usuário recebe P0002.\n- [ ] `remove_follow` apaga o vínculo e pode ser chamado por quem segue ou por quem é seguido.\n- [ ] `set_profile_private(false)` aceita os pedidos pendentes.\n- [ ] `is_following(x)` só é verdadeiro com o vínculo aceito, e só então o usuário lê os treinos, exercícios e séries de `x`.\n- [ ] `my_follows()` devolve os vínculos do usuário com o `@usuário` e o nome da outra pessoa, e `i_follow`.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 1,
+      "subject": "Task 1: Feed, curtidas e comentários no servidor",
+      "status": "pending",
+      "blockedBy": [
+        0
+      ],
+      "description": "**Goal:** Criar as curtidas e os comentários e a função `feed`, que devolve os treinos finalizados visíveis com o resumo e as contagens.\n\n**Files:**\n- Create: `supabase/migrations/20261201000100_likes_comments.sql`\n- Test: `supabase/tests/feed.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `feed(antes_finished, antes_id, limite)` devolve os treinos finalizados do usuário e de quem ele segue, em `finished_at DESC, id DESC`, paginados pelo cursor.\n  - Cada linha traz autor, nome, exercícios em ordem, séries concluídas, volume (peso × repetições das séries concluídas que não são aquecimento), curtidas, comentários e `liked_by_me`.\n  - Treinos não finalizados e de quem não é seguido ficam de fora.\n- [ ] `set_like(treino, true/false)` é idempotente. Sem acesso ao treino, falha com 42501.\n- [ ] `add_comment` grava o texto aparado (1 a 500 caracteres). Sem acesso, falha com 42501.\n- [ ] `list_comments` devolve os comentários em ordem, com o autor e `can_delete`. Sem acesso, devolve vazio.\n- [ ] `delete_comment` funciona para o autor do comentário ou para o dono do treino. Qualquer outro usuário recebe P0002.\n- [ ] `workout_social(treino)` devolve `like_count` e `liked_by_me`.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → `All tests successful.`"
+    },
+    {
+      "id": 2,
+      "subject": "Task 2: Perfil privado nos repositórios",
+      "status": "pending",
+      "blockedBy": [
+        1
+      ],
+      "description": "**Goal:** Sincronizar `profiles.is_private` e expor `profile.isPrivate()`.\n\n**Files:**\n- Modify: `src/data/sql/schema-def.ts`, `src/data/repositories/types.ts`, `src/data/memory/store.ts`, `src/data/memory/index.ts`, `src/data/memory/profile.ts`, `src/data/sql/profile.ts`\n- Create: `src/data/repositories/contract/social-contract.ts`\n- Test: `src/data/memory/__tests__/social.test.ts`, `src/data/sql/__tests__/social.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `schema-def` ganha `profiles.is_private` (`integer`; o PowerSync entrega booleano como 0/1), e o teste de paridade continua passando.\n- [ ] `profile.isPrivate()` devolve `false` sem linha de perfil e `true` quando o perfil é privado.\n- [ ] `createMemoryRepos` aceita `isPrivate`, e o contrato passa na memória e no SQL.\n\n**Verify:** `npx jest src/data && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 3,
+      "subject": "Task 3: API online do social",
+      "status": "pending",
+      "blockedBy": [
+        2
+      ],
+      "description": "**Goal:** Criar os tipos e as conversões do social e estender a `OnlineApi` (Supabase e fake) com seguidores, feed, curtidas, comentários e a leitura de um treino.\n\n**Files:**\n- Create: `src/services/social.ts`, `src/features/social/social-errors.ts`\n- Modify: `src/services/online-api.ts`, `src/testing/fake-online-api.ts`\n- Test: `src/services/__tests__/social.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `toFollow`, `toFeedItem` e `toComment` convertem as linhas das RPCs: timestamps canônicos, números convertidos e `authorName` com `@usuário`, o nome ou \"Sem nome\".\n- [ ] A `OnlineApi` ganha `setPrivate`, `followUser`, `respondFollow`, `removeFollow`, `listFollows`, `feed`, `setLike`, `workoutSocial`, `listComments`, `addComment`, `deleteComment` e `fetchWorkout`, implementados no Supabase e no fake.\n- [ ] `followErrorMessage` traduz P0002, 23505 e 22023.\n\n**Verify:** `npx jest src/services && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 4,
+      "subject": "Task 4: Tela Pessoas",
+      "status": "pending",
+      "blockedBy": [
+        3
+      ],
+      "description": "**Goal:** Criar a tela onde o usuário:\n- liga e desliga o perfil privado;\n- segue pelo `@usuário`;\n- responde aos pedidos recebidos;\n- deixa de seguir alguém ou remove um seguidor.\n\n**Files:**\n- Create: `src/features/social/PeopleView.tsx`, `app/(app)/social/people.tsx`\n- Test: `src/features/social/__tests__/PeopleView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] O chip \"Perfil privado\" mostra o valor atual (sincronizado ou recém-salvo) e alterna pela `OnlineApi`.\n- [ ] \"Seguir\" mostra \"Agora você segue @x.\" (perfil público) ou \"Pedido enviado para @x.\" (privado). Os erros vêm de `followErrorMessage`.\n- [ ] Em \"Pedidos para seguir você\" há \"Aceitar\" e \"Recusar\".\n- [ ] Em \"Seguindo\", cada pessoa aparece com o status (\"Pedido pendente\" quando for o caso) e o botão \"Deixar de seguir\".\n- [ ] Em \"Seguidores\", cada pessoa tem o botão \"Remover\".\n- [ ] A lista é recarregada depois de cada ação.\n\n**Verify:** `npx jest src/features/social && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 5,
+      "subject": "Task 5: Aba Feed",
+      "status": "pending",
+      "blockedBy": [
+        4
+      ],
+      "description": "**Goal:** Criar a aba Feed com os cartões dos treinos, curtir direto do cartão, carregar mais páginas e o acesso à tela Pessoas.\n\n**Files:**\n- Create: `src/features/social/FeedCard.tsx`, `src/features/social/FeedView.tsx`, `app/(app)/(tabs)/feed.tsx`\n- Modify: `app/(app)/(tabs)/_layout.tsx`\n- Test: `src/features/social/__tests__/FeedView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] O cartão mostra:\n  - o autor e a data (`historyDateLabel`);\n  - o nome do treino (\"Treino\" se vazio);\n  - \"duração · volume · N séries\", nas unidades do usuário;\n  - os exercícios;\n  - as curtidas e os comentários.\n- [ ] Tocar no cartão chama `onOpenWorkout(id, autor)`.\n- [ ] O coração alterna a curtida na hora e chama `setLike`. Se der erro, volta ao estado anterior e mostra a mensagem.\n- [ ] \"Carregar mais\" aparece quando a última página veio cheia e busca a próxima pelo cursor.\n- [ ] Com o feed vazio, aparece \"Seu feed está vazio\", com o botão \"Encontrar pessoas\". O botão \"Pessoas\" fica sempre no topo.\n- [ ] O feed é recarregado quando a aba ganha foco. A aba aparece como \"Feed\", com o ícone `newspaper`, logo depois de \"Treino\".\n\n**Verify:** `npx jest src/features/social && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 6,
+      "subject": "Task 6: Treino com curtidas e comentários",
+      "status": "pending",
+      "blockedBy": [
+        5
+      ],
+      "description": "**Goal:** Ao abrir um treino do Feed, mostrar o resumo, os exercícios com as séries concluídas, a curtida e os comentários, com as opções de comentar e apagar comentários.\n\n**Files:**\n- Create: `src/features/social/SocialWorkoutView.tsx`\n- Modify: `app/(app)/social/workout/[id].tsx` (substituir inteiro)\n- Test: `src/features/social/__tests__/SocialWorkoutView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] A tela mostra:\n  - o autor, o nome do treino, a data e as notas;\n  - \"duração · volume · N séries\", calculado pelo domínio;\n  - para cada exercício, o nome e as séries concluídas, com A, D ou F para aquecimento, drop e falha.\n- [ ] O coração alterna a curtida e mostra a contagem (\"1 curtida\", \"2 curtidas\").\n- [ ] \"Comentar\" envia o texto (1 a 500 caracteres) e recarrega a lista. O ícone de lixeira aparece só quando `canDelete` e apaga o comentário.\n- [ ] Um treino inexistente ou sem acesso mostra \"Treino indisponível\". Uma falha de rede mostra a mensagem de `onlineErrorMessage`.\n\n**Verify:** `npx jest && npx expo customize tsconfig.json && npx tsc --noEmit` → PASS / sem erros"
+    },
+    {
+      "id": 7,
+      "subject": "Task 7: Implantação e verificação real (manual)",
+      "status": "pending",
+      "blockedBy": [
+        6
+      ],
+      "description": "**Goal:** Aplicar as migrations na nuvem e conferir o social com duas contas no Opera.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] `npx supabase db push --remote` aplicou as duas migrations.\n- [ ] Com B em perfil público, A segue `@B` em Pessoas e o treino finalizado de B aparece no Feed de A.\n- [ ] A curte e comenta o treino. B vê a curtida e o comentário no próprio treino, pelo Feed de B, e consegue apagar o comentário.\n- [ ] B liga \"Perfil privado\", e uma terceira conta (ou A, depois de deixar de seguir) precisa de aprovação. B aceita e o treino passa a aparecer para quem pediu.\n- [ ] Deixar de seguir tira os treinos da pessoa do Feed.\n\n**Verify:** Manual. Registrar o resultado nas notas, na seção \"Resultado da verificação do Plano 8\"."
+    }
+  ]
+}

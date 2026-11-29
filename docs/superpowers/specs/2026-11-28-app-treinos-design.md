@@ -220,6 +220,8 @@ Os dados do próprio usuário continuam offline-first (§4, §9). Dados de **out
 - **Progresso:** na aba Trainer, cada aluno abre uma área com as rotinas, o histórico e os exercícios treinados. Os dados são lidos online ao abrir (uma cópia em memória) e mostrados pelas telas existentes em modo somente leitura, nas unidades do treinador.
 
 ### Plano 8 — Social
-- Perfil público ou privado; seguir (com aprovação, se privado); aba Feed com os treinos de quem se segue, carregada online.
-- Curtidas e comentários em treinos. O autor do comentário e o dono do treino podem apagar um comentário.
+- Perfil público ou privado (padrão: público), alterado online na tela **Pessoas**. Seguir pelo `@usuário`: perfil público aceita na hora; privado gera um pedido que o dono aceita ou recusa. Tornar o perfil público aceita os pedidos pendentes. Quem segue pode deixar de seguir, e o dono pode remover um seguidor.
+- Só quem segue (vínculo aceito) vê os treinos finalizados de alguém; "público" apenas dispensa a aprovação.
+- Aba **Feed** com os treinos finalizados de quem se segue e os próprios, do mais recente ao mais antigo, carregada online em páginas. Cada cartão mostra autor, data, duração, volume, séries, exercícios, curtidas e comentários; tocar abre o treino.
+- Curtidas e comentários em treinos (até 500 caracteres), feitos e lidos por funções do servidor que conferem se o usuário pode ver o treino. O autor do comentário e o dono do treino podem apagar um comentário.
 - Fora do escopo: notificações push.

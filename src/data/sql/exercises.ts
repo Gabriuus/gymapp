@@ -10,6 +10,8 @@ const COLUMNS = 'id, user_id, name, tracking_type, primary_muscle, secondary_mus
 
 export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, now: () => Date): ExerciseRepo {
   const visible = '(user_id IS NULL OR user_id = ?)';
+  const isAdmin = async () =>
+    (await db.getOptional<{ role: string | null }>('SELECT role FROM profiles WHERE id = ?', [userId]))?.role === 'admin';
 
   return {
     async list(filter: ExerciseFilter = {}) {
@@ -37,10 +39,12 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
       return row ? toExercise(row) : null;
     },
 
-    async create(input: NewExercise) {
+    async create(input: NewExercise, opts: { catalog?: boolean } = {}) {
+      if (opts.catalog && !(await isAdmin())) throw new Error('Apenas o admin cria exercícios do catálogo');
+      const owner = opts.catalog ? null : userId;
       const exercise: Exercise = {
         id: newId(),
-        userId,
+        userId: owner,
         name: input.name,
         trackingType: input.trackingType,
         primaryMuscle: input.primaryMuscle,
@@ -50,7 +54,7 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
       };
       await db.execute(
         `INSERT INTO exercises (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [exercise.id, userId, exercise.name, exercise.trackingType, exercise.primaryMuscle, JSON.stringify(exercise.secondaryMuscles), exercise.equipment, null],
+        [exercise.id, owner, exercise.name, exercise.trackingType, exercise.primaryMuscle, JSON.stringify(exercise.secondaryMuscles), exercise.equipment, null],
       );
       return exercise;
     },
@@ -58,7 +62,7 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
     async update(id, patch: ExercisePatch) {
       const row = await db.getOptional<ExerciseRow>(`SELECT ${COLUMNS} FROM exercises WHERE id = ? AND ${visible}`, [id, userId]);
       if (!row) throw notFound('Exercício', id);
-      if (row.user_id === null) throw new Error('Exercícios do catálogo não podem ser editados');
+      if (row.user_id === null && !(await isAdmin())) throw new Error('Exercícios do catálogo não podem ser editados');
       const name = patch.name === undefined ? undefined : patch.name.trim();
       if (name === '') throw new Error('Nome do exercício não pode ficar vazio');
       const sets: string[] = [];
@@ -73,7 +77,7 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
       if (patch.secondaryMuscles !== undefined) put('secondary_muscles', JSON.stringify(patch.secondaryMuscles));
       if (patch.equipment !== undefined) put('equipment', patch.equipment);
       if (sets.length === 0) return;
-      await db.execute(`UPDATE exercises SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`, [...params, id, userId]);
+      await db.execute(`UPDATE exercises SET ${sets.join(', ')} WHERE id = ? AND (user_id = ? OR user_id IS NULL)`, [...params, id, userId]);
     },
 
     async archive(id) {

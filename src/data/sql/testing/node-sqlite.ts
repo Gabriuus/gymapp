@@ -115,3 +115,8 @@ export async function seedExercises(db: SqlDb, exercises: Exercise[]): Promise<v
     );
   }
 }
+
+/** Define o papel do usuário como se tivesse vindo do sync (o app nunca escreve `role`). */
+export async function seedRole(db: SqlDb, userId: string, role: 'user' | 'admin'): Promise<void> {
+  await db.execute('INSERT INTO profiles (id, role) VALUES (?, ?)', [userId, role]);
+}

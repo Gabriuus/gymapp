@@ -1,6 +1,6 @@
 import { newId } from '@/domain/id';
 import type { Exercise } from '@/domain/types';
-import type { Repos } from '../repositories/types';
+import type { Repos, UserRole } from '../repositories/types';
 import { memoryExerciseRepo } from './exercises';
 import { memoryProfileRepo } from './profile';
 import { memoryRestTimerRepo } from './rest-timer';
@@ -14,12 +14,14 @@ export interface MemoryReposOptions {
   seedExercises?: Exercise[];
   now?: () => Date;
   newId?: () => string;
+  role?: UserRole;
 }
 
 export function createMemoryRepos(opts: MemoryReposOptions): Repos {
   const listeners = new Set<() => void>();
   const store: MemoryStore = {
     userId: opts.userId,
+    role: opts.role,
     now: opts.now ?? (() => new Date()),
     newId: opts.newId ?? newId,
     exercises: clone(opts.seedExercises ?? []),

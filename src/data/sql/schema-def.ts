@@ -7,7 +7,7 @@ export type ColumnType = 'text' | 'integer' | 'real';
 export type TableDef = Record<string, ColumnType>;
 
 export const TABLES = {
-  profiles: { display_name: 'text', unit_system: 'text', default_rest_seconds: 'integer' },
+  profiles: { display_name: 'text', unit_system: 'text', default_rest_seconds: 'integer', role: 'text' },
   exercises: {
     user_id: 'text', name: 'text', tracking_type: 'text', primary_muscle: 'text',
     secondary_muscles: 'text', equipment: 'text', archived_at: 'text',

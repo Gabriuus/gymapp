@@ -69,12 +69,13 @@ export interface ExerciseRepo {
   /**
    * Cria um exercício do usuário. Só os cinco campos de `NewExercise` são lidos; propriedades
    * extras (ex.: `id`, `userId`) são ignoradas. `id` é gerado, `userId` vem da factory,
-   * `archivedAt` = null.
+   * `archivedAt` = null. `catalog: true` cria no catálogo global (`userId: null`) e exige papel
+   * admin; caso contrário, rejeita.
    */
-  create(input: NewExercise): Promise<Exercise>;
+  create(input: NewExercise, opts?: { catalog?: boolean }): Promise<Exercise>;
   /**
-   * Edita um exercício do usuário (o Plano 6 estende ao admin no catálogo). Nome é aparado e não pode
-   * ficar vazio. Rejeita catálogo global, outro usuário ou id desconhecido.
+   * Edita um exercício do usuário (o admin também edita exercícios do catálogo global). Nome é aparado e não pode
+   * ficar vazio. Rejeita catálogo global (exceto admin), outro usuário ou id desconhecido.
    */
   update(id: string, patch: ExercisePatch): Promise<void>;
   /** Só exercícios do usuário. Rejeita para o catálogo global, outro usuário ou id desconhecido. */
@@ -166,6 +167,8 @@ export interface StatsRepo {
   lastExerciseNote(exerciseId: string, opts?: { excludeWorkoutId?: string }): Promise<string | null>;
 }
 
+export type UserRole = 'user' | 'admin';
+
 export interface Profile {
   displayName: string;
   unitSystem: UnitSystem;
@@ -183,6 +186,8 @@ export interface ProfileRepo {
    * Rejeita `defaultRestSeconds` fora de 0–3600 ou não inteiro, e `unitSystem` desconhecido.
    */
   update(patch: Partial<Profile>): Promise<void>;
+  /** Papel do usuário, vindo do perfil sincronizado (`'user'` sem linha). Só o servidor o altera. */
+  role(): Promise<UserRole>;
 }
 
 /** Descanso em andamento NESTE aparelho (tabela local-only, nunca sincronizada; spec §8). */
@@ -218,4 +223,4 @@ export interface Repos {
   subscribe(listener: () => void): () => void;
 }
 
-export type ReposFactory = (opts: { userId: string; seedExercises: Exercise[] }) => Promise<Repos>;
+export type ReposFactory = (opts: { userId: string; seedExercises: Exercise[]; role?: UserRole }) => Promise<Repos>;

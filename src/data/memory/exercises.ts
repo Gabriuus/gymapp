@@ -27,10 +27,11 @@ export function memoryExerciseRepo(store: MemoryStore): ExerciseRepo {
       return found ? clone(found) : null;
     },
 
-    async create(input: NewExercise) {
+    async create(input: NewExercise, opts: { catalog?: boolean } = {}) {
+      if (opts.catalog && store.role !== 'admin') throw new Error('Apenas o admin cria exercícios do catálogo');
       const exercise: Exercise = {
         id: store.newId(),
-        userId: store.userId,
+        userId: opts.catalog ? null : store.userId,
         name: input.name,
         trackingType: input.trackingType,
         primaryMuscle: input.primaryMuscle,
@@ -46,7 +47,7 @@ export function memoryExerciseRepo(store: MemoryStore): ExerciseRepo {
     async update(id, patch: ExercisePatch) {
       const found = store.exercises.find((e) => e.id === id && visible(e));
       if (!found) throw notFound('Exercício', id);
-      if (found.userId === null) throw new Error('Exercícios do catálogo não podem ser editados');
+      if (found.userId === null && store.role !== 'admin') throw new Error('Exercícios do catálogo não podem ser editados');
       const name = patch.name === undefined ? undefined : patch.name.trim();
       if (name === '') throw new Error('Nome do exercício não pode ficar vazio');
       if (name !== undefined) found.name = name;

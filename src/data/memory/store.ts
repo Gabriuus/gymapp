@@ -1,4 +1,4 @@
-import type { Profile, RestTimerState } from '../repositories/types';
+import type { Profile, RestTimerState, UserRole } from '../repositories/types';
 import type { Exercise, RoutineDetail, WorkoutDetail } from '@/domain/types';
 
 export interface MemoryStore {
@@ -10,6 +10,8 @@ export interface MemoryStore {
   workouts: WorkoutDetail[];
   /** Ausente até a primeira atualização; `get` devolve `DEFAULT_PROFILE` nesse caso. */
   profile?: Profile;
+  /** Papel sincronizado do servidor (ausente = `user`). */
+  role?: UserRole;
   /** Descanso em andamento (ausente = nenhum). */
   restTimer?: RestTimerState;
   /** Avisa os assinantes de `Repos.subscribe`. Chamar após cada mutação bem-sucedida. */

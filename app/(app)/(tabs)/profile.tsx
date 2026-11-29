@@ -4,6 +4,7 @@ import { useData } from '@/data/DataProvider';
 import { useSession } from '@/services/SessionProvider';
 import { colors, radii, spacing } from '@/ui/theme';
 import { diagnoseSync } from '@/data/powersync/diagnose';
+import { PreferencesCard } from '@/features/profile/PreferencesCard';
 
 const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'Offline' } as const;
 
@@ -98,7 +99,10 @@ export default function ProfileTab() {
         placeholder="Seu nome"
         placeholderTextColor={colors.textFaint}
       />
-      {message && <Text style={styles.muted}>{message}</Text>}
+      <View style={styles.spaced}>
+        <PreferencesCard />
+      </View>
+      {message &&<Text style={styles.muted}>{message}</Text>}
       {pendingCount === null ? (
         <Pressable style={[styles.signOut, busy && styles.disabled]} disabled={busy} onPress={() => void leave(false)}>
           <Text style={styles.signOutText}>Sair</Text>

@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Dependências, ids do app, contexto de dados injetável e `useLiveQuery`",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Instalar as dependências do plano, gerar ids com `expo-crypto` no app, separar o contexto de dados do PowerSync para que os testes injetem repositórios em memória, e criar o hook `useLiveQuery` com testes.\n\n**Files:**\n- Modify: `package.json` (dependências e `jest.setupFiles`), `package-lock.json`, `app.json` (plugin `expo-notifications`, acrescentado pelo `npx expo install`), `src/data/DataProvider.tsx`, `src/data/powersync/synced-data.ts`\n- Create: `src/testing/jest-setup.ts`, `src/services/ids.ts`, `src/data/DataContext.tsx`, `src/testing/render.tsx`, `src/data/useLiveQuery.ts`\n- Test: `src/services/__tests__/ids.test.ts`, `src/data/powersync/__tests__/synced-data-ids.test.ts`, `src/data/__tests__/useLiveQuery.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] `expo-crypto`, `expo-notifications`, `@expo-google-fonts/inter`, `@expo/vector-icons` e `@testing-library/react-native` (dev) estão no `package.json`, instalados com `npx expo install`; `app.json` tem `\"expo-notifications\"` em `plugins`.\n- [ ] `appNewId()` delega a `randomUUID` do `expo-crypto`; `openSyncedData` cria os repositórios com esse gerador (injetável em `SyncedDataDeps.newId`).\n- [ ] `DataContext.tsx` não importa nada de PowerSync em runtime; `useData()` fora do provider lança `useData fora de DataProvider`.\n- [ ] `useLiveQuery` carrega, recarrega após mutação, descarta respostas fora de ordem, expõe erro mantendo o último dado, refaz quando `deps` muda e cancela a assinatura ao desmontar.\n- [ ] Todos os testes anteriores continuam passando.\n\n**Verify:** `npx jest && npx tsc --noEmit` → todos passam, nenhum erro de tipo\n\n```json:metadata\n{\"files\":[\"package.json\",\"package-lock.json\",\"app.json\",\"src/data/DataProvider.tsx\",\"src/data/powersync/synced-data.ts\",\"src/testing/jest-setup.ts\",\"src/services/ids.ts\",\"src/data/DataContext.tsx\",\"src/testing/render.tsx\",\"src/data/useLiveQuery.ts\",\"src/services/__tests__/ids.test.ts\",\"src/data/powersync/__tests__/synced-data-ids.test.ts\",\"src/data/__tests__/useLiveQuery.test.tsx\"],\"verifyCommand\":\"`npx jest && npx tsc --noEmit` → todos passam, nenhum erro de tipo\",\"acceptanceCriteria\":[\"`expo-crypto`, `expo-notifications`, `@expo-google-fonts/inter`, `@expo/vector-icons` e `@testing-library/react-native` (dev) estão no `package.json`, instalados com `npx expo install`; `app.json` tem `\\\"expo-notifications\\\"` em `plugins`.\",\"`appNewId()` delega a `randomUUID` do `expo-crypto`; `openSyncedData` cria os repositórios com esse gerador (injetável em `SyncedDataDeps.newId`).\",\"`DataContext.tsx` não importa nada de PowerSync em runtime; `useData()` fora do provider lança `useData fora de DataProvider`.\",\"`useLiveQuery` carrega, recarrega após mutação, descarta respostas fora de ordem, expõe erro mantendo o último dado, refaz quando `deps` muda e cancela a assinatura ao desmontar.\",\"Todos os testes anteriores continuam passando.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Tabela local-only `active_session` e `RestTimerRepo`",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Campos de série — entrada com vírgula, unidades, rótulos e tipos",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: Kit de UI e tipografia (Dark atlético)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Casca do app — Inter, grupo `(app)` com o `DataProvider` e ícones das abas",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Seletor de exercícios",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         3
@@ -57,7 +57,7 @@
     {
       "id": 6,
       "subject": "Task 6: Superséries e rascunho de rotina (reducer puro)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -66,7 +66,7 @@
     {
       "id": 7,
       "subject": "Task 7: Editor de rotina (criar, editar, excluir)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4,
         5,
@@ -77,7 +77,7 @@
     {
       "id": 8,
       "subject": "Task 8: Lógica pura do Treino Ativo",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2,
         6
@@ -87,7 +87,7 @@
     {
       "id": 9,
       "subject": "Task 9: Notificador do descanso (nativo, web e fake)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         4
@@ -97,7 +97,7 @@
     {
       "id": 10,
       "subject": "Task 10: Iniciar treino, snapshot dos alvos e hook `useActiveWorkout`",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1,
         8,
@@ -108,7 +108,7 @@
     {
       "id": 11,
       "subject": "Task 11: Resumo do treino com recordes",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         3,
@@ -119,7 +119,7 @@
     {
       "id": 12,
       "subject": "Task 12: Tela Treino Ativo e barra de descanso",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5,
         7,
@@ -131,7 +131,7 @@
     {
       "id": 13,
       "subject": "Task 13: Aba Treino",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         7,
         10,
@@ -149,5 +149,5 @@
       "description": "**Goal:** Provar no navegador, contra o Supabase e o PowerSync reais, o fluxo completo da academia: rotina com supersérie, treino com placeholders, descanso com aviso, recuperação após recarregar, resumo com recordes e a linha sincronizada no servidor. Registrar o formato real do timestamp sincronizado.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (nova seção \"Resultado da verificação do Plano 3\")\n\n**Acceptance Criteria:**\n- [ ] Com `npx expo start --web` no **Chrome ou Opera** (não no navegador embutido), logado: as abas têm ícones e a fonte é a Inter.\n- [ ] Criar a rotina \"Teste A\" com Supino reto (barra) e Barra fixa em supersérie, 2 séries no supino com alvo 60 × 10, descanso do supino 1:30. Ela aparece na aba Treino.\n- [ ] Iniciar \"Teste A\": os placeholders mostram o alvo (60 / 10) nas séries sem histórico. ✓ na 1ª série do supino **não** inicia descanso (supersérie); ✓ na barra fixa inicia. Digitar `82,5` no peso e marcar ✓ grava 82,5.\n- [ ] Barra de descanso: −15s e +15s mudam a contagem; Pular fecha. Ao chegar a zero, toca o som; com a permissão do navegador concedida, aparece a notificação \"Descanso terminado\".\n- [ ] Recarregar a página (F5) no meio do treino com descanso correndo: o banner \"Treino em andamento\" aparece na aba Treino, o treino reabre com as séries concluídas e o descanso continua do ponto certo.\n- [ ] Finalizar abre o resumo (duração, volume, séries). Um segundo treino com carga maior no supino mostra \"Maior carga\", \"Maior 1RM estimado\" e \"Maior volume numa série\" no resumo, e o \"Anterior\" da 1ª série mostra os valores do primeiro treino.\n- [ ] Finalizar sem nenhuma série concluída pergunta se quer descartar; iniciar um treino com outro em andamento pergunta \"Retomar\" ou \"Descartar e iniciar novo\".\n- [ ] No Supabase (Table Editor), a linha do treino em `workouts`, as de `workout_exercises` e `workout_sets` existem; nenhuma tabela `active_session` existe no servidor. O formato de `finished_at` visto no app depois do sync foi registrado nas notas.\n- [ ] Android e iOS ficam registrados como pendentes (sem Android SDK nesta máquina; notificação local, vibração e canal só podem ser vistos num build nativo).\n\n**Verify:** As evidências de cada item ficam registradas em `docs/superpowers/plans/notas-para-plano-2.md`, na seção \"Resultado da verificação do Plano 3\".\n\n```json:metadata\n{\"files\":[\"docs/superpowers/plans/notas-para-plano-2.md\"],\"verifyCommand\":\"As evidências de cada item ficam registradas em `docs/superpowers/plans/notas-para-plano-2.md`, na seção \\\"Resultado da verificação do Plano 3\\\".\",\"acceptanceCriteria\":[\"Com `npx expo start --web` no **Chrome ou Opera** (não no navegador embutido), logado: as abas têm ícones e a fonte é a Inter.\",\"Criar a rotina \\\"Teste A\\\" com Supino reto (barra) e Barra fixa em supersérie, 2 séries no supino com alvo 60 × 10, descanso do supino 1:30. Ela aparece na aba Treino.\",\"Iniciar \\\"Teste A\\\": os placeholders mostram o alvo (60 / 10) nas séries sem histórico. ✓ na 1ª série do supino **não** inicia descanso (supersérie); ✓ na barra fixa inicia. Digitar `82,5` no peso e marcar ✓ grava 82,5.\",\"Barra de descanso: −15s e +15s mudam a contagem; Pular fecha. Ao chegar a zero, toca o som; com a permissão do navegador concedida, aparece a notificação \\\"Descanso terminado\\\".\",\"Recarregar a página (F5) no meio do treino com descanso correndo: o banner \\\"Treino em andamento\\\" aparece na aba Treino, o treino reabre com as séries concluídas e o descanso continua do ponto certo.\",\"Finalizar abre o resumo (duração, volume, séries). Um segundo treino com carga maior no supino mostra \\\"Maior carga\\\", \\\"Maior 1RM estimado\\\" e \\\"Maior volume numa série\\\" no resumo, e o \\\"Anterior\\\" da 1ª série mostra os valores do primeiro treino.\",\"Finalizar sem nenhuma série concluída pergunta se quer descartar; iniciar um treino com outro em andamento pergunta \\\"Retomar\\\" ou \\\"Descartar e iniciar novo\\\".\",\"No Supabase (Table Editor), a linha do treino em `workouts`, as de `workout_exercises` e `workout_sets` existem; nenhuma tabela `active_session` existe no servidor. O formato de `finished_at` visto no app depois do sync foi registrado nas notas.\",\"Android e iOS ficam registrados como pendentes (sem Android SDK nesta máquina; notificação local, vibração e canal só podem ser vistos num build nativo).\"],\"userGate\":true,\"tags\":[\"user-gate\"]}\n```"
     }
   ],
-  "lastUpdated": "2026-11-28T22:02:16Z"
+  "lastUpdated": "2026-11-29T01:30:00Z"
 }

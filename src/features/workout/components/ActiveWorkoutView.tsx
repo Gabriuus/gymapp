@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { ExercisePicker } from '@/features/exercises/ExercisePicker';
-import { AppText, Button, ConfirmDialog, EmptyState, ScreenContainer } from '@/ui/components';
+import { useLiveQuery } from '@/data/useLiveQuery';
+import { AppText, Button, Card, ConfirmDialog, EmptyState, ScreenContainer } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 import { useActiveWorkout } from '../useActiveWorkout';
 import { ExerciseCard } from './ExerciseCard';
 import { RestBar } from './RestBar';
+import { SetTypeLegendButton } from './SetTypeLegend';
 import { WorkoutHeader } from './WorkoutHeader';
 
 export interface ActiveWorkoutViewProps {
@@ -30,6 +32,7 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
   // Saindo da tela (depois de descartar ou finalizar): spinner em vez de "não encontrado"/"finalizado".
   const [leaving, setLeaving] = useState(false);
   const finishingRef = useRef(false);
+  const firstTime = useLiveQuery(async (r) => (await r.workouts.listFinished({ limit: 1 })).length === 0, []);
 
   // Enquanto finaliza, o treino pode aparecer como finalizado antes da navegação: mostra o spinner.
   if (state.loading || leaving || (state.finished && finishing)) {
@@ -101,6 +104,12 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
         now={now}
       />
       <ScreenContainer>
+        {firstTime.data ? (
+          <Card>
+            <AppText variant="heading">Dica</AppText>
+            <AppText tone="muted">Toque no ✓ para concluir a série com os valores mostrados. Toque no número da série para marcar aquecimento (A), drop set (D) ou falha (F).</AppText>
+          </Card>
+        ) : null}
         {state.exercises.length === 0 ? (
           <EmptyState icon="barbell-outline" title="Treino vazio" message="Adicione o primeiro exercício para começar." />
         ) : null}
@@ -125,7 +134,7 @@ export function ActiveWorkoutView({ workoutId, onFinished, onDiscarded, onMinimi
         })}
         <Button label="Adicionar exercício" icon="add" variant="secondary" onPress={() => setPickerOpen(true)} fullWidth />
         <Button label="Descartar treino" icon="trash-outline" variant="ghost" onPress={() => setDialog('discard')} fullWidth />
-        <AppText variant="label" tone="faint" center>Toque no número da série para mudar o tipo; segure para remover.</AppText>
+        <SetTypeLegendButton />
       </ScreenContainer>
       {state.rest ? (
         <RestBar

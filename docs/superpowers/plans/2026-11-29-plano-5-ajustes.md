@@ -100,7 +100,7 @@ describe('legenda dos tipos de série', () => {
     expect(screen.queryByText('Aquecimento')).toBeNull();
     await fireEvent.press(screen.getByLabelText('O que significam A, D e F?'));
     expect(screen.getByText('Aquecimento')).toBeTruthy();
-    expect(screen.getByText(/não conta para volume nem recordes/)).toBeTruthy();
+    expect(screen.getByText(/Não conta para volume nem recordes/)).toBeTruthy();
     await fireEvent.press(screen.getByText('Entendi'));
     expect(screen.queryByText('Aquecimento')).toBeNull();
   });

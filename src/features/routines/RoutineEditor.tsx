@@ -5,6 +5,7 @@ import { useLiveQuery } from '@/data/useLiveQuery';
 import { byPosition, type Exercise, type RoutineDetail } from '@/domain/types';
 import { ExercisePicker } from '@/features/exercises/ExercisePicker';
 import { appNewId } from '@/services/ids';
+import { SetTypeLegendButton } from '@/features/workout/components/SetTypeLegend';
 import { AppText, Button, ConfirmDialog, EmptyState, ScreenContainer, TextField } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 import { addExercisesAction, nextRoutinePosition, normalizeDraft, routineDraftReducer, validateDraft } from './routine-draft';
@@ -84,6 +85,7 @@ export function RoutineEditor({ initial, isNew, onSaved, onCancel, onDeleted, ne
           value={draft.name}
           onChangeText={(name) => dispatch({ type: 'rename', name })}
         />
+        <SetTypeLegendButton />
         {error ? <AppText tone="danger">{error}</AppText> : null}
         {exercises.length === 0 ? (
           <EmptyState icon="barbell-outline" title="Sem exercícios" message="Adicione os exercícios desta rotina." />

@@ -12,6 +12,7 @@ export default function EditRoutineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const routine = useLiveQuery((r) => r.routines.get(id), [id]);
+  const coach = useLiveQuery((r) => r.routines.coachOf(id), [id]).data;
   // O editor trabalha sobre um rascunho: congela a primeira leitura (mudanças vindas do sync
   // durante a edição não sobrescrevem o que o usuário está digitando).
   const [initial, setInitial] = useState<RoutineDetail | null>(null);
@@ -22,7 +23,9 @@ export default function EditRoutineScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-      {initial ? (
+      {coach ? (
+        <EmptyState icon="lock-closed-outline" title="Rotina do treinador" message="Só o treinador edita esta rotina." actionLabel="Voltar" onAction={close} />
+      ) : initial && coach === null ? (
         <RoutineEditor key={initial.id} initial={initial} isNew={false} onSaved={close} onCancel={close} onDeleted={close} />
       ) : routine.data === null ? (
         <EmptyState icon="alert-circle-outline" title="Rotina não encontrada" message="Ela pode ter sido excluída." actionLabel="Voltar" onAction={close} />

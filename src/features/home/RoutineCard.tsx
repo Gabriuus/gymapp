@@ -6,6 +6,8 @@ export interface RoutineSummary {
   id: string;
   name: string;
   exerciseNames: string[];
+  /** Rotina vinculada: o treinador edita; o aluno só usa. */
+  coached: boolean;
 }
 
 export function RoutineCard({ routine, onStart, onEdit, disabled }: { routine: RoutineSummary; onStart: () => void; onEdit: () => void; disabled: boolean }) {
@@ -18,7 +20,11 @@ export function RoutineCard({ routine, onStart, onEdit, disabled }: { routine: R
             {routine.exerciseNames.length > 0 ? routine.exerciseNames.join(', ') : 'Sem exercícios'}
           </AppText>
         </View>
-        <IconButton icon="create-outline" accessibilityLabel={`Editar ${routine.name}`} onPress={onEdit} color={colors.text} />
+        {routine.coached ? (
+          <AppText variant="label" tone="primary">Do treinador</AppText>
+        ) : (
+          <IconButton icon="create-outline" accessibilityLabel={`Editar ${routine.name}`} onPress={onEdit} color={colors.text} />
+        )}
       </View>
       <Button label="Iniciar rotina" icon="play" accessibilityLabel={`Iniciar ${routine.name}`} onPress={onStart} disabled={disabled} fullWidth />
     </Card>

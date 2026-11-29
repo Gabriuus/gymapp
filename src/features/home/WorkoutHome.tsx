@@ -36,6 +36,8 @@ export async function loadHome(repos: Repos): Promise<HomeData> {
   ]);
   const names = new Map(catalog.map((e) => [e.id, e.name]));
   const details = await Promise.all(routines.map((r) => repos.routines.get(r.id)));
+  const coaches = await Promise.all(routines.map((r) => repos.routines.coachOf(r.id)));
+  const coachedIds = new Set(routines.filter((_, i) => coaches[i] !== null).map((r) => r.id));
   return {
     active,
     // Spec §5: o mais recente vai para o banner; os outros (de outros aparelhos) ficam listados.
@@ -45,6 +47,7 @@ export async function loadHome(repos: Repos): Promise<HomeData> {
       .map((d) => ({
         id: d.id,
         name: d.name,
+        coached: coachedIds.has(d.id),
         exerciseNames: [...d.exercises].sort(byPosition).map((e) => names.get(e.exerciseId) ?? 'Exercício'),
       })),
   };

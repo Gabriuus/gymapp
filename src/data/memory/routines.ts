@@ -23,7 +23,12 @@ export function memoryRoutineRepo(store: MemoryStore): RoutineRepo {
 
     async delete(id) {
       store.routines = store.routines.filter((r) => r.id !== id);
+      delete store.routineCoaches[id];
       store.changed();
+    },
+
+    async coachOf(id) {
+      return store.routineCoaches[id] ?? null;
     },
   };
 }

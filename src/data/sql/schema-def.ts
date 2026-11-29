@@ -7,12 +7,12 @@ export type ColumnType = 'text' | 'integer' | 'real';
 export type TableDef = Record<string, ColumnType>;
 
 export const TABLES = {
-  profiles: { display_name: 'text', unit_system: 'text', default_rest_seconds: 'integer', role: 'text' },
+  profiles: { display_name: 'text', unit_system: 'text', default_rest_seconds: 'integer', role: 'text', username: 'text' },
   exercises: {
     user_id: 'text', name: 'text', tracking_type: 'text', primary_muscle: 'text',
     secondary_muscles: 'text', equipment: 'text', archived_at: 'text',
   },
-  routines: { user_id: 'text', name: 'text', notes: 'text', position: 'integer' },
+  routines: { user_id: 'text', name: 'text', notes: 'text', position: 'integer', coach_id: 'text' },
   routine_exercises: {
     user_id: 'text', routine_id: 'text', exercise_id: 'text', position: 'integer',
     superset_group: 'integer', rest_seconds: 'integer', notes: 'text',

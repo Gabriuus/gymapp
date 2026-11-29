@@ -12,6 +12,10 @@ export interface MemoryStore {
   profile?: Profile;
   /** Papel sincronizado do servidor (ausente = `user`). */
   role?: UserRole;
+  /** `@usuário` sincronizado (ausente = null). */
+  username?: string;
+  /** routineId → coachId das rotinas vinculadas (vêm do sync; o app nunca as cria). */
+  routineCoaches: Record<string, string>;
   /** Descanso em andamento (ausente = nenhum). */
   restTimer?: RestTimerState;
   /** Avisa os assinantes de `Repos.subscribe`. Chamar após cada mutação bem-sucedida. */

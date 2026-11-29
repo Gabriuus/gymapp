@@ -31,7 +31,7 @@ describe('schema-def x migration do Supabase', () => {
   const server = serverColumns(sql);
 
   it('o parser encontra as tabelas e ignora constraints', () => {
-    expect(server.get('routines')).toEqual(new Set(['id', 'user_id', 'name', 'notes', 'position', 'created_at', 'updated_at']));
+    expect(server.get('routines')).toEqual(new Set(['id', 'user_id', 'name', 'notes', 'position', 'created_at', 'updated_at', 'coach_id']));
   });
 
   it.each(Object.keys(TABLES))('toda coluna local de %s existe no servidor', (table) => {

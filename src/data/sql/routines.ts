@@ -121,5 +121,10 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
         await tx.execute('DELETE FROM routines WHERE id = ? AND user_id = ?', [id, userId]);
       });
     },
+
+    async coachOf(id) {
+      const row = await db.getOptional<{ coach_id: string | null }>('SELECT coach_id FROM routines WHERE id = ? AND user_id = ?', [id, userId]);
+      return row?.coach_id ?? null;
+    },
   };
 }

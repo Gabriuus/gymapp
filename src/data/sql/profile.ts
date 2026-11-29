@@ -55,6 +55,10 @@ export function sqlProfileRepo(db: SqlDb, userId: string): ProfileRepo {
         );
       });
     },
+    async username() {
+      const row = await db.getOptional<{ username: string | null }>('SELECT username FROM profiles WHERE id = ?', [userId]);
+      return row?.username ?? null;
+    },
     async role() {
       const row = await db.getOptional<{ role: string | null }>('SELECT role FROM profiles WHERE id = ?', [userId]);
       return row?.role === 'admin' ? 'admin' : 'user';

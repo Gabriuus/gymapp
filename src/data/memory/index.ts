@@ -1,6 +1,6 @@
 import { newId } from '@/domain/id';
-import type { Exercise } from '@/domain/types';
-import type { Repos, UserRole } from '../repositories/types';
+import type { Exercise, RoutineDetail, WorkoutDetail } from '@/domain/types';
+import type { Profile, Repos, UserRole } from '../repositories/types';
 import { memoryExerciseRepo } from './exercises';
 import { memoryProfileRepo } from './profile';
 import { memoryRestTimerRepo } from './rest-timer';
@@ -15,6 +15,12 @@ export interface MemoryReposOptions {
   now?: () => Date;
   newId?: () => string;
   role?: UserRole;
+  username?: string;
+  /** Cópia inicial (área do aluno, testes). */
+  seedRoutines?: RoutineDetail[];
+  seedWorkouts?: WorkoutDetail[];
+  routineCoaches?: Record<string, string>;
+  profile?: Profile;
 }
 
 export function createMemoryRepos(opts: MemoryReposOptions): Repos {
@@ -25,8 +31,11 @@ export function createMemoryRepos(opts: MemoryReposOptions): Repos {
     now: opts.now ?? (() => new Date()),
     newId: opts.newId ?? newId,
     exercises: clone(opts.seedExercises ?? []),
-    routines: [],
-    workouts: [],
+    routines: clone(opts.seedRoutines ?? []),
+    workouts: clone(opts.seedWorkouts ?? []),
+    username: opts.username,
+    routineCoaches: { ...(opts.routineCoaches ?? {}) },
+    profile: opts.profile ? clone(opts.profile) : undefined,
     changed: () => {
       for (const listener of [...listeners]) listener();
     },

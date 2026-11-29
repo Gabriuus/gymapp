@@ -93,6 +93,8 @@ export interface RoutineRepo {
   save(detail: RoutineDetail): Promise<void>;
   /** Apaga a rotina com exercícios e séries. Idempotente. */
   delete(id: string): Promise<void>;
+  /** Id do treinador se a rotina é vinculada (criada por ele); `null` se é própria ou desconhecida. */
+  coachOf(id: string): Promise<string | null>;
 }
 
 export interface StartWorkoutInput {
@@ -188,6 +190,8 @@ export interface ProfileRepo {
   update(patch: Partial<Profile>): Promise<void>;
   /** Papel do usuário, vindo do perfil sincronizado (`'user'` sem linha). Só o servidor o altera. */
   role(): Promise<UserRole>;
+  /** `@usuário` sincronizado (sem o `@`), ou `null`. Gravado online por `OnlineApi.setUsername`. */
+  username(): Promise<string | null>;
 }
 
 /** Descanso em andamento NESTE aparelho (tabela local-only, nunca sincronizada; spec §8). */
@@ -223,4 +227,11 @@ export interface Repos {
   subscribe(listener: () => void): () => void;
 }
 
-export type ReposFactory = (opts: { userId: string; seedExercises: Exercise[]; role?: UserRole }) => Promise<Repos>;
+export type ReposFactory = (opts: {
+  userId: string;
+  seedExercises: Exercise[];
+  role?: UserRole;
+  username?: string;
+  /** Rotinas vinculadas que chegam pelo sync (o app nunca escreve `coach_id`). */
+  coachedRoutines?: { detail: RoutineDetail; coachId: string }[];
+}) => Promise<Repos>;

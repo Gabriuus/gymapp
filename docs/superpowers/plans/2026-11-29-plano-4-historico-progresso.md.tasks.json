@@ -79,7 +79,7 @@
     {
       "id": 9,
       "subject": "Task 9: Verificação real na web (manual)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0,
         1,
@@ -94,5 +94,5 @@
       "description": "**Goal:** Confirmar no Chrome ou no Opera, com dados reais sincronizados, o histórico, os exercícios, o gráfico e as preferências.\n\n**Files:**\n- Modify: `docs/superpowers/plans/notas-para-plano-2.md` (registrar o resultado)\n\n**Acceptance Criteria:**\n- [ ] **Histórico:** lista os treinos agrupados por mês. O detalhe mostra as séries e os recordes.\n- [ ] **Edição no detalhe:** editar um valor e o nome persiste depois de recarregar a página.\n- [ ] **Salvar como rotina:** abre o editor da nova rotina.\n- [ ] **Excluir treino:** remove o treino da lista.\n- [ ] **Exercícios:** busca e filtro funcionam. Criar um exercício personalizado abre o detalhe dele. Esse exercício aparece no seletor do treino.\n- [ ] **Detalhe do exercício (Supino ou outro já treinado):** gráfico com 2 ou mais pontos, troca de métrica, recordes e últimas sessões.\n- [ ] **Perfil:** trocar para lb faz o treino ativo, o histórico e o gráfico mostrarem lb. Voltar para kg restaura. O descanso padrão novo vale no próximo ✓ de um exercício sem descanso próprio.\n- [ ] **Formato de `finished_at`:** registrar como aparece no Supabase Table Editor.\n\n**Verify:** Manual. As evidências ficam na seção \"Resultado da verificação do Plano 4\" das notas.\n\n```json:metadata\n{\"files\": [\"docs/superpowers/plans/notas-para-plano-2.md\"], \"verifyCommand\": \"Manual. As evidências ficam na seção \\\"Resultado da verificação do Plano 4\\\" das notas.\", \"acceptanceCriteria\": [\"**Histórico:** lista os treinos agrupados por mês. O detalhe mostra as séries e os recordes.\", \"**Edição no detalhe:** editar um valor e o nome persiste depois de recarregar a página.\", \"**Salvar como rotina:** abre o editor da nova rotina.\", \"**Excluir treino:** remove o treino da lista.\", \"**Exercícios:** busca e filtro funcionam. Criar um exercício personalizado abre o detalhe dele. Esse exercício aparece no seletor do treino.\", \"**Detalhe do exercício (Supino ou outro já treinado):** gráfico com 2 ou mais pontos, troca de métrica, recordes e últimas sessões.\", \"**Perfil:** trocar para lb faz o treino ativo, o histórico e o gráfico mostrarem lb. Voltar para kg restaura. O descanso padrão novo vale no próximo ✓ de um exercício sem descanso próprio.\", \"**Formato de `finished_at`:** registrar como aparece no Supabase Table Editor.\"], \"userGate\": true, \"tags\": [\"user-gate\"]}\n```"
     }
   ],
-  "lastUpdated": "2026-11-29T04:00:00Z"
+  "lastUpdated": "2026-11-29T04:30:00Z"
 }

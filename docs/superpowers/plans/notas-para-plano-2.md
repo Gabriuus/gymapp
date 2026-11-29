@@ -50,3 +50,8 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Web (Opera): rotina com supersérie, treino com ✓ e placeholders, descanso (bipe, notificação, ±15s, Pular), recarregar no meio do treino, resumo e recorde no segundo treino, e os dados no Supabase: tudo confirmado pelo usuário.
 - Formato de `finished_at` visto no Supabase: não registrado. Conferir quando o Histórico (Plano 4) ler treinos sincronizados de outro aparelho.
 - Pendente: Android e iOS (sem Android Studio nesta máquina; iOS via EAS Build).
+
+## Resultado da verificação do Plano 4 (Task 9, 2026-11-29)
+- Web (Opera): histórico agrupado por mês, detalhe com edição persistida, salvar como rotina, excluir; exercícios com busca, filtro e personalizado (aparece no seletor); detalhe com gráfico, troca de métrica, recordes e sessões; Perfil kg/lb e descanso padrão aplicados nas telas: tudo confirmado pelo usuário.
+- Formato de `finished_at` no Supabase: ainda não registrado (o adaptador aceita ISO e o formato texto do Postgres em UTC).
+- v1 completa na web. Pendente: Android e iOS.

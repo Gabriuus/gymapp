@@ -60,3 +60,9 @@ Configuração, uma vez:
 3. Supabase → Authentication → URL Configuration: **Site URL** = o endereço publicado.
 
 O subcaminho (`/gymapp`) vem de `EXPO_BASE_URL`, lido em `app.config.js`. Em desenvolvimento a variável não existe e o app fica na raiz. Para testar o build localmente no Git Bash, use `MSYS_NO_PATHCONV=1 EXPO_BASE_URL=/gymapp npx expo export --platform web` (sem `MSYS_NO_PATHCONV`, o Git Bash converte `/gymapp` num caminho do Windows).
+
+### App instalável (PWA)
+- Celular: abra o site e use "Instalar app" (Android/Chrome) ou "Compartilhar → Adicionar à Tela de Início" (iPhone/Safari).
+- O app abre sem internet; a cada deploy o service worker muda de versão e o app se atualiza na próxima abertura com internet.
+- Ícone: `python scripts/make-icons.py` (Pillow) gera todos os tamanhos a partir do desenho em `draw()`.
+- Se algo parecer preso numa versão antiga: no navegador, Configurações do site → Limpar dados, e abra de novo.

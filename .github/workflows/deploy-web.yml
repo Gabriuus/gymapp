@@ -46,6 +46,12 @@ jobs:
       - name: Fallback de rotas
         run: cp dist/index.html dist/404.html && touch dist/.nojekyll
 
+      # PWA (spec §14): versão nova do service worker a cada deploy e lista do que baixar na instalação.
+      - name: Service worker
+        run: |
+          sed -i "s/__BUILD__/${GITHUB_SHA}/" dist/sw.js
+          node scripts/precache.js dist
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

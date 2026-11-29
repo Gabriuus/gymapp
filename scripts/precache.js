@@ -4,9 +4,11 @@ const { readdirSync, statSync, writeFileSync } = require('node:fs');
 const { join, relative, sep } = require('node:path');
 
 const SKIP = new Set(['index.html', '404.html', 'sw.js', 'precache.json', '.nojekyll', 'metadata.json']);
+// O pacote da fonte Inter traz 18 variações (~6 MB); o app usa só estas quatro (app/_layout.tsx).
+const UNUSED_FONT = /@expo-google-fonts\/inter\/(?!400Regular\/|500Medium\/|600SemiBold\/|700Bold\/)/;
 
 function precacheList(files) {
-  return files.filter((f) => !SKIP.has(f) && !f.endsWith('.map')).sort();
+  return files.filter((f) => !SKIP.has(f) && !f.endsWith('.map') && !UNUSED_FONT.test(f)).sort();
 }
 
 function walk(dir) {

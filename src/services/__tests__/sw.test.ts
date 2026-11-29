@@ -26,6 +26,13 @@ describe('service worker', () => {
       'index.html', '404.html', 'sw.js', 'precache.json', '.nojekyll', 'metadata.json',
       '_expo/static/js/web/entry-abc.js', '_expo/static/js/web/entry-abc.js.map',
       '@powersync/worker/WASQLiteDB.umd.js', 'icons/icon-192.png', 'manifest.webmanifest',
-    ])).toEqual(['@powersync/worker/WASQLiteDB.umd.js', '_expo/static/js/web/entry-abc.js', 'icons/icon-192.png', 'manifest.webmanifest']);
+      'assets/node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.abc.ttf',
+      'assets/node_modules/@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.abc.ttf',
+      'assets/node_modules/@expo-google-fonts/inter/900Black/Inter_900Black.abc.ttf',
+    ])).toEqual([
+      '@powersync/worker/WASQLiteDB.umd.js', '_expo/static/js/web/entry-abc.js',
+      'assets/node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.abc.ttf',
+      'icons/icon-192.png', 'manifest.webmanifest',
+    ]);
   });
 });

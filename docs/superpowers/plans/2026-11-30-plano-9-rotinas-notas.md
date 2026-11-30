@@ -24,7 +24,7 @@
 
 - **Onde:** branch `feat/plano-9` (a partir da `main`), em `C:\Users\Gabriel\Desktop\Projetos\gymapp`, com Git Bash.
 - **Verificação:**
-  - `npx tsc --noEmit` e `npx jest` (564 testes passando no início).
+  - `npx tsc --noEmit` e `npx jest` (562 testes passando no início).
   - Banco: `npx supabase start` com o Docker Desktop aberto, depois `npx supabase db reset && npx supabase test db`. Se a imagem do PostgREST não existir, apagar `supabase/.temp/rest-version`.
 - **RNTL v14:** `render` e `fireEvent` são assíncronos (`await render(...)`, `await fireEvent.press(...)`). O RNTL junta espaços repetidos no texto.
 - **Heredoc no Git Bash:** scripts com aspas e crases quebram o heredoc. Prefira escrever arquivos com a ferramenta Write.

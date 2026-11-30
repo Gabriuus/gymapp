@@ -5,7 +5,7 @@ import { createNodeSqliteDb, seedExercises } from '@/data/sql/testing/node-sqlit
 import { BENCH_ID, GLOBAL_EXERCISES, OTHER_USER_ID, PULLUP_ID, USER_ID } from '@/data/repositories/contract/fixtures';
 
 const set = (id: string, position: number): RoutineSet => ({
-  id, position, setType: 'normal', targetWeightKg: 62.5, targetReps: 8, targetDurationS: null, targetDistanceM: null,
+  id, position, setType: 'normal', targetWeightKg: 62.5, targetReps: 8, targetRepsMax: null, targetDurationS: null, targetDistanceM: null,
 });
 
 const base = (): RoutineDetail => ({

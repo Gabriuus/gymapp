@@ -14,7 +14,7 @@ const clock = () => NOW;
 const PLANK = GLOBAL_EXERCISES[2];
 
 const target = (id: string, position: number, weight: number | null, reps: number | null): RoutineSet => ({
-  id, position, setType: 'normal', targetWeightKg: weight, targetReps: reps, targetDurationS: null, targetDistanceM: null,
+  id, position, setType: 'normal', targetWeightKg: weight, targetReps: reps, targetRepsMax: null, targetDurationS: null, targetDistanceM: null,
 });
 
 async function mount(repos: Repos, workoutId: string, notifier: FakeRestNotifier) {

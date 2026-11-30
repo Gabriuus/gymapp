@@ -37,7 +37,7 @@ describe('routineDraftReducer', () => {
     const sets = d.exercises[0].sets;
     expect(sets[0].setType).toBe('warmup');
     expect(sets.map((s) => s.id)).toEqual(['id-2', 'id-3', 'id-4', 'novo']);
-    expect(sets[3]).toEqual({ id: 'novo', position: 3, setType: 'normal', targetWeightKg: 60, targetReps: 10, targetDurationS: null, targetDistanceM: null });
+    expect(sets[3]).toEqual({ id: 'novo', position: 3, setType: 'normal', targetWeightKg: 60, targetReps: 10, targetRepsMax: null, targetDurationS: null, targetDistanceM: null });
   });
 
   it('remove série e renumera', () => {
@@ -74,8 +74,8 @@ describe('normalizeDraft', () => {
       exercises: [
         { id: 'b', exerciseId: 'e2', position: 7, supersetGroup: null, restSeconds: null, notes: '', sets: [] },
         { id: 'a', exerciseId: 'e1', position: 2, supersetGroup: null, restSeconds: null, notes: '', sets: [
-          { id: 's2', position: 9, setType: 'normal', targetWeightKg: null, targetReps: null, targetDurationS: null, targetDistanceM: null },
-          { id: 's1', position: 4, setType: 'normal', targetWeightKg: null, targetReps: null, targetDurationS: null, targetDistanceM: null },
+          { id: 's2', position: 9, setType: 'normal', targetWeightKg: null, targetReps: null, targetRepsMax: null, targetDurationS: null, targetDistanceM: null },
+          { id: 's1', position: 4, setType: 'normal', targetWeightKg: null, targetReps: null, targetRepsMax: null, targetDurationS: null, targetDistanceM: null },
         ] },
       ],
     };

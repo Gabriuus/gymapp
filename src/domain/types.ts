@@ -60,6 +60,8 @@ export interface RoutineSet {
   setType: SetType;
   targetWeightKg: number | null;
   targetReps: number | null;
+  /** Máximo da faixa ("8-12" → targetReps 8, targetRepsMax 12). Null quando o alvo é um número só. */
+  targetRepsMax: number | null;
   targetDurationS: number | null;
   targetDistanceM: number | null;
 }

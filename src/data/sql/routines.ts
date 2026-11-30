@@ -5,7 +5,7 @@ import { placeholders, toRoutineSet, type RoutineExerciseRow, type RoutineRow, t
 import type { SqlDb, SqlExecutor, SqlParam } from './types';
 
 const RE_COLS = 'id, routine_id, exercise_id, position, superset_group, rest_seconds, notes';
-const RS_COLS = 'id, routine_exercise_id, position, set_type, target_weight_kg, target_reps, target_duration_s, target_distance_m';
+const RS_COLS = 'id, routine_exercise_id, position, set_type, target_weight_kg, target_reps, target_reps_max, target_duration_s, target_distance_m';
 
 const readExercises = (ex: SqlExecutor, routineId: string, userId: string) =>
   ex.getAll<RoutineExerciseRow>(`SELECT ${RE_COLS} FROM routine_exercises WHERE routine_id = ? AND user_id = ? ORDER BY position, id`, [routineId, userId]);
@@ -99,7 +99,7 @@ export function sqlRoutineRepo(db: SqlDb, userId: string): RoutineRepo {
           for (const s of e.sets) {
             const setCols: Record<string, SqlParam> = {
               routine_exercise_id: e.id, position: s.position, set_type: s.setType, target_weight_kg: s.targetWeightKg,
-              target_reps: s.targetReps, target_duration_s: s.targetDurationS, target_distance_m: s.targetDistanceM,
+              target_reps: s.targetReps, target_reps_max: s.targetRepsMax, target_duration_s: s.targetDurationS, target_distance_m: s.targetDistanceM,
             };
             const oldSet = oldSetById.get(s.id);
             if (oldSet) await updateChanged(tx, 'routine_sets', s.id, userId, { ...oldSet }, setCols);

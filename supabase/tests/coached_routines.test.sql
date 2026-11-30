@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-1111-4111-8111-111111111111', 'coach@test.local'),
@@ -24,7 +24,7 @@ create or replace function pg_temp.routine_json(p_name text, p_sets int, p_exerc
       'supersetGroup', null, 'restSeconds', 90, 'notes', 'Pausa no peito',
       'sets', (select jsonb_agg(jsonb_build_object(
         'id', '77777777-0000-4000-8000-0000000000' || lpad(g::text, 2, '0'), 'position', g, 'setType', 'normal',
-        'targetWeightKg', 60, 'targetReps', 8, 'targetDurationS', null, 'targetDistanceM', null))
+        'targetWeightKg', 60, 'targetReps', 8, 'targetRepsMax', 12, 'targetDurationS', null, 'targetDistanceM', null))
         from generate_series(1, p_sets) g))));
 $$;
 
@@ -32,6 +32,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-1111-4111-8111-111111111111","role":"authenticated"}';
 select lives_ok($$ select public.coach_save_routine('bbbbbbbb-2222-4222-8222-222222222222', pg_temp.routine_json('Push', 2, (select id from bench))) $$, 'treinador cria rotina no aluno');
 select is((select count(*)::int from public.routine_sets where user_id = 'bbbbbbbb-2222-4222-8222-222222222222'), 2, 'treinador lê as séries do aluno');
+select is((select max(target_reps_max) from public.routine_sets where user_id = 'bbbbbbbb-2222-4222-8222-222222222222'), 12, 'coach_save_routine grava a faixa de repetições');
 select lives_ok($$ select public.coach_save_routine('bbbbbbbb-2222-4222-8222-222222222222', pg_temp.routine_json('Push A', 1, (select id from bench))) $$, 'treinador substitui a rotina');
 select is(
   (select name || ':' || (select count(*) from public.routine_sets where user_id = 'bbbbbbbb-2222-4222-8222-222222222222')

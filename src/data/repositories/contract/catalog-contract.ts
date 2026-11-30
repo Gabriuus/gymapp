@@ -6,8 +6,8 @@ const routine = (id: string, name: string, position: number): RoutineDetail => (
   id, name, notes: '', position,
   exercises: [
     { id: `${id}-e1`, exerciseId: BENCH_ID, position: 0, supersetGroup: null, restSeconds: 120, notes: '', sets: [
-      { id: `${id}-s1`, position: 0, setType: 'warmup', targetWeightKg: 40, targetReps: 10, targetDurationS: null, targetDistanceM: null },
-      { id: `${id}-s2`, position: 1, setType: 'normal', targetWeightKg: 80, targetReps: 8, targetDurationS: null, targetDistanceM: null },
+      { id: `${id}-s1`, position: 0, setType: 'warmup', targetWeightKg: 40, targetReps: 10, targetRepsMax: null, targetDurationS: null, targetDistanceM: null },
+      { id: `${id}-s2`, position: 1, setType: 'normal', targetWeightKg: 80, targetReps: 8, targetRepsMax: 12, targetDurationS: null, targetDistanceM: null },
     ] },
   ],
 });

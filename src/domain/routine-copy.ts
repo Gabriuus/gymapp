@@ -29,7 +29,7 @@ export function routineFromWorkout(w: WorkoutDetail, newId: () => string, positi
         position: j,
         setType: s.setType,
         targetWeightKg: s.weightKg,
-        targetReps: s.reps,
+        targetReps: s.reps, targetRepsMax: null,
         targetDurationS: s.durationS,
         targetDistanceM: s.distanceM,
       })),

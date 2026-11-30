@@ -11,7 +11,7 @@ describe('buildStudentData', () => {
       routineExercises: [{ id: 're1', routine_id: 'r1', exercise_id: 'e1', position: 0, superset_group: null, rest_seconds: 90, notes: 'Pausa' }],
       routineSets: [
         { id: 'rs2', routine_exercise_id: 're1', position: 1, set_type: 'drop', target_weight_kg: 50, target_reps: 10, target_duration_s: null, target_distance_m: null },
-        { id: 'rs1', routine_exercise_id: 're1', position: 0, set_type: 'normal', target_weight_kg: 60.5, target_reps: 8, target_duration_s: null, target_distance_m: null },
+        { id: 'rs1', routine_exercise_id: 're1', position: 0, set_type: 'normal', target_weight_kg: 60.5, target_reps: 8, target_reps_max: 12, target_duration_s: null, target_distance_m: null },
       ],
       workouts: [
         { id: 'w1', routine_id: 'r1', name: 'Push', notes: '', started_at: '2026-11-29T10:00:00+00:00', finished_at: '2026-11-29T11:00:00+00:00' },
@@ -25,7 +25,7 @@ describe('buildStudentData', () => {
     expect(data.routines.map((r) => r.id)).toEqual(['r1', 'r2']);
     expect(data.routineCoaches).toEqual({ r1: 'coach' });
     expect(data.routines[0].exercises[0]).toMatchObject({ id: 're1', exerciseId: 'e1', restSeconds: 90, notes: 'Pausa' });
-    expect(data.routines[0].exercises[0].sets.map((s) => [s.id, s.setType, s.targetWeightKg])).toEqual([['rs1', 'normal', 60.5], ['rs2', 'drop', 50]]);
+    expect(data.routines[0].exercises[0].sets.map((s) => [s.id, s.setType, s.targetWeightKg, s.targetReps, s.targetRepsMax])).toEqual([['rs1', 'normal', 60.5, 8, 12], ['rs2', 'drop', 50, 10, null]]);
     expect(data.workouts).toHaveLength(1);
     expect(data.workouts[0]).toMatchObject({ id: 'w1', routineId: 'r1', startedAt: '2026-11-29T10:00:00.000Z', finishedAt: '2026-11-29T11:00:00.000Z' });
     expect(data.workouts[0].exercises[0].sets[0]).toEqual({

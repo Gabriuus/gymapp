@@ -13,7 +13,7 @@ const BENCH = GLOBAL_EXERCISES[0].name;
 const PLANK = GLOBAL_EXERCISES[2];
 
 const target = (id: string, position: number, weight: number | null, reps: number | null): RoutineSet => ({
-  id, position, setType: 'normal', targetWeightKg: weight, targetReps: reps, targetDurationS: null, targetDistanceM: null,
+  id, position, setType: 'normal', targetWeightKg: weight, targetReps: reps, targetRepsMax: null, targetDurationS: null, targetDistanceM: null,
 });
 
 /** Supino (anterior 80×8 na série 1; alvo 60×10 nas duas; descanso 90s) + prancha sem alvo nem histórico. */

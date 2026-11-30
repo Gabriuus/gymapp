@@ -33,7 +33,7 @@ export function emptyRoutine(id: string): RoutineDetail {
 }
 
 const emptySet = (id: string, position: number): RoutineSet => ({
-  id, position, setType: 'normal', targetWeightKg: null, targetReps: null, targetDurationS: null, targetDistanceM: null,
+  id, position, setType: 'normal', targetWeightKg: null, targetReps: null, targetRepsMax: null, targetDurationS: null, targetDistanceM: null,
 });
 
 /** Ordena exercícios e séries por position, renumera a partir de 0 e normaliza as superséries. */
@@ -96,7 +96,7 @@ export function routineDraftReducer(state: RoutineDetail, action: DraftAction): 
         const position = last ? last.position + 1 : 0;
         const base = emptySet(action.setId, position);
         const copy = last
-          ? { ...base, targetWeightKg: last.targetWeightKg, targetReps: last.targetReps, targetDurationS: last.targetDurationS, targetDistanceM: last.targetDistanceM }
+          ? { ...base, targetWeightKg: last.targetWeightKg, targetReps: last.targetReps, targetRepsMax: last.targetRepsMax, targetDurationS: last.targetDurationS, targetDistanceM: last.targetDistanceM }
           : base;
         return { ...e, sets: [...sets, copy] };
       });

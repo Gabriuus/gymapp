@@ -19,7 +19,7 @@ export const TABLES = {
   },
   routine_sets: {
     user_id: 'text', routine_exercise_id: 'text', position: 'integer', set_type: 'text',
-    target_weight_kg: 'real', target_reps: 'integer', target_duration_s: 'integer', target_distance_m: 'real',
+    target_weight_kg: 'real', target_reps: 'integer', target_reps_max: 'integer', target_duration_s: 'integer', target_distance_m: 'real',
   },
   workouts: {
     user_id: 'text', routine_id: 'text', name: 'text', notes: 'text', started_at: 'text', finished_at: 'text',

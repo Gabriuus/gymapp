@@ -10,11 +10,11 @@ const routine = (reps: number): RoutineDetail => ({
   id: 'r1', name: 'Push', notes: '', position: 0,
   exercises: [
     { id: 're1', exerciseId: BENCH_ID, position: 0, supersetGroup: 1, restSeconds: 120, notes: '', sets: [
-      { id: 'rs1', position: 0, setType: 'warmup', targetWeightKg: 40, targetReps: reps, targetDurationS: null, targetDistanceM: null },
-      { id: 'rs2', position: 1, setType: 'normal', targetWeightKg: 60, targetReps: reps, targetDurationS: null, targetDistanceM: null },
+      { id: 'rs1', position: 0, setType: 'warmup', targetWeightKg: 40, targetReps: reps, targetRepsMax: null, targetDurationS: null, targetDistanceM: null },
+      { id: 'rs2', position: 1, setType: 'normal', targetWeightKg: 60, targetReps: reps, targetRepsMax: null, targetDurationS: null, targetDistanceM: null },
     ] },
     { id: 're2', exerciseId: PULLUP_ID, position: 1, supersetGroup: 1, restSeconds: null, notes: '', sets: [
-      { id: 'rs3', position: 0, setType: 'normal', targetWeightKg: null, targetReps: reps, targetDurationS: null, targetDistanceM: null },
+      { id: 'rs3', position: 0, setType: 'normal', targetWeightKg: null, targetReps: reps, targetRepsMax: null, targetDurationS: null, targetDistanceM: null },
     ] },
   ],
 });

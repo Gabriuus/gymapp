@@ -19,7 +19,7 @@ const workout = (exercises: WorkoutExercise[]): WorkoutDetail => ({
   id: 'w', routineId: 'r', name: 'Push', notes: '', startedAt: '2026-11-28T10:00:00.000Z', finishedAt: null, exercises,
 });
 const target = (id: string, position: number, weight: number | null, reps: number | null): RoutineSet => ({
-  id, position, setType: 'normal', targetWeightKg: weight, targetReps: reps, targetDurationS: null, targetDistanceM: null,
+  id, position, setType: 'normal', targetWeightKg: weight, targetReps: reps, targetRepsMax: null, targetDurationS: null, targetDistanceM: null,
 });
 const done = '2026-11-28T10:01:00.000Z';
 

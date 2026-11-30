@@ -83,6 +83,7 @@ export function buildStudentData(rows: StudentRows): StudentData {
                 setType: (str(s.set_type) || 'normal') as SetType,
                 targetWeightKg: num(s.target_weight_kg),
                 targetReps: num(s.target_reps),
+                targetRepsMax: num(s.target_reps_max),
                 targetDurationS: num(s.target_duration_s),
                 targetDistanceM: num(s.target_distance_m),
               }))

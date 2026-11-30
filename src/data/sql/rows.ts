@@ -14,7 +14,7 @@ export interface RoutineExerciseRow {
 }
 export interface RoutineSetRow {
   id: string; routine_exercise_id: string; position: number; set_type: string;
-  target_weight_kg: number | null; target_reps: number | null; target_duration_s: number | null; target_distance_m: number | null;
+  target_weight_kg: number | null; target_reps: number | null; target_reps_max: number | null; target_duration_s: number | null; target_distance_m: number | null;
 }
 export interface WorkoutRow {
   id: string; routine_id: string | null; name: string | null; notes: string | null; started_at: string; finished_at: string | null;
@@ -64,6 +64,7 @@ export const toRoutineSet = (r: RoutineSetRow): RoutineSet => ({
   setType: r.set_type as SetType,
   targetWeightKg: r.target_weight_kg,
   targetReps: r.target_reps,
+  targetRepsMax: r.target_reps_max,
   targetDurationS: r.target_duration_s,
   targetDistanceM: r.target_distance_m,
 });

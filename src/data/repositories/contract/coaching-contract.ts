@@ -11,7 +11,7 @@ export const coachedRoutine = (id: string, name: string): RoutineDetail => ({
   position: 0,
   exercises: [{
     id: `${id}-e`, exerciseId: BENCH_ID, position: 0, supersetGroup: null, restSeconds: null, notes: 'Pausa no peito',
-    sets: [{ id: `${id}-s`, position: 0, setType: 'normal', targetWeightKg: 60, targetReps: 8, targetDurationS: null, targetDistanceM: null }],
+    sets: [{ id: `${id}-s`, position: 0, setType: 'normal', targetWeightKg: 60, targetReps: 8, targetRepsMax: null, targetDurationS: null, targetDistanceM: null }],
   }],
 });
 

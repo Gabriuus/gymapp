@@ -59,6 +59,12 @@ export function ExerciseCard({
         </View>
       ) : null}
 
+      {vm.exerciseNote ? (
+        <View style={styles.instruction}>
+          <Ionicons name="pin-outline" size={16} color={colors.primary} />
+          <AppText tone="muted" style={styles.instructionText} accessibilityLabel={`Nota fixa de ${vm.name}`}>{vm.exerciseNote}</AppText>
+        </View>
+      ) : null}
       {vm.instruction ? (
         <View style={styles.instruction}>
           <Ionicons name="information-circle-outline" size={16} color={colors.primary} />

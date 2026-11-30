@@ -8,6 +8,7 @@ import type { UnitSystem } from '@/domain/types';
 import { formatDistance, formatDuration, formatNumber, formatWeight } from '@/domain/units';
 import { historyDateLabel } from '@/features/history/history-data';
 import { formatSetValues } from '@/features/workout/set-fields';
+import { ExerciseNoteCard } from './ExerciseNoteCard';
 import { AppText, Button, Card, Chip, ConfirmDialog, EmptyState, IconButton, LineChart, ScreenContainer } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 import { loadExerciseDetail } from './exercise-detail';
@@ -103,6 +104,9 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
         <AppText variant="title">{exercise.name}</AppText>
         <AppText tone="muted">{`${muscleLabel(exercise.primaryMuscle)} · ${equipmentLabel(exercise.equipment)} · ${TRACKING_LABELS[exercise.trackingType]}`}</AppText>
       </View>
+
+      {/* Nota pessoal: some na área do aluno (somente leitura). */}
+      {!readOnly ? <ExerciseNoteCard exerciseId={exerciseId} /> : null}
 
       <Card>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>

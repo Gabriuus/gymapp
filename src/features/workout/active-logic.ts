@@ -72,6 +72,8 @@ export interface ExerciseVM {
   previousNote: string | null;
   /** Instrução da rotina, congelada no início do treino (somente leitura). */
   instruction: string | null;
+  /** Nota fixa do exercício (spec §16.1), pessoal e editada no detalhe do exercício. */
+  exerciseNote: string | null;
   /** Colunas de valores (sem RPE, que é sempre a penúltima coluna). */
   fields: SetField[];
   rows: SetRowVM[];
@@ -91,9 +93,11 @@ export interface BuildInput {
   previousNotes?: Record<string, string | null>;
   /** Por id de exercício do treino. */
   instructions?: Record<string, string>;
+  /** Nota fixa por id de exercício do catálogo (spec §16.1). */
+  exerciseNotes?: Record<string, string>;
 }
 
-export function buildExerciseVMs({ workout, exercisesById, previousSets, targets, previousNotes = {}, instructions = {} }: BuildInput): ExerciseVM[] {
+export function buildExerciseVMs({ workout, exercisesById, previousSets, targets, previousNotes = {}, instructions = {}, exerciseNotes = {} }: BuildInput): ExerciseVM[] {
   const ordered = orderedExercises(workout);
   return ordered.map((we, i) => {
     const exercise = exercisesById.get(we.exerciseId);
@@ -109,6 +113,7 @@ export function buildExerciseVMs({ workout, exercisesById, previousSets, targets
       note: we.notes,
       previousNote: previousNotes[we.exerciseId] ?? null,
       instruction: instructions[we.id] ?? null,
+      exerciseNote: exerciseNotes[we.exerciseId] ?? null,
       fields: visibleFields(trackingType),
       rows: sets.map((set, index) => {
         const target = targets[we.id]?.[index] ?? null;

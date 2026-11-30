@@ -25,6 +25,7 @@ interface ActiveData {
   previousNotes: Record<string, string | null>;
   instructions: Record<string, string>;
   routineNotes: string;
+  exerciseNotes: Record<string, string>;
 }
 
 export interface ActiveWorkoutActions {
@@ -90,8 +91,9 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
   const query = useLiveQuery(async (r): Promise<ActiveData | null> => {
     const workout = await r.workouts.get(workoutId);
     if (!workout) return null;
-    const [profile, rest, targets, instructions, routineNotes] = await Promise.all([
+    const [profile, rest, targets, instructions, routineNotes, exerciseNotes] = await Promise.all([
       r.profile.get(), r.restTimer.get(), loadTargets(r, workout), loadInstructions(r, workout), loadRoutineNotes(r, workout),
+      r.exerciseNotes.all(),
     ]);
     const ids = [...new Set(workout.exercises.map((e) => e.exerciseId))];
     for (const id of ids) {
@@ -110,7 +112,7 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
       previousSets[id] = previousCache.current.get(id) ?? [];
       previousNotes[id] = noteCache.current.get(id) ?? null;
     }
-    return { workout, profile, rest: rest?.workoutId === workoutId ? rest : null, exercisesById, previousSets, targets, previousNotes, instructions, routineNotes };
+    return { workout, profile, rest: rest?.workoutId === workoutId ? rest : null, exercisesById, previousSets, targets, previousNotes, instructions, routineNotes, exerciseNotes };
   }, [workoutId]);
 
   const data = query.data ?? null;

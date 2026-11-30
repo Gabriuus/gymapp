@@ -29,4 +29,15 @@ describe('ExerciseDetailView', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect((await repos.exercises.list()).some((e) => e.id === own.id)).toBe(false);
   });
+
+  it('mostra a nota fixa; some em somente leitura', async () => {
+    const repos = testRepos();
+    await repos.exerciseNotes.set(BENCH_ID, 'banco no furo 3');
+    const view = await renderWithData(<ExerciseDetailView exerciseId={BENCH_ID} onClose={jest.fn()} />, { repos });
+    expect(await screen.findByDisplayValue('banco no furo 3')).toBeTruthy();
+    view.unmount();
+    await renderWithData(<ExerciseDetailView exerciseId={BENCH_ID} onClose={jest.fn()} />, { repos, readOnly: true });
+    expect(await screen.findByText('Supino reto (barra)')).toBeTruthy();
+    expect(screen.queryByLabelText('Minha nota')).toBeNull();
+  });
 });

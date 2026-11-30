@@ -199,4 +199,12 @@ describe('notas no Treino Ativo', () => {
     expect(screen.getByText('Anotações da rotina')).toBeTruthy();
     expect(screen.getByLabelText(/^Reps, série 1/).props.placeholder).toBe('8–12');
   });
+
+  it('mostra a nota fixa do exercício', async () => {
+    const repos = testRepos();
+    await repos.exerciseNotes.set(BENCH_ID, 'banco no furo 3');
+    const w = await repos.workouts.start({ name: 'Livre', routineId: null, exercises: [{ exerciseId: BENCH_ID }] });
+    await renderWithData(<ActiveWorkoutView workoutId={w.id} onMinimize={jest.fn()} onFinished={jest.fn()} onDiscarded={jest.fn()} />, { repos });
+    expect(await screen.findByText('banco no furo 3')).toBeTruthy();
+  });
 });

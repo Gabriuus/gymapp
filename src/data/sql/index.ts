@@ -1,5 +1,6 @@
 import { newId as defaultNewId } from '@/domain/id';
 import type { Repos } from '../repositories/types';
+import { sqlExerciseNoteRepo } from './exercise-notes';
 import { sqlExerciseRepo } from './exercises';
 import { sqlProfileRepo } from './profile';
 import { sqlRestTimerRepo } from './rest-timer';
@@ -20,6 +21,7 @@ export function createSqlRepos(opts: SqlReposOptions): Repos {
   const now = opts.now ?? (() => new Date());
   return {
     exercises: sqlExerciseRepo(opts.db, opts.userId, newId, now),
+    exerciseNotes: sqlExerciseNoteRepo(opts.db, opts.userId),
     routines: sqlRoutineRepo(opts.db, opts.userId),
     workouts: sqlWorkoutRepo(opts.db, opts.userId, newId, now),
     stats: sqlStatsRepo(opts.db, opts.userId),

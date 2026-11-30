@@ -212,7 +212,16 @@ export interface RestTimerRepo {
   clear(): Promise<void>;
 }
 
+/** Nota pessoal fixa por exercício (spec §16.1). Texto vazio apaga. */
+export interface ExerciseNoteRepo {
+  get(exerciseId: string): Promise<string>;
+  set(exerciseId: string, note: string): Promise<void>;
+  /** exerciseId → nota. */
+  all(): Promise<Record<string, string>>;
+}
+
 export interface Repos {
+  exerciseNotes: ExerciseNoteRepo;
   exercises: ExerciseRepo;
   routines: RoutineRepo;
   workouts: WorkoutRepo;

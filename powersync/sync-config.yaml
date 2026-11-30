@@ -17,6 +17,7 @@ streams:
       - SELECT * FROM workouts WHERE user_id = auth.user_id()
       - SELECT * FROM workout_exercises WHERE user_id = auth.user_id()
       - SELECT * FROM workout_sets WHERE user_id = auth.user_id()
+      - SELECT * FROM exercise_notes WHERE user_id = auth.user_id()
 
   global_catalog:
     auto_subscribe: true

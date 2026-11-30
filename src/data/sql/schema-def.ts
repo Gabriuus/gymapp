@@ -32,6 +32,7 @@ export const TABLES = {
     user_id: 'text', workout_exercise_id: 'text', position: 'integer', set_type: 'text',
     weight_kg: 'real', reps: 'integer', duration_s: 'integer', distance_m: 'real', rpe: 'real', completed_at: 'text',
   },
+  exercise_notes: { user_id: 'text', exercise_id: 'text', note: 'text' },
 } as const satisfies Record<string, TableDef>;
 
 export type TableName = keyof typeof TABLES;
@@ -56,4 +57,5 @@ export const INDEXES: Partial<Record<TableName, Record<string, string[]>>> = {
   workouts: { by_user: ['user_id'], by_started: ['started_at'], by_finished: ['finished_at'] },
   workout_exercises: { by_workout: ['workout_id'], by_exercise: ['exercise_id'] },
   workout_sets: { by_workout_exercise: ['workout_exercise_id'] },
+  exercise_notes: { by_user: ['user_id'] },
 };

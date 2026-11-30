@@ -1,6 +1,7 @@
 import { newId } from '@/domain/id';
 import type { Exercise, RoutineDetail, WorkoutDetail } from '@/domain/types';
 import type { Profile, Repos, UserRole } from '../repositories/types';
+import { memoryExerciseNoteRepo } from './exercise-notes';
 import { memoryExerciseRepo } from './exercises';
 import { memoryProfileRepo } from './profile';
 import { memoryRestTimerRepo } from './rest-timer';
@@ -38,12 +39,14 @@ export function createMemoryRepos(opts: MemoryReposOptions): Repos {
     isPrivate: opts.isPrivate,
     routineCoaches: { ...(opts.routineCoaches ?? {}) },
     profile: opts.profile ? clone(opts.profile) : undefined,
+    exerciseNotes: {},
     changed: () => {
       for (const listener of [...listeners]) listener();
     },
   };
   return {
     exercises: memoryExerciseRepo(store),
+    exerciseNotes: memoryExerciseNoteRepo(store),
     routines: memoryRoutineRepo(store),
     workouts: memoryWorkoutRepo(store),
     stats: memoryStatsRepo(store),

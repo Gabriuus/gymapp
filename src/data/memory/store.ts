@@ -18,6 +18,8 @@ export interface MemoryStore {
   isPrivate?: boolean;
   /** routineId → coachId das rotinas vinculadas (vêm do sync; o app nunca as cria). */
   routineCoaches: Record<string, string>;
+  /** exerciseId → nota fixa (spec §16.1). */
+  exerciseNotes: Record<string, string>;
   /** Descanso em andamento (ausente = nenhum). */
   restTimer?: RestTimerState;
   /** Avisa os assinantes de `Repos.subscribe`. Chamar após cada mutação bem-sucedida. */

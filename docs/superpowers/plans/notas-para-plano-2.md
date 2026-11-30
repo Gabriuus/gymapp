@@ -94,3 +94,8 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 ## Resultado da verificação do Plano 10 (Task 5, 2026-11-30)
 - Nuvem: migrations `powersync_grants` (agora no histórico; já tinha sido rodada à mão) e `person_profile` aplicadas com `db push --remote`.
 - Web, com duas contas: nome do autor no Feed e nomes em Pessoas abrem o perfil; números, histórico (abre o detalhe) e rotinas; "Copiar para minhas rotinas" cria a rotina; perfil privado não seguido mostra o aviso e "Seguir": tudo confirmado pelo usuário.
+
+## Resultado da verificação do Plano 11 (Task 5, 2026-11-30)
+- Nuvem: migrations `exercise_images` (coluna, bucket e políticas do Storage) e `catalog_images` (105 dos 110 exercícios) aplicadas com `db push --remote`.
+- Web: imagens do catálogo, envio de foto e Ajuda funcionando, confirmado pelo usuário.
+- Estilo das imagens: o usuário preferia ilustrações 3D com músculos destacados, mas esse estilo costuma vir de bancos comerciais (Gymvisual, ExerciseDB). Decisão: manter as fotos do free-exercise-db, que são de domínio público. Alternativa livre para o futuro: desenhos com músculos destacados (ex.: Everkinetic, Creative Commons, conferir licença e cobertura).

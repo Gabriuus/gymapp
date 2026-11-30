@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Servidor — perfil, histórico e rotinas para seguidores",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** RPCs `person_profile` e `person_feed` e leitura das rotinas por seguidores aceitos, com pgTAP.\n\n**Files:**\n- Create: `supabase/migrations/20261203000000_person_profile.sql`, `supabase/tests/person_profile.test.sql`\n\n**Acceptance Criteria:**\n- [ ] `person_profile(p_user)` devolve uma linha com:\n  - `user_id`, `username`, `display_name`, `is_private`;\n  - `can_view` (a própria pessoa, ou um seguidor aceito);\n  - `follow_status` (`'active'`, `'pending'` ou null, do ponto de vista de quem pergunta);\n  - `workout_count` (treinos finalizados, só quando `can_view`, senão null);\n  - `follower_count` e `following_count` (vínculos ativos).\n  - Usuário inexistente: zero linhas.\n- [ ] `person_feed(p_user, p_before_finished, p_before_id, p_limit)` tem as mesmas colunas e ordem do `feed`, só da pessoa. Devolve vazio quando quem pergunta não pode ver.\n- [ ] Seguidor aceito lê `routines`, `routine_exercises` e `routine_sets` de quem segue. Pedido pendente ou terceiro não lê.\n- [ ] Execução das funções: só `authenticated`.\n- [ ] O pgTAP cobre:\n  - perfil próprio;\n  - seguidor aceito (números e histórico);\n  - pendente (`can_view` falso, `workout_count` null, histórico vazio);\n  - leitura de rotinas por seguidor e não por pendente.\n\n**Verify:** `npx supabase db reset && npx supabase test db` → PASS.\n\n```json:metadata\n{\"files\": [\"supabase/migrations/20261203000000_person_profile.sql\", \"supabase/tests/person_profile.test.sql\"], \"verifyCommand\": \"`npx supabase db reset && npx supabase test db` → PASS.\", \"acceptanceCriteria\": [\"`person_profile(p_user)` devolve uma linha com:\", \"`person_feed(p_user, p_before_finished, p_before_id, p_limit)` tem as mesmas colunas e ordem do `feed`, só da pessoa. Devolve vazio quando quem pergunta não pode ver.\", \"Seguidor aceito lê `routines`, `routine_exercises` e `routine_sets` de quem segue. Pedido pendente ou terceiro não lê.\", \"Execução das funções: só `authenticated`.\", \"O pgTAP cobre:\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: OnlineApi — perfil, histórico e rotinas da pessoa",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Copiar rotina de outra pessoa",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: Tela de perfil da pessoa",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Abrir o perfil a partir do Feed e de Pessoas",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],

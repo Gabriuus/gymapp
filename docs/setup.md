@@ -16,7 +16,7 @@
 ### Supabase
 1. Crie um projeto em https://supabase.com (região mais próxima, ex.: São Paulo).
 2. `npx supabase link --project-ref <ref>` e `npx supabase db push` aplicam as migrations.
-3. Em Authentication → Providers, mantenha **Email** habilitado. Para uso pessoal, desative "Confirm email" se quiser entrar sem confirmar.
+3. Em Authentication → Providers, mantenha **Email** habilitado. Para a confirmação de conta funcionar com pessoas de verdade, configure os emails (seção "Emails" abaixo).
 
 ### PowerSync
 1. Crie uma conta em https://powersync.com e uma instância conectada ao Postgres do Supabase (use a connection string *direct*, não o pooler). A conexão direta do Supabase pode ser só IPv6; se a conexão falhar, siga o guia de integração Supabase do PowerSync em docs.powersync.com.
@@ -50,6 +50,37 @@ where id = (select id from auth.users where email = 'seu-email@exemplo.com');
 
 ### Supabase local não sobe (imagem do PostgREST não encontrada)
 Depois de `supabase link`, o arquivo `supabase/.temp/rest-version` fixa a versão do PostgREST da nuvem, que pode não existir como imagem local. Apague esse arquivo e rode `npx supabase start` de novo.
+
+## Emails: recuperação de senha e confirmação de conta (Brevo)
+
+O app manda um **código** por email (spec §15), que a pessoa digita no app: tanto em "Esqueci minha senha" quanto na confirmação de uma conta nova.
+
+O servidor de email que vem com o Supabase é só para testes. Ele entrega apenas para membros da organização do projeto e manda cerca de 2 emails por hora. Para pessoas de verdade é preciso um SMTP próprio; aqui usamos o **Brevo** (gratuito até 300 emails por dia), com o seu email como remetente.
+
+**No local** não precisa de nada disso: os emails aparecem no Mailpit, em http://127.0.0.1:54324. O `supabase/config.jsonc` já liga a confirmação e usa os templates de `supabase/templates/`.
+
+### Configurar na nuvem (uma vez)
+1. **Brevo**
+   - Crie uma conta em https://www.brevo.com.
+   - Em **Senders, Domains & Dedicated IPs → Senders**, adicione o email que vai aparecer como remetente e confirme pelo link que chega nele.
+2. **Chave SMTP**
+   - Em **SMTP & API → SMTP**, gere uma **SMTP key**.
+   - Anote o **login** mostrado nessa tela; ele é diferente do seu email.
+   - Essa chave é secreta: ela fica só no painel do Supabase, **nunca** no repositório nem no `.env`.
+3. **Supabase → Authentication → Emails → SMTP Settings** → Enable custom SMTP:
+   - Sender email: o remetente validado no Brevo;
+   - Sender name: `Treinos`;
+   - Host: `smtp-relay.brevo.com`;
+   - Port: `587`;
+   - Username: o login SMTP do Brevo;
+   - Password: a SMTP key.
+4. **Supabase → Authentication → Rate Limits**: suba "emails sent per hour" (ex.: 30). Com o SMTP próprio, o limite padrão é baixo.
+5. **Supabase → Authentication → Emails → Templates**
+   - **Confirm signup**: assunto `Seu código de confirmação`, corpo igual a `supabase/templates/confirmation.html`.
+   - **Reset password**: assunto `Seu código para criar uma senha nova`, corpo igual a `supabase/templates/recovery.html`.
+   - Os templates usam `{{ .Token }}` (o código), não links.
+6. **Supabase → Authentication → Sign In / Providers → Email**: ligue **Confirm email**.
+7. **Teste:** use "Esqueci minha senha" no app com a sua conta. O código deve chegar em alguns segundos; se não chegar, confira a pasta de spam e o log em Brevo → Transactional → Logs.
 
 ## Publicar a versão web (GitHub Pages)
 O workflow `.github/workflows/deploy-web.yml` publica a web em `https://<usuario>.github.io/<repo>/` a cada push na `main` (roda os testes antes).

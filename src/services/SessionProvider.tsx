@@ -1,6 +1,8 @@
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { HoldSession } from './auth';
 import { loadLastUser, saveLastUser } from './last-user';
+import { createSessionGate } from './session-gate';
 import { rememberedUser, resolveAuthUser, type LastUser } from './session-state';
 import { supabase } from './supabase';
 
@@ -11,10 +13,16 @@ interface SessionState {
   loading: boolean;
 }
 
-const SessionContext = createContext<SessionState>({ user: null, offline: false, loading: true });
+interface SessionValue extends SessionState {
+  /** Segura as mudanças de sessão até `fn` terminar (troca de senha por código, spec §15). */
+  holdSession: HoldSession;
+}
+
+const SessionContext = createContext<SessionValue>({ user: null, offline: false, loading: true, holdSession: (fn) => fn() });
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ user: null, offline: false, loading: true });
+  const gate = useRef(createSessionGate<SessionState>(setState)).current;
 
   useEffect(() => {
     let active = true;
@@ -29,7 +37,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
       const resolved = resolveAuthUser({ session, isRetryable, lastUser, event });
       if (!active) return;
-      setState({
+      gate.push({
         user: resolved ? { id: resolved.id, email: resolved.email } : null,
         offline: resolved?.offline ?? false,
         loading: false,
@@ -47,7 +55,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       (e) => {
         console.warn('[auth] falha ao ler a sessão', e);
-        if (active) setState({ user: null, offline: false, loading: false });
+        if (active) gate.push({ user: null, offline: false, loading: false });
       },
     );
 
@@ -65,7 +73,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
+  return <SessionContext.Provider value={{ ...state, holdSession: gate.hold }}>{children}</SessionContext.Provider>;
 }
 
 export const useSession = () => useContext(SessionContext);

@@ -258,7 +258,7 @@ Aprovado em 2026-11-29. Objetivo: a pessoa recupera a senha sozinha e o cadastro
 Aprovado em 2026-11-30, a partir de pedidos de quem usa o beta. Dividido em três planos.
 
 ### 16.1 Rotinas e anotações (Plano 9)
-- **Faixa de repetições.** Cada série da rotina aceita um número ("10") ou uma faixa ("8-12"). O banco guarda `target_reps` (mínimo) e `target_reps_max` (máximo, nulo quando não é faixa). Faixa inválida (máximo menor que o mínimo) vira só o mínimo. No editor o campo mostra "8-12". No treino iniciado pela rotina, o campo de reps fica vazio e mostra a faixa como dica ("8–12"); com alvo único o comportamento atual não muda. Vale para a rotina própria e para a que o treinador cria para o aluno.
+- **Faixa de repetições.** Cada série da rotina aceita um número ("10") ou uma faixa ("8-12"). O banco guarda `target_reps` (mínimo) e `target_reps_max` (máximo, nulo quando não é faixa). Faixa digitada ao contrário ("12-8") é reordenada; com os dois números iguais vira um número só. No editor o campo mostra "8-12". No treino iniciado pela rotina, o campo de reps fica vazio e mostra a faixa como dica ("8–12"); com alvo único o comportamento atual não muda. Vale para a rotina própria e para a que o treinador cria para o aluno.
 - **Nota geral da rotina.** O campo `routines.notes` (já existente no banco) aparece no editor como "Anotações" e no topo do treino iniciado pela rotina. O treinador também a edita nas rotinas do aluno.
 - **Nota fixa do exercício.** Tabela `exercise_notes` (uma nota por pessoa e por exercício, inclusive do catálogo), sincronizada offline como os demais dados do usuário. É editada no detalhe do exercício e aparece em destaque no cartão do exercício durante o treino. Nota vazia apaga o registro. É pessoal: o treinador não a vê.
 

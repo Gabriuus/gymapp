@@ -40,6 +40,14 @@ describe('routineDraftReducer', () => {
     expect(sets[3]).toEqual({ id: 'novo', position: 3, setType: 'normal', targetWeightKg: 60, targetReps: 10, targetRepsMax: null, targetDurationS: null, targetDistanceM: null });
   });
 
+  it('faixa de repetições é copiada pela série nova; anotações da rotina', () => {
+    let d = routineDraftReducer(withTwoExercises(), { type: 'setRepsRange', routineExerciseId: 'id-1', setId: 'id-4', min: 8, max: 12 });
+    d = routineDraftReducer(d, { type: 'addSet', routineExerciseId: 'id-1', setId: 'novo' });
+    expect(d.exercises[0].sets[3]).toMatchObject({ id: 'novo', targetReps: 8, targetRepsMax: 12 });
+    d = routineDraftReducer(d, { type: 'setRoutineNotes', notes: 'Foco em técnica' });
+    expect(d.notes).toBe('Foco em técnica');
+  });
+
   it('remove série e renumera', () => {
     const d = routineDraftReducer(withTwoExercises(), { type: 'removeSet', routineExerciseId: 'id-1', setId: 'id-3' });
     expect(d.exercises[0].sets.map((s) => [s.id, s.position])).toEqual([['id-2', 0], ['id-4', 1]]);

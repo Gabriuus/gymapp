@@ -43,6 +43,28 @@ describe('RoutineEditor', () => {
     expect(saved?.exercises[1].restSeconds).toBe(30);
   });
 
+  it('salva faixa de repetições e anotações da rotina', async () => {
+    const cb = callbacks();
+    const { repos } = await renderWithData(<RoutineEditor initial={emptyRoutine('r-new')} isNew newId={counter()} {...cb} />);
+
+    await fireEvent.changeText(screen.getByLabelText('Nome da rotina'), 'Push');
+    await fireEvent.changeText(screen.getByLabelText('Anotações da rotina'), 'Foco em técnica');
+    await fireEvent.press(screen.getByText('Adicionar exercício'));
+    await fireEvent.press(await screen.findByText(BENCH));
+    await fireEvent.press(screen.getByText('Adicionar (1)'));
+
+    const reps = await screen.findByLabelText(`Alvo Reps, série 1, ${BENCH}`);
+    await fireEvent.changeText(reps, '12 - 8');
+    await fireEvent(reps, 'blur');
+    expect(screen.getByLabelText(`Alvo Reps, série 1, ${BENCH}`).props.value).toBe('8-12');
+    await fireEvent.press(screen.getByText('Salvar'));
+    await waitFor(() => expect(cb.onSaved).toHaveBeenCalledTimes(1));
+
+    const saved = await repos.routines.get('r-new');
+    expect(saved?.notes).toBe('Foco em técnica');
+    expect(saved?.exercises[0].sets[0]).toMatchObject({ targetReps: 8, targetRepsMax: 12 });
+  });
+
   it('não salva sem nome', async () => {
     const cb = callbacks();
     const { repos } = await renderWithData(<RoutineEditor initial={emptyRoutine('r-new')} isNew newId={counter()} {...cb} />);

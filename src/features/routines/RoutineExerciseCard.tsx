@@ -8,6 +8,7 @@ import { SetBadge } from '@/features/workout/components/SetBadge';
 import { FIELD_NAMES, fieldLabel, setBadges } from '@/features/workout/set-fields';
 import { AppText, Button, Card, IconButton, TextField } from '@/ui/components';
 import { colors, spacing, supersetColor } from '@/ui/theme';
+import { RepsRangeCell } from './RepsRangeCell';
 import { nextRestOption, type DraftAction, type TargetField } from './routine-draft';
 
 type TargetableField = Exclude<SetField, 'rpe'>;
@@ -86,14 +87,23 @@ export function RoutineExerciseCard({ routineExercise: re, exercise, unit, isFir
           </Pressable>
           {fields.map((f) => (
             <View key={f} style={styles.colField}>
-              <FieldCell
-                field={f}
-                value={s[TARGET_OF[f]]}
-                unit={unit}
-                placeholder="—"
-                accessibilityLabel={`Alvo ${FIELD_NAMES[f]}, série ${i + 1}, ${name}`}
-                onCommit={(value) => dispatch({ type: 'setTarget', routineExerciseId: re.id, setId: s.id, field: TARGET_OF[f], value })}
-              />
+              {f === 'reps' ? (
+                <RepsRangeCell
+                  min={s.targetReps}
+                  max={s.targetRepsMax}
+                  accessibilityLabel={`Alvo ${FIELD_NAMES[f]}, série ${i + 1}, ${name}`}
+                  onCommit={(min, max) => dispatch({ type: 'setRepsRange', routineExerciseId: re.id, setId: s.id, min, max })}
+                />
+              ) : (
+                <FieldCell
+                  field={f}
+                  value={s[TARGET_OF[f]]}
+                  unit={unit}
+                  placeholder="—"
+                  accessibilityLabel={`Alvo ${FIELD_NAMES[f]}, série ${i + 1}, ${name}`}
+                  onCommit={(value) => dispatch({ type: 'setTarget', routineExerciseId: re.id, setId: s.id, field: TARGET_OF[f], value })}
+                />
+              )}
             </View>
           ))}
           <View style={styles.colAction}>

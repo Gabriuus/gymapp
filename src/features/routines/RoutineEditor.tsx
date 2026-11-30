@@ -85,6 +85,14 @@ export function RoutineEditor({ initial, isNew, onSaved, onCancel, onDeleted, ne
           value={draft.name}
           onChangeText={(name) => dispatch({ type: 'rename', name })}
         />
+        <TextField
+          label="Anotações"
+          placeholder="Ex.: foco em técnica, descanso maior no supino"
+          accessibilityLabel="Anotações da rotina"
+          value={draft.notes}
+          onChangeText={(notes) => dispatch({ type: 'setRoutineNotes', notes })}
+          multiline
+        />
         <SetTypeLegendButton />
         {error ? <AppText tone="danger">{error}</AppText> : null}
         {exercises.length === 0 ? (

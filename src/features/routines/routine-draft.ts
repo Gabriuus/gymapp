@@ -13,6 +13,8 @@ export type DraftAction =
   | { type: 'addSet'; routineExerciseId: string; setId: string }
   | { type: 'removeSet'; routineExerciseId: string; setId: string }
   | { type: 'cycleSetType'; routineExerciseId: string; setId: string }
+  | { type: 'setRepsRange'; routineExerciseId: string; setId: string; min: number | null; max: number | null }
+  | { type: 'setRoutineNotes'; notes: string }
   | { type: 'setTarget'; routineExerciseId: string; setId: string; field: TargetField; value: number | null }
   | { type: 'setRest'; routineExerciseId: string; restSeconds: number | null }
   | { type: 'toggleSupersetWithNext'; routineExerciseId: string }
@@ -107,6 +109,11 @@ export function routineDraftReducer(state: RoutineDetail, action: DraftAction): 
       }));
     case 'cycleSetType':
       return mapExercise(state, action.routineExerciseId, (e) => mapSet(e, action.setId, (s) => ({ ...s, setType: nextSetType(s.setType) })));
+    case 'setRepsRange':
+      return mapExercise(state, action.routineExerciseId, (e) =>
+        mapSet(e, action.setId, (s) => ({ ...s, targetReps: action.min, targetRepsMax: action.max })));
+    case 'setRoutineNotes':
+      return { ...state, notes: action.notes };
     case 'setTarget':
       return mapExercise(state, action.routineExerciseId, (e) => mapSet(e, action.setId, (s) => withTarget(s, action.field, action.value)));
     case 'setRest':

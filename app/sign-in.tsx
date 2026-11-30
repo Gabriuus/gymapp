@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
-import { signIn, signUp } from '@/services/auth';
+import { ConfirmEmailView } from '@/features/auth/ConfirmEmailView';
+import { confirmSignUp, resendSignUpCode, signIn, signUp } from '@/services/auth';
 import { authErrorMessage, validateCredentials, validateInviteCode } from '@/services/auth-rules';
 import { colors, radii, spacing } from '@/ui/theme';
 
@@ -14,6 +15,8 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const passwordRef = useRef<TextInputInstance>(null);
   const router = useRouter();
+  /** Email da conta aguardando o código de confirmação (spec §15). */
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   async function submit(mode: 'signIn' | 'signUp') {
     const errors = validateCredentials(email, password);
@@ -31,14 +34,32 @@ export default function SignInScreen() {
     setBusy(true);
     setMessage(null);
     try {
-      const result = mode === 'signIn' ? await signIn(email, password) : await signUp(email, password, invite);
-      if (!result.ok) setMessage(result.message);
-      else if (mode === 'signUp') setMessage('Conta criada. Se a confirmação de email estiver ativa, confirme antes de entrar.');
+      if (mode === 'signIn') {
+        const result = await signIn(email, password);
+        if (result.ok) return;
+        if (result.unconfirmed) {
+          // Conta sem confirmação: manda um código novo e abre o passo do código.
+          await resendSignUpCode(email);
+          setConfirming(email.trim());
+        } else setMessage(result.message);
+      } else {
+        const result = await signUp(email, password, invite);
+        if (!result.ok) setMessage(result.message);
+        else if (result.needsConfirmation) setConfirming(email.trim());
+      }
     } catch (e) {
       setMessage(authErrorMessage(e instanceof Error ? e.message : ''));
     } finally {
       setBusy(false);
     }
+  }
+
+  if (confirming) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <ConfirmEmailView email={confirming} confirm={confirmSignUp} resend={resendSignUpCode} onBack={() => setConfirming(null)} />
+      </View>
+    );
   }
 
   return (

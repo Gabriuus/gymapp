@@ -389,7 +389,7 @@ git commit -m "feat(auth): segurar a sessão durante a troca de senha"
   - sucesso chama `onDone`.
 - [ ] "Reenviar código" chama `requestCode` de novo e mostra `Código reenviado.` "Usar outro email" volta ao passo 1.
 - [ ] Enter avança: email → enviar; código → senha → confirmação → salvar.
-- [ ] `app/_layout.tsx` registra `reset-password` no grupo sem usuário. O login tem o link "Esqueci minha senha", que leva o email digitado como `?email=`.
+- [ ] `app/_layout.tsx` registra `reset-password` no grupo sem usuário. O login tem o link "Esqueci minha senha". O email não vai na URL, para não ficar no histórico do navegador.
 
 **Verify:** `npx jest src/features/auth && npx tsc --noEmit` → PASS.
 

@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Regras e serviço de autenticação",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** Validar código e nova senha, traduzir os erros novos e expor as funções de recuperação, confirmação e troca de senha.\n\n**Files:**\n- Modify: `src/services/auth-rules.ts`, `src/services/auth.ts`\n- Test: `src/services/__tests__/auth.test.ts`\n\n**Acceptance Criteria:**\n- [ ] `normalizeOtp(' 123 456 ')` devolve `'123456'`.\n- [ ] `validateOtp` aceita de 6 a 10 dígitos. Para o resto, devolve `'Informe o código de 6 dígitos do email'`.\n- [ ] `validateNewPassword(senha, confirmação)`:\n  - devolve `'A senha precisa de ao menos 6 caracteres'` para senha curta;\n  - devolve `'As senhas não conferem'` quando a confirmação for diferente;\n  - senão, devolve `null`.\n- [ ] `authErrorMessage` traduz:\n  - `Token has expired or is invalid` → `'Código inválido ou expirado'`;\n  - a mensagem de \"senha igual à anterior\" → `'A nova senha precisa ser diferente da atual'`;\n  - `For security purposes, you can only request this after N seconds.` → `'Espere N segundos para pedir outro código'`.\n- [ ] `signUp` devolve `{ ok: true, needsConfirmation }`. O valor é verdadeiro quando o Supabase cria o usuário sem sessão.\n- [ ] `signIn` devolve `{ ok: false, message, unconfirmed: true }` quando o erro é `Email not confirmed`.\n- [ ] Existem `requestPasswordReset`, `resetPassword`, `confirmSignUp`, `resendSignUpCode` e `changePassword`. `resetPassword` roda tudo dentro do `hold` recebido e, se gravar a senha falhar, encerra a sessão local.\n\n**Verify:** `npx jest src/services/__tests__/auth.test.ts && npx tsc --noEmit` → PASS, sem erros.\n\n```json:metadata\n{\"files\": [\"src/services/auth-rules.ts\", \"src/services/auth.ts\", \"src/services/__tests__/auth.test.ts\"], \"verifyCommand\": \"`npx jest src/services/__tests__/auth.test.ts && npx tsc --noEmit` → PASS, sem erros.\", \"acceptanceCriteria\": [\"`normalizeOtp(' 123 456 ')` devolve `'123456'`.\", \"`validateOtp` aceita de 6 a 10 dígitos. Para o resto, devolve `'Informe o código de 6 dígitos do email'`.\", \"`validateNewPassword(senha, confirmação)`:\", \"`authErrorMessage` traduz:\", \"`signUp` devolve `{ ok: true, needsConfirmation }`. O valor é verdadeiro quando o Supabase cria o usuário sem sessão.\", \"`signIn` devolve `{ ok: false, message, unconfirmed: true }` quando o erro é `Email not confirmed`.\", \"Existem `requestPasswordReset`, `resetPassword`, `confirmSignUp`, `resendSignUpCode` e `changePassword`. `resetPassword` roda tudo dentro do `hold` recebido e, se gravar a senha falhar, encerra a sessão local.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Segurar a sessão durante a troca de senha",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,16 +20,16 @@
     {
       "id": 2,
       "subject": "Task 2: Tela \"Esqueci minha senha\"",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
-      "description": "**Goal:** Rota `/reset-password`, fora da área logada, em dois passos: email → código + nova senha. O login ganha o link \"Esqueci minha senha\".\n\n**Files:**\n- Create: `src/features/auth/ResetPasswordView.tsx`, `app/reset-password.tsx`\n- Modify: `app/_layout.tsx`, `app/sign-in.tsx`\n- Test: `src/features/auth/__tests__/ResetPasswordView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] Passo 1: com email inválido, mostra `Email inválido` e não chama `requestCode`. Com email válido, chama `requestCode(email)` e vai ao passo 2. O passo 2 mostra `Enviamos um código para <email>.`\n- [ ] Passo 2:\n  - código ou senhas inválidos mostram a mensagem da regra e não chamam `reset`;\n  - com tudo válido, chama `reset(email, código, senha)`;\n  - erro mostra a mensagem;\n  - sucesso chama `onDone`.\n- [ ] \"Reenviar código\" chama `requestCode` de novo e mostra `Código reenviado.` \"Usar outro email\" volta ao passo 1.\n- [ ] Enter avança: email → enviar; código → senha → confirmação → salvar.\n- [ ] `app/_layout.tsx` registra `reset-password` no grupo sem usuário. O login tem o link \"Esqueci minha senha\", que leva o email digitado como `?email=`.\n\n**Verify:** `npx jest src/features/auth && npx tsc --noEmit` → PASS.\n\n```json:metadata\n{\"files\": [\"src/features/auth/ResetPasswordView.tsx\", \"app/reset-password.tsx\", \"app/_layout.tsx\", \"app/sign-in.tsx\", \"src/features/auth/__tests__/ResetPasswordView.test.tsx\"], \"verifyCommand\": \"`npx jest src/features/auth && npx tsc --noEmit` → PASS.\", \"acceptanceCriteria\": [\"Passo 1: com email inválido, mostra `Email inválido` e não chama `requestCode`. Com email válido, chama `requestCode(email)` e vai ao passo 2. O passo 2 mostra `Enviamos um código para <email>.`\", \"Passo 2:\", \"\\\"Reenviar código\\\" chama `requestCode` de novo e mostra `Código reenviado.` \\\"Usar outro email\\\" volta ao passo 1.\", \"Enter avança: email → enviar; código → senha → confirmação → salvar.\", \"`app/_layout.tsx` registra `reset-password` no grupo sem usuário. O login tem o link \\\"Esqueci minha senha\\\", que leva o email digitado como `?email=`.\"]}\n```"
+      "description": "**Goal:** Rota `/reset-password`, fora da área logada, em dois passos: email → código + nova senha. O login ganha o link \"Esqueci minha senha\".\n\n**Files:**\n- Create: `src/features/auth/ResetPasswordView.tsx`, `app/reset-password.tsx`\n- Modify: `app/_layout.tsx`, `app/sign-in.tsx`\n- Test: `src/features/auth/__tests__/ResetPasswordView.test.tsx`\n\n**Acceptance Criteria:**\n- [ ] Passo 1: com email inválido, mostra `Email inválido` e não chama `requestCode`. Com email válido, chama `requestCode(email)` e vai ao passo 2. O passo 2 mostra `Enviamos um código para <email>.`\n- [ ] Passo 2:\n  - código ou senhas inválidos mostram a mensagem da regra e não chamam `reset`;\n  - com tudo válido, chama `reset(email, código, senha)`;\n  - erro mostra a mensagem;\n  - sucesso chama `onDone`.\n- [ ] \"Reenviar código\" chama `requestCode` de novo e mostra `Código reenviado.` \"Usar outro email\" volta ao passo 1.\n- [ ] Enter avança: email → enviar; código → senha → confirmação → salvar.\n- [ ] `app/_layout.tsx` registra `reset-password` no grupo sem usuário. O login tem o link \"Esqueci minha senha\", que leva o email digitado como `?email=`.\n\n**Verify:** `npx jest src/features/auth && npx tsc --noEmit` → PASS.\n\n```json:metadata\n{\"files\": [\"src/features/auth/ResetPasswordView.tsx\", \"app/reset-password.tsx\", \"app/_layout.tsx\", \"app/sign-in.tsx\", \"src/features/auth/__tests__/ResetPasswordView.test.tsx\"], \"verifyCommand\": \"`npx jest src/features/auth && npx tsc --noEmit` → PASS.\", \"acceptanceCriteria\": [\"Passo 1: com email inválido, mostra `Email inválido` e não chama `requestCode`. Com email válido, chama `requestCode(email)` e vai ao passo 2. O passo 2 mostra `Enviamos um código para <email>.`\", \"Passo 2:\", \"\\\"Reenviar código\\\" chama `requestCode` de novo e mostra `Código reenviado.` \\\"Usar outro email\\\" volta ao passo 1.\", \"Enter avança: email → enviar; código → senha → confirmação → salvar.\", \"`app/_layout.tsx` registra `reset-password` no grupo sem usuário. x\"]}\n```"
     },
     {
       "id": 3,
       "subject": "Task 3: Confirmar a conta com o código",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Alterar senha no Perfil",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Templates de email, Supabase local e passo a passo do painel",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],

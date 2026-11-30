@@ -98,7 +98,8 @@ export default function SignInScreen() {
       <Pressable
         style={styles.secondary}
         disabled={busy}
-        onPress={() => router.push({ pathname: '/reset-password', params: email.trim() ? { email: email.trim() } : {} })}
+        // Sem o email na URL: ele ficaria no histórico do navegador.
+        onPress={() => router.push('/reset-password')}
       >
         <Text style={styles.secondaryText}>Esqueci minha senha</Text>
       </Pressable>

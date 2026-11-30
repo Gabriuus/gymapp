@@ -56,7 +56,7 @@
     {
       "id": 6,
       "subject": "Task 6: Publicar e verificar (manual)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         5
       ],

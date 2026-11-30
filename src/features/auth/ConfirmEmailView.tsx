@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import type { AuthResult } from '@/services/auth';
 import { validateOtp } from '@/services/auth-rules';
 import { AppText, Button, TextField } from '@/ui/components';
@@ -46,7 +46,7 @@ export function ConfirmEmailView({ email, confirm, resend, onBack }: ConfirmEmai
     });
 
   return (
-    <View style={styles.root}>
+    <ScrollView contentContainerStyle={styles.root} keyboardShouldPersistTaps="handled">
       <AppText variant="title">Confirme seu email</AppText>
       <AppText tone="muted">{`Enviamos um código para ${email}.`}</AppText>
       <TextField
@@ -62,10 +62,10 @@ export function ConfirmEmailView({ email, confirm, resend, onBack }: ConfirmEmai
       <Button label="Reenviar código" variant="ghost" onPress={() => void again()} disabled={busy} />
       {message ? <AppText tone={message.tone}>{message.text}</AppText> : null}
       <Button label="Voltar" variant="ghost" onPress={onBack} disabled={busy} />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 420, alignSelf: 'center' },
+  root: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 420, alignSelf: 'center' },
 });

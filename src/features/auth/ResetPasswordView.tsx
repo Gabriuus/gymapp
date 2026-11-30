@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { ScrollView, StyleSheet, type TextInputInstance } from 'react-native';
 import type { AuthResult } from '@/services/auth';
 import { validateCredentials, validateNewPassword, validateOtp } from '@/services/auth-rules';
 import { AppText, Button, TextField } from '@/ui/components';
@@ -59,7 +59,7 @@ export function ResetPasswordView({ initialEmail, requestCode, reset, onDone, on
     });
 
   return (
-    <View style={styles.root}>
+    <ScrollView contentContainerStyle={styles.root} keyboardShouldPersistTaps="handled">
       <AppText variant="title">Recuperar senha</AppText>
       {step === 'email' ? (
         <>
@@ -122,10 +122,10 @@ export function ResetPasswordView({ initialEmail, requestCode, reset, onDone, on
       )}
       {message ? <AppText tone={message.tone}>{message.text}</AppText> : null}
       <Button label="Voltar para o login" variant="ghost" onPress={onBack} disabled={busy} />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 420, alignSelf: 'center' },
+  root: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 420, alignSelf: 'center' },
 });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useData } from '@/data/DataProvider';
 import { useSession } from '@/services/SessionProvider';
+import { ScreenContainer } from '@/ui/components';
 import { colors, radii, spacing } from '@/ui/theme';
 import { diagnoseSync } from '@/data/powersync/diagnose';
 import { AdminCard } from '@/features/admin/AdminCard';
@@ -86,7 +87,7 @@ export default function ProfileTab() {
   };
 
   return (
-    <View style={styles.root}>
+    <ScreenContainer contentStyle={styles.content}>
       <Text style={styles.label}>Conta</Text>
       <Text style={styles.value}>{user?.email}</Text>
       {offline && <Text style={styles.muted}>Sem conexão: a sessão será renovada quando a rede voltar.</Text>}
@@ -137,12 +138,12 @@ export default function ProfileTab() {
           </View>
         </View>
       )}
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg, gap: spacing.xs, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  content: { gap: spacing.xs },
   label: { color: colors.textMuted, fontSize: 12, textTransform: 'uppercase', marginTop: spacing.md },
   value: { color: colors.text, fontSize: 16 },
   ok: { color: colors.success },

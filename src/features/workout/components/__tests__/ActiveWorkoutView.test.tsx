@@ -185,4 +185,18 @@ describe('notas no Treino Ativo', () => {
       expect(saved?.notes).toBe('Dia pesado');
     });
   });
+
+  it('mostra as anotações da rotina e a faixa de repetições como dica', async () => {
+    const repos = testRepos();
+    await repos.routines.save({
+      id: 'r1', name: 'Push', notes: 'Foco em técnica', position: 0,
+      exercises: [{ id: 're1', exerciseId: BENCH_ID, position: 0, supersetGroup: null, restSeconds: null, notes: '', sets: [{ ...target('a', 0, 60, 8), targetRepsMax: 12 }] }],
+    });
+    const w = await startRoutineWorkout(repos, 'r1');
+    await renderWithData(<ActiveWorkoutView workoutId={w.id} onMinimize={jest.fn()} onFinished={jest.fn()} onDiscarded={jest.fn()} />, { repos });
+
+    expect(await screen.findByText('Foco em técnica')).toBeTruthy();
+    expect(screen.getByText('Anotações da rotina')).toBeTruthy();
+    expect(screen.getByLabelText(/^Reps, série 1/).props.placeholder).toBe('8–12');
+  });
 });

@@ -13,7 +13,7 @@ import {
   type ExerciseChange, type ExerciseVM, type FinishDecision, type SetOverrides, type TargetsSnapshot,
 } from './active-logic';
 import { nextSetType } from './set-fields';
-import { discardWorkout, forgetTargets, loadInstructions, loadTargets, stopRestFor } from './start-workout';
+import { discardWorkout, forgetTargets, loadInstructions, loadRoutineNotes, loadTargets, stopRestFor } from './start-workout';
 
 interface ActiveData {
   workout: WorkoutDetail;
@@ -24,6 +24,7 @@ interface ActiveData {
   targets: TargetsSnapshot;
   previousNotes: Record<string, string | null>;
   instructions: Record<string, string>;
+  routineNotes: string;
 }
 
 export interface ActiveWorkoutActions {
@@ -57,6 +58,8 @@ export interface ActiveWorkoutState {
   /** O treino já foi finalizado (aqui ou em outro aparelho): não é mais editável. */
   finished: boolean;
   workout: WorkoutDetail | null;
+  /** Anotações gerais da rotina de origem ('' se não houver). */
+  routineNotes: string;
   exercises: ExerciseVM[];
   stats: { volumeKg: number; completedSets: number };
   unit: UnitSystem;
@@ -87,7 +90,9 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
   const query = useLiveQuery(async (r): Promise<ActiveData | null> => {
     const workout = await r.workouts.get(workoutId);
     if (!workout) return null;
-    const [profile, rest, targets, instructions] = await Promise.all([r.profile.get(), r.restTimer.get(), loadTargets(r, workout), loadInstructions(r, workout)]);
+    const [profile, rest, targets, instructions, routineNotes] = await Promise.all([
+      r.profile.get(), r.restTimer.get(), loadTargets(r, workout), loadInstructions(r, workout), loadRoutineNotes(r, workout),
+    ]);
     const ids = [...new Set(workout.exercises.map((e) => e.exerciseId))];
     for (const id of ids) {
       if (!exerciseCache.current.has(id)) exerciseCache.current.set(id, await r.exercises.get(id));
@@ -105,7 +110,7 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
       previousSets[id] = previousCache.current.get(id) ?? [];
       previousNotes[id] = noteCache.current.get(id) ?? null;
     }
-    return { workout, profile, rest: rest?.workoutId === workoutId ? rest : null, exercisesById, previousSets, targets, previousNotes, instructions };
+    return { workout, profile, rest: rest?.workoutId === workoutId ? rest : null, exercisesById, previousSets, targets, previousNotes, instructions, routineNotes };
   }, [workoutId]);
 
   const data = query.data ?? null;
@@ -311,6 +316,7 @@ export function useActiveWorkout(workoutId: string, opts: { now?: () => Date } =
     notFound: query.data === null,
     finished: (data?.workout.finishedAt ?? null) !== null,
     workout: data?.workout ?? null,
+    routineNotes: data?.routineNotes ?? '',
     exercises,
     stats,
     unit: data?.profile.unitSystem ?? 'metric',

@@ -32,6 +32,13 @@ export async function loadInstructions(repos: Repos, workout: WorkoutDetail): Pr
   return instructions;
 }
 
+/** Anotação geral da rotina de origem (spec §16.1). Lida a cada vez: o texto pode mudar na rotina. */
+export async function loadRoutineNotes(repos: Repos, workout: WorkoutDetail): Promise<string> {
+  if (!workout.routineId) return '';
+  const routine = await repos.routines.get(workout.routineId);
+  return routine?.notes.trim() ?? '';
+}
+
 export async function loadTargets(repos: Repos, workout: WorkoutDetail): Promise<TargetsSnapshot> {
   const cached = targetsByWorkout.get(workout.id);
   if (cached) return cached;

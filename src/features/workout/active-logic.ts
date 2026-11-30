@@ -74,6 +74,8 @@ export interface ExerciseVM {
   instruction: string | null;
   /** Nota fixa do exercício (spec §16.1), pessoal e editada no detalhe do exercício. */
   exerciseNote: string | null;
+  /** Imagem do exercício (spec §16.3). */
+  imageUrl: string | null;
   /** Colunas de valores (sem RPE, que é sempre a penúltima coluna). */
   fields: SetField[];
   rows: SetRowVM[];
@@ -114,6 +116,7 @@ export function buildExerciseVMs({ workout, exercisesById, previousSets, targets
       previousNote: previousNotes[we.exerciseId] ?? null,
       instruction: instructions[we.id] ?? null,
       exerciseNote: exerciseNotes[we.exerciseId] ?? null,
+      imageUrl: exercise?.imageUrl ?? null,
       fields: visibleFields(trackingType),
       rows: sets.map((set, index) => {
         const target = targets[we.id]?.[index] ?? null;

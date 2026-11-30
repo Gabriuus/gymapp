@@ -5,6 +5,7 @@ import { useLiveQuery } from '@/data/useLiveQuery';
 import type { Exercise } from '@/domain/types';
 import { AppText, Button, Chip, IconButton, TextField } from '@/ui/components';
 import { colors, radii, spacing } from '@/ui/theme';
+import { ExerciseImage } from './ExerciseImage';
 import { equipmentLabel, MUSCLE_FILTERS, muscleLabel } from './labels';
 
 export interface ExercisePickerProps {
@@ -92,11 +93,15 @@ function ExerciseRow({ exercise, order, onPress }: { exercise: Exercise; order: 
       onPress={onPress}
       style={({ pressed }) => [styles.row, isSelected && styles.rowSelected, pressed && styles.pressed]}
     >
-      <View style={[styles.avatar, isSelected && styles.avatarSelected]}>
-        <AppText variant="heading" style={{ color: isSelected ? '#FFFFFF' : colors.textMuted }}>
-          {isSelected ? String(order + 1) : exercise.name.charAt(0).toUpperCase()}
-        </AppText>
-      </View>
+      {exercise.imageUrl && !isSelected ? (
+        <ExerciseImage url={exercise.imageUrl} width={40} height={40} accessibilityLabel={`Imagem de ${exercise.name}`} />
+      ) : (
+        <View style={[styles.avatar, isSelected && styles.avatarSelected]}>
+          <AppText variant="heading" style={{ color: isSelected ? '#FFFFFF' : colors.textMuted }}>
+            {isSelected ? String(order + 1) : exercise.name.charAt(0).toUpperCase()}
+          </AppText>
+        </View>
+      )}
       <View style={styles.rowText}>
         <AppText variant="heading" numberOfLines={1}>{exercise.name}</AppText>
         <AppText variant="label" tone="muted" numberOfLines={1}>

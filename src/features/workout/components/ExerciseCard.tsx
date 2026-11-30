@@ -8,6 +8,7 @@ import { colors, spacing, supersetColor } from '@/ui/theme';
 import type { ExerciseVM, SetOverrides } from '../active-logic';
 import { fieldLabel } from '../set-fields';
 import { NoteField } from './NoteField';
+import { ExerciseImage } from '@/features/exercises/ExerciseImage';
 import { SET_COLUMNS, SetRow } from './SetRow';
 
 export interface ExerciseCardProps {
@@ -36,6 +37,7 @@ export function ExerciseCard({
   return (
     <Card accentColor={accent} style={styles.card}>
       <View style={styles.header}>
+        {vm.imageUrl ? <ExerciseImage url={vm.imageUrl} width={32} height={32} accessibilityLabel={`Imagem de ${vm.name}`} /> : null}
         <View style={styles.title}>
           {accent ? <AppText variant="caption" style={{ color: accent }}>Supersérie</AppText> : null}
           <AppText variant="heading" tone="primary" numberOfLines={2}>{vm.name}</AppText>

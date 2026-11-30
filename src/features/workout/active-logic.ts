@@ -1,6 +1,6 @@
 import type { WorkoutExercisePatch, WorkoutSetPatch } from '@/data/repositories/types';
 import { countCompletedSets, isCompleted, workoutVolume } from '@/domain/metrics';
-import { placeholderFor, previousValues, resolveForCompletion, targetValues } from '@/domain/prefill';
+import { placeholderFor, previousValues, resolveForCompletion, targetValues, type TargetValues } from '@/domain/prefill';
 import {
   byPosition,
   type Exercise, type RoutineDetail, type RoutineExercise, type SetValues, type TrackingType,
@@ -11,7 +11,7 @@ import { moveItem, normalizeSupersets, toggleSupersetWithNext } from '@/features
 import { commitFieldInput, parseFieldInput, setBadges } from './set-fields';
 
 /** Alvos da rotina congelados no início: id do exercício do treino → alvo por índice de série. */
-export type TargetsSnapshot = Record<string, (SetValues | null)[]>;
+export type TargetsSnapshot = Record<string, (TargetValues | null)[]>;
 
 /** Valores digitados que ainda não chegaram ao repositório (o ✓ os usa). */
 export type SetOverrides = Partial<Record<SetField, number | null>>;
@@ -57,6 +57,8 @@ export interface SetRowVM {
   badge: string;
   previous: SetValues | null;
   placeholder: SetValues | null;
+  /** "8–12" quando a dica vem de um alvo em faixa (sem valor anterior); senão null. */
+  repsHint: string | null;
   completed: boolean;
 }
 
@@ -108,14 +110,19 @@ export function buildExerciseVMs({ workout, exercisesById, previousSets, targets
       previousNote: previousNotes[we.exerciseId] ?? null,
       instruction: instructions[we.id] ?? null,
       fields: visibleFields(trackingType),
-      rows: sets.map((set, index) => ({
-        set,
-        index,
-        badge: badges[index],
-        previous: previous[index] ?? null,
-        placeholder: placeholderFor(index, previous, targets[we.id]?.[index] ?? null),
-        completed: isCompleted(set),
-      })),
+      rows: sets.map((set, index) => {
+        const target = targets[we.id]?.[index] ?? null;
+        const prev = previous[index] ?? null;
+        return {
+          set,
+          index,
+          badge: badges[index],
+          previous: prev,
+          placeholder: placeholderFor(index, previous, target),
+          repsHint: !prev && target?.reps != null && target.repsMax != null ? `${target.reps}–${target.repsMax}` : null,
+          completed: isCompleted(set),
+        };
+      }),
       supersetGroup: we.supersetGroup,
       linkedWithNext: we.supersetGroup !== null && next !== undefined && next.supersetGroup === we.supersetGroup,
       isFirst: i === 0,

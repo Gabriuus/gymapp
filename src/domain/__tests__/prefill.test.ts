@@ -41,7 +41,7 @@ describe('placeholderFor', () => {
 describe('targetValues', () => {
   it('extrai os alvos de uma série de rotina', () => {
     const rs: RoutineSet = { id: 'r', position: 0, setType: 'normal', targetWeightKg: 60, targetReps: 12, targetRepsMax: null, targetDurationS: null, targetDistanceM: null };
-    expect(targetValues(rs)).toEqual({ weightKg: 60, reps: 12, durationS: null, distanceM: null });
+    expect(targetValues(rs)).toEqual({ weightKg: 60, reps: 12, durationS: null, distanceM: null, repsMax: null });
   });
 });
 

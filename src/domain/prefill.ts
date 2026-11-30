@@ -18,12 +18,16 @@ export function previousValues(sets: WorkoutSet[]): (SetValues | null)[] {
   return [...sets].sort(byPosition).map((s) => (isCompleted(s) ? pickValues(s) : null));
 }
 
-export function targetValues(s: RoutineSet): SetValues {
+/** Alvo da rotina; `repsMax` só não é null quando o alvo é uma faixa ("8-12", spec §16.1). */
+export type TargetValues = SetValues & { repsMax: number | null };
+
+export function targetValues(s: RoutineSet): TargetValues {
   return {
     weightKg: s.targetWeightKg,
     reps: s.targetReps,
     durationS: s.targetDurationS,
     distanceM: s.targetDistanceM,
+    repsMax: s.targetRepsMax,
   };
 }
 

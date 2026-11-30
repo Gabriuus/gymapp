@@ -46,11 +46,11 @@ describe('start-workout', () => {
 
     await repos.routines.save(routine(5));
     const frozen = await loadTargets(repos, w);
-    expect(frozen[w.exercises[0].id]?.[1]).toEqual({ weightKg: 60, reps: 10, durationS: null, distanceM: null });
+    expect(frozen[w.exercises[0].id]?.[1]).toEqual({ weightKg: 60, reps: 10, durationS: null, distanceM: null, repsMax: null });
 
     forgetTargets(w.id); // simula o app reiniciado
     const reread = await loadTargets(repos, w);
-    expect(reread[w.exercises[1].id]?.[0]).toEqual({ weightKg: null, reps: 5, durationS: null, distanceM: null });
+    expect(reread[w.exercises[1].id]?.[0]).toEqual({ weightKg: null, reps: 5, durationS: null, distanceM: null, repsMax: null });
   });
 
   it('rotina inexistente rejeita', async () => {

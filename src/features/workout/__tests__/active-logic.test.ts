@@ -37,11 +37,11 @@ describe('snapshotTargets', () => {
     const w = workout([wex('we1', BENCH_ID, 0, []), wex('we2', PULLUP_ID, 1, []), wex('we3', BENCH_ID, 2, [])]);
     const snap = snapshotTargets(routine, w);
     expect(snap.we1).toEqual([
-      { weightKg: 60, reps: 10, durationS: null, distanceM: null },
-      { weightKg: 60, reps: 8, durationS: null, distanceM: null },
+      { weightKg: 60, reps: 10, durationS: null, distanceM: null, repsMax: null },
+      { weightKg: 60, reps: 8, durationS: null, distanceM: null, repsMax: null },
     ]);
-    expect(snap.we2).toEqual([{ weightKg: null, reps: 12, durationS: null, distanceM: null }]);
-    expect(snap.we3).toEqual([{ weightKg: 40, reps: 15, durationS: null, distanceM: null }]);
+    expect(snap.we2).toEqual([{ weightKg: null, reps: 12, durationS: null, distanceM: null, repsMax: null }]);
+    expect(snap.we3).toEqual([{ weightKg: 40, reps: 15, durationS: null, distanceM: null, repsMax: null }]);
   });
 
   it('sem rotina não há alvos', () => {
@@ -57,7 +57,7 @@ describe('buildExerciseVMs', () => {
       set('p2', 2, { weightKg: 85, reps: 6, completedAt: done }),
     ],
   };
-  const targets = { we1: [null, { weightKg: 60, reps: 10, durationS: null, distanceM: null }, null] };
+  const targets = { we1: [null, { weightKg: 60, reps: 10, durationS: null, distanceM: null, repsMax: null }, null] };
 
   it('placeholder = anterior da mesma posição, senão o alvo', () => {
     const w = workout([wex('we1', BENCH_ID, 0, [set('s2', 2), set('s0', 0, { setType: 'warmup' }), set('s1', 1)])]);
@@ -68,8 +68,18 @@ describe('buildExerciseVMs', () => {
     expect(vm.rows.map((r) => r.badge)).toEqual(['A', '1', '2']);
     expect(vm.rows[0].placeholder).toEqual({ weightKg: 80, reps: 8, durationS: null, distanceM: null });
     expect(vm.rows[1].previous).toBeNull();
-    expect(vm.rows[1].placeholder).toEqual({ weightKg: 60, reps: 10, durationS: null, distanceM: null });
+    expect(vm.rows[1].placeholder).toEqual({ weightKg: 60, reps: 10, durationS: null, distanceM: null, repsMax: null });
     expect(vm.rows[2].placeholder).toEqual({ weightKg: 85, reps: 6, durationS: null, distanceM: null });
+  });
+
+  it('alvo em faixa vira dica "8–12" só quando não há valor anterior', () => {
+    const range = { we1: [{ weightKg: 60, reps: 8, durationS: null, distanceM: null, repsMax: 12 }, { weightKg: 60, reps: 8, durationS: null, distanceM: null, repsMax: 12 }] };
+    const w = workout([wex('we1', BENCH_ID, 0, [set('s0', 0), set('s1', 1)])]);
+    const prevFirstOnly = { [BENCH_ID]: [set('p0', 0, { weightKg: 80, reps: 10, completedAt: done })] };
+    const [vm] = buildExerciseVMs({ workout: w, exercisesById: byId, previousSets: prevFirstOnly, targets: range });
+    expect(vm.rows[0].repsHint).toBeNull();
+    expect(vm.rows[1].repsHint).toBe('8–12');
+    expect(vm.rows[1].placeholder?.reps).toBe(8);
   });
 
   it('ordem, supersérie e exercício indisponível', () => {

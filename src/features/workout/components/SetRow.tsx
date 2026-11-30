@@ -106,7 +106,7 @@ export function SetRow({ row, exerciseName, trackingType, fields, unit, errors, 
               field={field}
               value={row.set[field]}
               unit={unit}
-              placeholder={formatFieldValue(field, placeholderValue(row.placeholder, field), unit)}
+              placeholder={field === 'reps' && row.repsHint ? row.repsHint : formatFieldValue(field, placeholderValue(row.placeholder, field), unit)}
               accessibilityLabel={`${FIELD_NAMES[field]}, ${where}`}
               error={!!errors?.[field]}
               completed={row.completed}

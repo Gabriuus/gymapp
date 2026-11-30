@@ -1,4 +1,4 @@
-import { authErrorMessage, normalizeInviteCode, validateCredentials, validateInviteCode } from '@/services/auth-rules';
+import { authErrorMessage, normalizeInviteCode, normalizeOtp, validateCredentials, validateInviteCode, validateNewPassword, validateOtp } from '@/services/auth-rules';
 
 describe('validateCredentials', () => {
   it('aceita credenciais válidas', () => {
@@ -33,5 +33,27 @@ describe('convite', () => {
 
   it('traduz a recusa do hook', () => {
     expect(authErrorMessage('Convite inválido ou expirado')).toBe('Convite inválido, já usado ou expirado');
+  });
+});
+
+describe('código e nova senha', () => {
+  it('normaliza e valida o código', () => {
+    expect(normalizeOtp(' 123 456 ')).toBe('123456');
+    expect(validateOtp('123456')).toBeNull();
+    expect(validateOtp('12345678')).toBeNull();
+    expect(validateOtp('12345')).toBe('Informe o código de 6 dígitos do email');
+    expect(validateOtp('12a456')).toBe('Informe o código de 6 dígitos do email');
+  });
+
+  it('valida a nova senha e a confirmação', () => {
+    expect(validateNewPassword('segredo1', 'segredo1')).toBeNull();
+    expect(validateNewPassword('123', '123')).toBe('A senha precisa de ao menos 6 caracteres');
+    expect(validateNewPassword('segredo1', 'segredo2')).toBe('As senhas não conferem');
+  });
+
+  it('traduz os erros de código e de senha', () => {
+    expect(authErrorMessage('Token has expired or is invalid')).toBe('Código inválido ou expirado');
+    expect(authErrorMessage('New password should be different from the old password.')).toBe('A nova senha precisa ser diferente da atual');
+    expect(authErrorMessage('For security purposes, you can only request this after 37 seconds.')).toBe('Espere 37 segundos para pedir outro código');
   });
 });

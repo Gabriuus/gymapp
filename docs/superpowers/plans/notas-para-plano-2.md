@@ -90,3 +90,7 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Nuvem: migrations `rep_range` e `exercise_notes` aplicadas com `db push --remote`.
 - PowerSync: o deploy do sync-config falhou com "permission denied for table exercise_notes": o usuário de replicação só tinha SELECT nas tabelas antigas. A migration `20261202000200_powersync_grants.sql` dá SELECT nas atuais e nas futuras (default privileges). Ela foi rodada à mão no SQL Editor, então entra no histórico de migrations no próximo `db push --remote` (repetir não muda nada).
 - Web: faixa "8-12" no editor e como dica no treino, anotações da rotina no treino, nota fixa no detalhe e no treino, faixa e anotações na rotina do aluno pelo treinador: tudo confirmado pelo usuário.
+
+## Resultado da verificação do Plano 10 (Task 5, 2026-11-30)
+- Nuvem: migrations `powersync_grants` (agora no histórico; já tinha sido rodada à mão) e `person_profile` aplicadas com `db push --remote`.
+- Web, com duas contas: nome do autor no Feed e nomes em Pessoas abrem o perfil; números, histórico (abre o detalhe) e rotinas; "Copiar para minhas rotinas" cria a rotina; perfil privado não seguido mostra o aviso e "Seguir": tudo confirmado pelo usuário.

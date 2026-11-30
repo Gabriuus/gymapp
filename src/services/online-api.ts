@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { toCanonicalIso, toCanonicalIsoOrNull } from '@/data/sql/timestamps';
-import type { RoutineDetail, TrackingType } from '@/domain/types';
+import type { Exercise, RoutineDetail, TrackingType } from '@/domain/types';
 import { appNewId } from './ids';
 import { buildStudentData, type PgRow, type StudentData } from './student-data';
-import { toComment, toFeedItem, toFollow, type FeedCursor, type FeedItem, type Follow, type FollowStatus, type SocialWorkout, type WorkoutComment, type WorkoutSocial } from './social';
+import { toComment, toFeedItem, toFollow, toPersonProfile, type FeedCursor, type PersonProfile, type FeedItem, type Follow, type FollowStatus, type SocialWorkout, type WorkoutComment, type WorkoutSocial } from './social';
 
 export interface Invite {
   code: string;
@@ -108,6 +108,11 @@ export interface OnlineApi {
   deleteComment(commentId: string): Promise<void>;
   /** `null` se o treino não existe ou não é visível. */
   fetchWorkout(workoutId: string): Promise<SocialWorkout | null>;
+  personProfile(userId: string): Promise<PersonProfile | null>;
+  /** Treinos finalizados da pessoa (mesma ordem e cursor do feed). Vazio se não puder ver. */
+  personFeed(userId: string, opts: { limit: number; before?: FeedCursor }): Promise<FeedItem[]>;
+  /** Rotinas da pessoa e os exercícios personalizados dela (o catálogo já está no aparelho). */
+  personRoutines(userId: string): Promise<{ routines: RoutineDetail[]; exercises: Exercise[] }>;
 }
 
 /** Código `XXXX-XXXX` a partir de um UUID aleatório (hex em maiúsculas). */
@@ -273,6 +278,31 @@ export function supabaseOnlineApi(client: SupabaseClient): OnlineApi {
       const { data, error } = await client.rpc('my_follows');
       check(error);
       return ((data ?? []) as PgRow[]).map(toFollow);
+    },
+    async personProfile(userId) {
+      const { data, error } = await client.rpc('person_profile', { p_user: userId });
+      check(error);
+      const row = ((data ?? []) as PgRow[])[0];
+      return row ? toPersonProfile(row) : null;
+    },
+    async personFeed(userId, { limit, before }) {
+      const { data, error } = await client.rpc('person_feed', {
+        p_user: userId,
+        p_before_finished: before?.finishedAt ?? null,
+        p_before_id: before?.id ?? null,
+        p_limit: limit,
+      });
+      check(error);
+      return ((data ?? []) as PgRow[]).map(toFeedItem);
+    },
+    async personRoutines(userId) {
+      const own = (table: string) =>
+        fetchAll((from, to) => client.from(table).select('*').eq('user_id', userId).order('id').range(from, to));
+      const [exercises, routines, routineExercises, routineSets] = await Promise.all([
+        own('exercises'), own('routines'), own('routine_exercises'), own('routine_sets'),
+      ]);
+      const data = buildStudentData({ exercises, routines, routineExercises, routineSets, workouts: [], workoutExercises: [], workoutSets: [] });
+      return { routines: data.routines, exercises: data.exercises };
     },
     async feed({ limit, before }) {
       const { data, error } = await client.rpc('feed', {

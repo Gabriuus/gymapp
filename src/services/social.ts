@@ -96,3 +96,31 @@ export const toComment = (r: PgRow): WorkoutComment => ({
   createdAt: toCanonicalIso(String(r.created_at)),
   canDelete: r.can_delete === true,
 });
+
+/** Perfil de outra pessoa (ou o próprio), lido online (spec §16.2). */
+export interface PersonProfile {
+  userId: string;
+  name: string;
+  username: string | null;
+  isPrivate: boolean;
+  /** A própria pessoa ou seguidor aceito: pode ver histórico e rotinas. */
+  canView: boolean;
+  /** Vínculo de quem está olhando com a pessoa. */
+  followStatus: FollowStatus | null;
+  /** null quando `canView` é falso. */
+  workoutCount: number | null;
+  followerCount: number;
+  followingCount: number;
+}
+
+export const toPersonProfile = (r: PgRow): PersonProfile => ({
+  userId: String(r.user_id),
+  name: personName(r.username, r.display_name),
+  username: typeof r.username === 'string' && r.username ? r.username : null,
+  isPrivate: r.is_private === true,
+  canView: r.can_view === true,
+  followStatus: r.follow_status === 'active' || r.follow_status === 'pending' ? r.follow_status : null,
+  workoutCount: r.workout_count === null || r.workout_count === undefined ? null : Number(r.workout_count),
+  followerCount: Number(r.follower_count ?? 0),
+  followingCount: Number(r.following_count ?? 0),
+});

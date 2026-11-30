@@ -1,7 +1,7 @@
-import type { RoutineDetail } from '@/domain/types';
+import type { Exercise, RoutineDetail } from '@/domain/types';
 import type { CoachLink, Invite, NewSuggestion, OnlineApi, Suggestion, SuggestionStatus } from '@/services/online-api';
 import type { StudentData } from '@/services/student-data';
-import type { FeedItem, Follow, SocialWorkout, WorkoutComment } from '@/services/social';
+import type { FeedItem, Follow, PersonProfile, SocialWorkout, WorkoutComment } from '@/services/social';
 
 export interface FakeOnlineApi extends OnlineApi {
   invites: Invite[];
@@ -23,6 +23,12 @@ export interface FakeOnlineApi extends OnlineApi {
   comments: Record<string, WorkoutComment[]>;
   /** workoutId → treino devolvido por fetchWorkout. */
   socialWorkouts: Record<string, SocialWorkout>;
+  /** userId → perfil devolvido por personProfile. */
+  people: Record<string, PersonProfile>;
+  /** userId → treinos devolvidos por personFeed. */
+  personFeedItems: Record<string, FeedItem[]>;
+  /** userId → rotinas devolvidas por personRoutines. */
+  personRoutineData: Record<string, { routines: RoutineDetail[]; exercises: Exercise[] }>;
 }
 
 export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnlineApi {
@@ -41,6 +47,9 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
     feedItems: [],
     comments: {},
     socialWorkouts: {},
+    people: {},
+    personFeedItems: {},
+    personRoutineData: {},
     async listInvites() {
       if (api.failWith) throw api.failWith;
       return [...api.invites].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
@@ -209,6 +218,23 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
           if (item) item.commentCount -= 1;
         }
       }
+    },
+    async personProfile(userId) {
+      if (api.failWith) throw api.failWith;
+      const found = api.people[userId];
+      return found ? { ...found } : null;
+    },
+    async personFeed(userId, { limit, before }) {
+      if (api.failWith) throw api.failWith;
+      const key = (i: { finishedAt: string; id: string }) => `${i.finishedAt}|${i.id}`;
+      return [...(api.personFeedItems[userId] ?? [])]
+        .sort((a, b) => (key(a) < key(b) ? 1 : -1))
+        .filter((i) => !before || key(i) < key(before))
+        .slice(0, limit);
+    },
+    async personRoutines(userId) {
+      if (api.failWith) throw api.failWith;
+      return JSON.parse(JSON.stringify(api.personRoutineData[userId] ?? { routines: [], exercises: [] }));
     },
     async fetchWorkout(workoutId) {
       if (api.failWith) throw api.failWith;

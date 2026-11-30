@@ -1,5 +1,5 @@
 import { followErrorMessage } from '@/features/social/social-errors';
-import { toComment, toFeedItem, toFollow } from '@/services/social';
+import { toComment, toFeedItem, toFollow, toPersonProfile } from '@/services/social';
 import { createFakeOnlineApi } from '@/testing/fake-online-api';
 
 describe('social: conversões', () => {
@@ -15,6 +15,18 @@ describe('social: conversões', () => {
     });
     expect(toComment({ id: 'c1', user_id: 'a', username: 'ana', display_name: '', body: 'Boa!', created_at: '2026-12-01T12:00:00Z', can_delete: true }))
       .toEqual({ id: 'c1', userId: 'a', authorName: '@ana', body: 'Boa!', createdAt: '2026-12-01T12:00:00.000Z', canDelete: true });
+  });
+
+  it('converte o perfil da pessoa', () => {
+    expect(toPersonProfile({
+      user_id: 'b', username: 'bia', display_name: 'Bia', is_private: true, can_view: false,
+      follow_status: 'pending', workout_count: null, follower_count: 3, following_count: 1,
+    })).toEqual({
+      userId: 'b', name: '@bia', username: 'bia', isPrivate: true, canView: false,
+      followStatus: 'pending', workoutCount: null, followerCount: 3, followingCount: 1,
+    });
+    expect(toPersonProfile({ user_id: 'c', username: null, display_name: 'Caio', can_view: true, follow_status: null, workout_count: 4, follower_count: 0, following_count: 0 }))
+      .toMatchObject({ name: 'Caio', username: null, canView: true, followStatus: null, workoutCount: 4 });
   });
 
   it('mensagens de erro ao seguir', () => {

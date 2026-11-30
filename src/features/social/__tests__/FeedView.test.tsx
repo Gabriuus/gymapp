@@ -9,12 +9,14 @@ const item = (id: string, finishedAt: string, extra: Partial<FeedItem> = {}): Fe
   exerciseNames: ['Supino reto (barra)', 'Prancha'], completedSets: 6, volumeKg: 1200, likeCount: 0, commentCount: 2, likedByMe: false, ...extra,
 });
 
+const onOpenPerson = jest.fn();
+
 describe('FeedView', () => {
   it('mostra o cartão, curte e abre o treino', async () => {
     const online = createFakeOnlineApi();
     online.feedItems = [item('w1', '2026-12-01T10:00:00.000Z')];
     const onOpenWorkout = jest.fn();
-    await renderWithData(<FeedView onOpenWorkout={onOpenWorkout} onOpenPeople={jest.fn()} />, { online });
+    await renderWithData(<FeedView onOpenWorkout={onOpenWorkout} onOpenPeople={jest.fn()} onOpenPerson={onOpenPerson} />, { online });
     expect(await screen.findByText('Treino w1')).toBeTruthy();
     expect(screen.getByText('@bia')).toBeTruthy();
     expect(screen.getByText('1:00:00 · 1.200 kg · 6 séries')).toBeTruthy();
@@ -26,12 +28,15 @@ describe('FeedView', () => {
 
     await fireEvent.press(screen.getByLabelText('Abrir treino de @bia'));
     expect(onOpenWorkout).toHaveBeenCalledWith('w1', '@bia');
+
+    await fireEvent.press(screen.getByLabelText('Abrir perfil de @bia'));
+    expect(onOpenPerson).toHaveBeenCalledWith('b');
   });
 
   it('carrega mais páginas', async () => {
     const online = createFakeOnlineApi();
     online.feedItems = [item('w1', '2026-12-01T10:00:00.000Z'), item('w2', '2026-12-02T10:00:00.000Z')];
-    await renderWithData(<FeedView onOpenWorkout={jest.fn()} onOpenPeople={jest.fn()} pageSize={1} />, { online });
+    await renderWithData(<FeedView onOpenWorkout={jest.fn()} onOpenPeople={jest.fn()} onOpenPerson={onOpenPerson} pageSize={1} />, { online });
     expect(await screen.findByText('Treino w2')).toBeTruthy();
     expect(screen.queryByText('Treino w1')).toBeNull();
     await fireEvent.press(screen.getByText('Carregar mais'));
@@ -40,7 +45,7 @@ describe('FeedView', () => {
 
   it('vazio leva a Pessoas', async () => {
     const onOpenPeople = jest.fn();
-    await renderWithData(<FeedView onOpenWorkout={jest.fn()} onOpenPeople={onOpenPeople} />);
+    await renderWithData(<FeedView onOpenWorkout={jest.fn()} onOpenPeople={onOpenPeople} onOpenPerson={jest.fn()} />);
     expect(await screen.findByText('Seu feed está vazio')).toBeTruthy();
     await fireEvent.press(screen.getByText('Encontrar pessoas'));
     expect(onOpenPeople).toHaveBeenCalled();

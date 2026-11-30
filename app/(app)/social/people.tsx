@@ -8,7 +8,7 @@ export default function PeopleScreen() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-      <PeopleView onClose={close} />
+      <PeopleView onClose={close} onOpenPerson={(id) => router.push({ pathname: '/social/person/[id]', params: { id } })} />
     </SafeAreaView>
   );
 }

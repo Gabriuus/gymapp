@@ -17,14 +17,22 @@ export interface FeedCardProps {
   unit: UnitSystem;
   onOpen: () => void;
   onToggleLike: () => void;
+  /** Quando presente, o nome do autor abre o perfil dele (spec §16.2). */
+  onOpenAuthor?: () => void;
 }
 
-export function FeedCard({ item, unit, onOpen, onToggleLike }: FeedCardProps) {
+export function FeedCard({ item, unit, onOpen, onToggleLike, onOpenAuthor }: FeedCardProps) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Abrir treino de ${item.authorName}`} onPress={onOpen}>
       <Card>
         <View style={styles.row}>
-          <AppText variant="heading" style={styles.flex}>{item.authorName}</AppText>
+          {onOpenAuthor ? (
+            <Pressable accessibilityRole="link" accessibilityLabel={`Abrir perfil de ${item.authorName}`} onPress={onOpenAuthor} style={styles.flex}>
+              <AppText variant="heading" tone="primary">{item.authorName}</AppText>
+            </Pressable>
+          ) : (
+            <AppText variant="heading" style={styles.flex}>{item.authorName}</AppText>
+          )}
           <AppText tone="faint">{historyDateLabel(item.finishedAt)}</AppText>
         </View>
         <AppText variant="title">{item.name || 'Treino'}</AppText>

@@ -11,6 +11,7 @@ export default function FeedTab() {
       refreshToken={token}
       onOpenWorkout={(id, author) => router.push({ pathname: '/social/workout/[id]', params: { id, author } })}
       onOpenPeople={() => router.push('/social/people')}
+      onOpenPerson={(id) => router.push({ pathname: '/social/person/[id]', params: { id } })}
     />
   );
 }

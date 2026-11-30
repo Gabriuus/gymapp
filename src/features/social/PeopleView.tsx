@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { normalizeUsername, validateUsername } from '@/features/trainer/username';
 import { onlineErrorMessage } from '@/services/online-api';
@@ -9,7 +9,7 @@ import { AppText, Button, Card, Chip, IconButton, ScreenContainer, TextField } f
 import { colors, spacing } from '@/ui/theme';
 import { followErrorMessage } from './social-errors';
 
-export function PeopleView({ onClose }: { onClose?: () => void }) {
+export function PeopleView({ onClose, onOpenPerson }: { onClose?: () => void; onOpenPerson?: (userId: string) => void }) {
   const api = useOnlineApi();
   const syncedPrivate = useLiveQuery((r) => r.profile.isPrivate(), []).data;
   const [privateOverride, setPrivateOverride] = useState<boolean | null>(null);
@@ -110,7 +110,7 @@ export function PeopleView({ onClose }: { onClose?: () => void }) {
         <Card key={f.id}>
           <View style={styles.row}>
             <View style={styles.flex}>
-              <AppText variant="heading">{f.name}</AppText>
+              <PersonName follow={f} onOpenPerson={onOpenPerson} />
               {f.status === 'pending' ? <AppText tone="muted">Pedido pendente</AppText> : null}
             </View>
             <IconButton icon="person-remove-outline" color={colors.danger} accessibilityLabel={`Deixar de seguir ${f.name}`} onPress={() => void act(async () => { await api.removeFollow(f.id); return null; })} />
@@ -123,12 +123,24 @@ export function PeopleView({ onClose }: { onClose?: () => void }) {
       {followers.map((f) => (
         <Card key={f.id}>
           <View style={styles.row}>
-            <AppText variant="heading" style={styles.flex}>{f.name}</AppText>
+            <View style={styles.flex}>
+              <PersonName follow={f} onOpenPerson={onOpenPerson} />
+            </View>
             <IconButton icon="close-circle-outline" color={colors.danger} accessibilityLabel={`Remover ${f.name}`} onPress={() => void act(async () => { await api.removeFollow(f.id); return null; })} />
           </View>
         </Card>
       ))}
     </ScreenContainer>
+  );
+}
+
+/** Nome que abre o perfil da outra pessoa do vínculo (spec §16.2). */
+function PersonName({ follow, onOpenPerson }: { follow: Follow; onOpenPerson?: (userId: string) => void }) {
+  if (!onOpenPerson) return <AppText variant="heading">{follow.name}</AppText>;
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`Abrir perfil de ${follow.name}`} onPress={() => onOpenPerson(follow.iFollow ? follow.followeeId : follow.followerId)}>
+      <AppText variant="heading" tone="primary">{follow.name}</AppText>
+    </Pressable>
   );
 }
 

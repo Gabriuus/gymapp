@@ -7,11 +7,14 @@ describe('PeopleView', () => {
   it('segue perfis público e privado e deixa de seguir', async () => {
     const online = createFakeOnlineApi();
     online.knownUsers = { caio: { id: 'c', displayName: 'Caio' }, bia: { id: 'b', displayName: 'Bia', isPrivate: true } };
-    await renderWithData(<PeopleView onClose={jest.fn()} />, { online });
+    const onOpenPerson = jest.fn();
+    await renderWithData(<PeopleView onClose={jest.fn()} onOpenPerson={onOpenPerson} />, { online });
 
     await fireEvent.changeText(await screen.findByLabelText('@usuário para seguir'), 'caio');
     await fireEvent.press(screen.getByText('Seguir'));
     expect(await screen.findByText('Agora você segue @caio.')).toBeTruthy();
+    await fireEvent.press(await screen.findByLabelText('Abrir perfil de @caio'));
+    expect(onOpenPerson).toHaveBeenCalledWith('c');
 
     await fireEvent.changeText(screen.getByLabelText('@usuário para seguir'), '@bia');
     await fireEvent.press(screen.getByText('Seguir'));

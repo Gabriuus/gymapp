@@ -8,6 +8,8 @@ import { diagnoseSync } from '@/data/powersync/diagnose';
 import { AdminCard } from '@/features/admin/AdminCard';
 import { UsernameCard } from '@/features/trainer/UsernameCard';
 import { PreferencesCard } from '@/features/profile/PreferencesCard';
+import { ChangePasswordCard } from '@/features/profile/ChangePasswordCard';
+import { changePassword } from '@/services/auth';
 
 const LABELS = { sincronizado: 'Sincronizado', pendente: 'Pendente', offline: 'Offline' } as const;
 
@@ -108,6 +110,9 @@ export default function ProfileTab() {
       </View>
       <View style={styles.spaced}>
         <UsernameCard />
+      </View>
+      <View style={styles.spaced}>
+        <ChangePasswordCard onChange={changePassword} />
       </View>
       <View style={styles.spaced}>
         <AdminCard onInvites={() => router.push('/admin/invites')} onSuggestions={() => router.push('/admin/suggestions')} />

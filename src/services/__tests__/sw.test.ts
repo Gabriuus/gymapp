@@ -22,6 +22,7 @@ describe('service worker', () => {
   });
 
   it('lista de pré-cache', () => {
+    expect(precacheList(['exercise-images/supino-reto-barra.jpg', 'icons/icon-192.png'])).toEqual(['icons/icon-192.png']);
     expect(precacheList([
       'index.html', '404.html', 'sw.js', 'precache.json', '.nojekyll', 'metadata.json',
       '_expo/static/js/web/entry-abc.js', '_expo/static/js/web/entry-abc.js.map',

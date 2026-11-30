@@ -97,3 +97,8 @@ O subcaminho (`/gymapp`) vem de `EXPO_BASE_URL`, lido em `app.config.js`. Em des
 - O app abre sem internet; a cada deploy o service worker muda de versão e o app se atualiza na próxima abertura com internet.
 - Ícone: `python scripts/make-icons.py` (Pillow) gera todos os tamanhos a partir do desenho em `draw()`.
 - Se algo parecer preso numa versão antiga: no navegador, Configurações do site → Limpar dados, e abra de novo.
+
+### Imagens dos exercícios
+- Catálogo: imagens do [free-exercise-db](https://github.com/yuhonas/free-exercise-db), domínio público (Unlicense), em `public/exercise-images/` (fora do pré-cache: cada uma é guardada para uso offline na primeira vez que aparece).
+- O mapa nome do catálogo → id do free-exercise-db fica em `scripts/exercise-images-map.json` (`"id#1"` usa a segunda imagem). Para regenerar: baixe `dist/exercises.json` do repositório numa pasta nova e rode `python -I scripts/fetch-exercise-images.py <pasta>`; o script grava as imagens e a migration `20261204000100_catalog_images.sql`.
+- Fotos enviadas pelo app vão para o bucket público `exercise-images` do Supabase Storage (cada pessoa na pasta do próprio id; o admin em `catalog/`).

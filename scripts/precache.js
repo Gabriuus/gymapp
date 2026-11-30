@@ -8,7 +8,8 @@ const SKIP = new Set(['index.html', '404.html', 'sw.js', 'precache.json', '.noje
 const UNUSED_FONT = /@expo-google-fonts\/inter\/(?!400Regular\/|500Medium\/|600SemiBold\/|700Bold\/)/;
 
 function precacheList(files) {
-  return files.filter((f) => !SKIP.has(f) && !f.endsWith('.map') && !UNUSED_FONT.test(f)).sort();
+  // Imagens do catálogo ficam de fora: o service worker guarda cada uma no primeiro uso.
+  return files.filter((f) => !SKIP.has(f) && !f.endsWith('.map') && !UNUSED_FONT.test(f) && !f.startsWith('exercise-images/')).sort();
 }
 
 function walk(dir) {

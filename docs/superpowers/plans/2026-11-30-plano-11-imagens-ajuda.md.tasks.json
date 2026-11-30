@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Coluna `image_url` e bucket do Storage",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** `Exercise.imageUrl` do banco ao app e bucket `exercise-images` com as políticas de escrita.\n\n**Files:**\n- Create: `supabase/migrations/20261204000000_exercise_images.sql`, `supabase/tests/exercise_images.test.sql`\n- Modify:\n  - `src/domain/types.ts`, `src/data/repositories/types.ts`;\n  - `src/data/sql/schema-def.ts`, `src/data/sql/rows.ts`, `src/data/sql/exercises.ts`;\n  - `src/data/memory/exercises.ts`, `src/services/student-data.ts`;\n  - a suíte de contrato de exercícios que testa `update` (`src/data/repositories/contract/exercise-edit-contract.ts`);\n  - fixtures que criam `Exercise` (com `imageUrl: null`).\n\n**Acceptance Criteria:**\n- [ ] `Exercise.imageUrl: string | null` e `ExercisePatch` aceita `imageUrl`. `create` grava `null`. O contrato faz ida e volta de `update(id, { imageUrl })` na memória e no SQL.\n- [ ] Migration:\n  - `alter table public.exercises add column image_url text check (image_url is null or length(image_url) <= 500)`;\n  - bucket público `exercise-images` (limite de 1 MB, só `image/jpeg`);\n  - em `storage.objects`, políticas de insert, update e delete para `authenticated`: na pasta `(storage.foldername(name))[1] = auth.uid()::text`, ou na pasta `catalog` para o admin.\n- [ ] O pgTAP confere:\n  - a pessoa grava objeto na própria pasta e não na de outra;\n  - não-admin não grava em `catalog/`;\n  - admin grava em `catalog/`.\n- [ ] O teste de paridade e o resto da suíte passam.\n\n**Verify:** `npx jest && npx tsc --noEmit` → PASS; `npx supabase db reset && npx supabase test db` → PASS.\n\n```json:metadata\n{\"files\": [\"supabase/migrations/20261204000000_exercise_images.sql\", \"supabase/tests/exercise_images.test.sql\", \"src/domain/types.ts\", \"src/data/repositories/types.ts\", \"src/data/sql/schema-def.ts\", \"src/data/sql/rows.ts\", \"src/data/sql/exercises.ts\", \"src/data/memory/exercises.ts\", \"src/services/student-data.ts\", \"src/data/repositories/contract/exercise-edit-contract.ts\"], \"verifyCommand\": \"`npx jest && npx tsc --noEmit` → PASS; `npx supabase db reset && npx supabase test db` → PASS.\", \"acceptanceCriteria\": [\"`Exercise.imageUrl: string | null` e `ExercisePatch` aceita `imageUrl`. `create` grava `null`. O contrato faz ida e volta de `update(id, { imageUrl })` na memória e no SQL.\", \"Migration:\", \"O pgTAP confere:\", \"O teste de paridade e o resto da suíte passam.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Exibição das imagens",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Imagens do catálogo (free-exercise-db)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: Enviar foto do exercício (web)",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Tela de Ajuda",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],

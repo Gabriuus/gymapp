@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useData } from '@/data/DataProvider';
 import { useSession } from '@/services/SessionProvider';
-import { ScreenContainer } from '@/ui/components';
+import { Button, ScreenContainer } from '@/ui/components';
 import { colors, radii, spacing } from '@/ui/theme';
 import { diagnoseSync } from '@/data/powersync/diagnose';
 import { AdminCard } from '@/features/admin/AdminCard';
@@ -117,6 +117,9 @@ export default function ProfileTab() {
       </View>
       <View style={styles.spaced}>
         <AdminCard onInvites={() => router.push('/admin/invites')} onSuggestions={() => router.push('/admin/suggestions')} />
+      </View>
+      <View style={styles.spaced}>
+        <Button label="Ajuda" icon="help-circle-outline" variant="secondary" onPress={() => router.push('/help')} fullWidth />
       </View>
       {message &&<Text style={styles.muted}>{message}</Text>}
       {pendingCount === null ? (

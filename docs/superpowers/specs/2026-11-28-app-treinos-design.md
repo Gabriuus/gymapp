@@ -235,3 +235,20 @@ Aprovado em 2026-12-01. Objetivo: usar o app no celular a partir do site publica
 - **Abre sem internet:** um service worker guarda o app. A página principal busca a rede primeiro e usa a cópia guardada sem sinal. Na instalação, ele já baixa os scripts, os ícones e os arquivos do PowerSync listados no build; o resto é guardado no primeiro uso. Dados de terceiros e APIs (Supabase, PowerSync) nunca passam pelo cache.
 - **Atualização sem atrito:** cada deploy muda a versão do service worker. Ao abrir o app com internet, ele baixa a versão nova e apaga o cache antigo, sem aviso.
 - O service worker só é registrado no build de produção; em desenvolvimento nada é guardado.
+
+## 15. Recuperação de senha e confirmação de conta por código (2026-11-29)
+
+Aprovado em 2026-11-29. Objetivo: a pessoa recupera a senha sozinha e o cadastro volta a exigir confirmação de email, sem depender do servidor de email de teste do Supabase.
+
+- **Código, não link.** Todos os emails de autenticação trazem um código numérico (`{{ .Token }}`) que a pessoa digita no app. Um link abriria no navegador, fora do app instalado (PWA), e no app nativo exigiria deep link. O código funciona igual na web, no PWA e no nativo e não depende da Site URL. O app aceita de 6 a 10 dígitos (o tamanho é configurável no Supabase).
+- **Esqueci minha senha.** O login ganha o link "Esqueci minha senha", que abre `/reset-password` (fora da área logada):
+  1. A pessoa informa o email e toca em "Enviar código" (`resetPasswordForEmail`). A tela não revela se o email tem conta.
+  2. Ela informa o código, a nova senha e a confirmação. O app valida o código (`verifyOtp`, tipo `recovery`), grava a senha (`updateUser`) e entra no app.
+  - Validar o código já cria a sessão. Para a navegação não trocar de tela no meio do processo, o `SessionProvider` pode "segurar" a sessão: enquanto segura, continua informando o usuário anterior (nenhum). Se gravar a senha falhar depois do código validado, o app encerra a sessão local e mostra o erro.
+  - "Reenviar código" pede um código novo para o mesmo email.
+- **Confirmação de conta.** Com "Confirm email" ligado, "Criar conta" leva ao passo "Digite o código enviado para seu email" (`verifyOtp`, tipo `email`), que entra no app. Tem "Reenviar código" (`resend`, tipo `signup`). Entrar com uma conta ainda não confirmada leva ao mesmo passo.
+- **Alterar senha no Perfil.** Já logada, a pessoa define nova senha e confirmação (`updateUser`). Exige internet.
+- **Regras.** Senha com ao menos 6 caracteres, confirmação igual à senha e código só com dígitos. Os erros do Supabase usam as mensagens que já existem (limite de envios, por exemplo), mais "Código inválido ou expirado".
+- **Envio de email.** O Supabase só envia de verdade com um SMTP próprio; o servidor padrão entrega apenas para membros da organização, cerca de 2 por hora. O SMTP é o Brevo (gratuito, até 300 por dia), com o email do dono validado como remetente. A configuração é feita no painel do Supabase e a chave SMTP nunca entra no repositório.
+- **Templates.** Os textos em português dos emails "Confirm signup" e "Reset password" ficam versionados em `supabase/templates/`. O `config.jsonc` os usa no Supabase local (onde os emails aparecem no Mailpit) e o `docs/setup.md` explica como colá-los no painel.
+- **Fora do escopo:** login com Google, magic link e troca de email.

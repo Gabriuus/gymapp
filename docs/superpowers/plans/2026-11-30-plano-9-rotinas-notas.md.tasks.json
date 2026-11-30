@@ -4,14 +4,14 @@
     {
       "id": 0,
       "subject": "Task 0: Faixa de repetições nos dados",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [],
       "description": "**Goal:** `RoutineSet.targetRepsMax` do banco ao app: migration (coluna e `coach_save_routine`), schema local, repositório SQL, dados do aluno e cópia treino↔rotina.\n\n**Files:**\n- Create: `supabase/migrations/20261202000000_rep_range.sql`\n- Modify:\n  - `src/domain/types.ts`, `src/domain/routine-copy.ts`;\n  - `src/data/sql/schema-def.ts`, `src/data/sql/rows.ts`, `src/data/sql/routines.ts`;\n  - `src/services/student-data.ts`, `src/features/routines/routine-draft.ts` (`emptySet` e `addSet`);\n  - `src/data/repositories/contract/catalog-contract.ts`, `src/data/sql/__tests__/routines.test.ts`, `src/services/__tests__/student-data.test.ts`;\n  - `supabase/tests/coached_routines.test.sql`.\n\n**Acceptance Criteria:**\n- [ ] `RoutineSet` tem `targetRepsMax: number | null`. Todo lugar que cria um `RoutineSet` preenche o campo (`null` quando não há faixa).\n- [ ] A migration:\n  - adiciona `target_reps_max integer`, com check `target_reps_max is null or (target_reps is not null and target_reps_max > target_reps)`;\n  - recria `coach_save_routine` gravando `(s ->> 'targetRepsMax')::int`.\n- [ ] O contrato de `RoutineRepo` (memória e SQL) faz ida e volta de uma série com `targetReps: 8, targetRepsMax: 12`.\n- [ ] `buildStudentData` lê `target_reps_max`.\n- [ ] O pgTAP do treinador grava e lê a faixa.\n- [ ] O teste de paridade passa.\n\n**Verify:** `npx jest src/data src/services src/features/routines && npx tsc --noEmit` → PASS; `npx supabase db reset && npx supabase test db` → PASS.\n\n```json:metadata\n{\"files\": [\"supabase/migrations/20261202000000_rep_range.sql\", \"src/domain/types.ts\", \"src/domain/routine-copy.ts\", \"src/data/sql/schema-def.ts\", \"src/data/sql/rows.ts\", \"src/data/sql/routines.ts\", \"src/services/student-data.ts\", \"src/features/routines/routine-draft.ts\", \"src/data/repositories/contract/catalog-contract.ts\", \"src/data/sql/__tests__/routines.test.ts\", \"src/services/__tests__/student-data.test.ts\", \"supabase/tests/coached_routines.test.sql\"], \"verifyCommand\": \"`npx jest src/data src/services src/features/routines && npx tsc --noEmit` → PASS; `npx supabase db reset && npx supabase test db` → PASS.\", \"acceptanceCriteria\": [\"`RoutineSet` tem `targetRepsMax: number | null`. Todo lugar que cria um `RoutineSet` preenche o campo (`null` quando não há faixa).\", \"A migration:\", \"O contrato de `RoutineRepo` (memória e SQL) faz ida e volta de uma série com `targetReps: 8, targetRepsMax: 12`.\", \"`buildStudentData` lê `target_reps_max`.\", \"O pgTAP do treinador grava e lê a faixa.\", \"O teste de paridade passa.\"]}\n```"
     },
     {
       "id": 1,
       "subject": "Task 1: Faixa de repetições no editor",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         0
       ],
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "subject": "Task 2: Faixa de repetições no treino",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         1
       ],
@@ -29,7 +29,7 @@
     {
       "id": 3,
       "subject": "Task 3: Nota geral da rotina",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         2
       ],
@@ -38,7 +38,7 @@
     {
       "id": 4,
       "subject": "Task 4: Nota fixa do exercício — dados",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         3
       ],
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "subject": "Task 5: Nota fixa do exercício — telas",
-      "status": "pending",
+      "status": "completed",
       "blockedBy": [
         4
       ],

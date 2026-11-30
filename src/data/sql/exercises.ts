@@ -6,7 +6,7 @@ import { toExercise, type ExerciseRow } from './rows';
 import type { SqlDb, SqlParam } from './types';
 
 const collator = new Intl.Collator('pt-BR');
-const COLUMNS = 'id, user_id, name, tracking_type, primary_muscle, secondary_muscles, equipment, archived_at';
+const COLUMNS = 'id, user_id, name, tracking_type, primary_muscle, secondary_muscles, equipment, archived_at, image_url';
 
 export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, now: () => Date): ExerciseRepo {
   const visible = '(user_id IS NULL OR user_id = ?)';
@@ -50,11 +50,11 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
         primaryMuscle: input.primaryMuscle,
         secondaryMuscles: [...input.secondaryMuscles],
         equipment: input.equipment,
-        archivedAt: null,
+        archivedAt: null, imageUrl: null,
       };
       await db.execute(
-        `INSERT INTO exercises (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [exercise.id, owner, exercise.name, exercise.trackingType, exercise.primaryMuscle, JSON.stringify(exercise.secondaryMuscles), exercise.equipment, null],
+        `INSERT INTO exercises (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [exercise.id, owner, exercise.name, exercise.trackingType, exercise.primaryMuscle, JSON.stringify(exercise.secondaryMuscles), exercise.equipment, null, null],
       );
       return exercise;
     },
@@ -76,6 +76,7 @@ export function sqlExerciseRepo(db: SqlDb, userId: string, newId: () => string, 
       if (patch.primaryMuscle !== undefined) put('primary_muscle', patch.primaryMuscle);
       if (patch.secondaryMuscles !== undefined) put('secondary_muscles', JSON.stringify(patch.secondaryMuscles));
       if (patch.equipment !== undefined) put('equipment', patch.equipment);
+      if (patch.imageUrl !== undefined) put('image_url', patch.imageUrl);
       if (sets.length === 0) return;
       await db.execute(`UPDATE exercises SET ${sets.join(', ')} WHERE id = ? AND (user_id = ? OR user_id IS NULL)`, [...params, id, userId]);
     },

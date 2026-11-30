@@ -10,7 +10,7 @@ export const TABLES = {
   profiles: { display_name: 'text', unit_system: 'text', default_rest_seconds: 'integer', role: 'text', username: 'text', is_private: 'integer' },
   exercises: {
     user_id: 'text', name: 'text', tracking_type: 'text', primary_muscle: 'text',
-    secondary_muscles: 'text', equipment: 'text', archived_at: 'text',
+    secondary_muscles: 'text', equipment: 'text', archived_at: 'text', image_url: 'text',
   },
   routines: { user_id: 'text', name: 'text', notes: 'text', position: 'integer', coach_id: 'text' },
   routine_exercises: {

@@ -5,7 +5,7 @@ import { toCanonicalIso, toCanonicalIsoOrNull } from './timestamps';
 
 export interface ExerciseRow {
   id: string; user_id: string | null; name: string; tracking_type: string; primary_muscle: string;
-  secondary_muscles: string | null; equipment: string; archived_at: string | null;
+  secondary_muscles: string | null; equipment: string; archived_at: string | null; image_url: string | null;
 }
 export interface RoutineRow { id: string; name: string; notes: string | null; position: number }
 export interface RoutineExerciseRow {
@@ -56,6 +56,7 @@ export const toExercise = (r: ExerciseRow): Exercise => ({
   secondaryMuscles: parseList(r.secondary_muscles),
   equipment: r.equipment,
   archivedAt: toCanonicalIsoOrNull(r.archived_at),
+  imageUrl: r.image_url ?? null,
 });
 
 export const toRoutineSet = (r: RoutineSetRow): RoutineSet => ({

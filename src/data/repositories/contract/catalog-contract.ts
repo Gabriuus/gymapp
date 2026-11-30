@@ -60,7 +60,7 @@ export function describeCatalogContract(name: string, makeRepos: ReposFactory) {
         const created = await repos.exercises.create(forged);
         expect(created.id).not.toBe('x');
         expect(created.userId).toBe(USER_ID);
-        expect(created).toEqual({ id: created.id, userId: USER_ID, name: 'Forjado', trackingType: 'duration', primaryMuscle: 'abdomen', secondaryMuscles: [], equipment: 'nenhum', archivedAt: null });
+        expect(created).toEqual({ id: created.id, userId: USER_ID, name: 'Forjado', trackingType: 'duration', primaryMuscle: 'abdomen', secondaryMuscles: [], equipment: 'nenhum', archivedAt: null , imageUrl: null});
         expect(await repos.exercises.get('x')).toBeNull();
       });
 

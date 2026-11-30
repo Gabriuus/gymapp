@@ -27,7 +27,7 @@ describe('validateExerciseForm', () => {
 
 describe('edição', () => {
   it('monta o formulário e ignora o próprio nome', () => {
-    const form = formFromExercise({ id: 'e1', userId: 'u', name: 'Remada', trackingType: 'weight_reps', primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra', archivedAt: null });
+    const form = formFromExercise({ id: 'e1', userId: 'u', name: 'Remada', trackingType: 'weight_reps', primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra', archivedAt: null , imageUrl: null});
     expect(form).toEqual({ name: 'Remada', trackingType: 'weight_reps', primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra' });
     expect(validateExerciseForm(form, [{ id: 'e1', name: 'Remada' }], { ignoreId: 'e1' })).toEqual({});
     expect(validateExerciseForm(form, [{ id: 'e2', name: 'remada' }], { ignoreId: 'e1' })).toEqual({ name: 'Já existe um exercício com esse nome' });

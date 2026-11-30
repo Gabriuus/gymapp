@@ -37,7 +37,7 @@ export function memoryExerciseRepo(store: MemoryStore): ExerciseRepo {
         primaryMuscle: input.primaryMuscle,
         secondaryMuscles: [...input.secondaryMuscles],
         equipment: input.equipment,
-        archivedAt: null,
+        archivedAt: null, imageUrl: null,
       };
       store.exercises.push(exercise);
       store.changed();
@@ -55,6 +55,7 @@ export function memoryExerciseRepo(store: MemoryStore): ExerciseRepo {
       if (patch.primaryMuscle !== undefined) found.primaryMuscle = patch.primaryMuscle;
       if (patch.secondaryMuscles !== undefined) found.secondaryMuscles = [...patch.secondaryMuscles];
       if (patch.equipment !== undefined) found.equipment = patch.equipment;
+      if (patch.imageUrl !== undefined) found.imageUrl = patch.imageUrl;
       store.changed();
     },
 

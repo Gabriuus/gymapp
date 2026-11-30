@@ -4,7 +4,7 @@ import type { Exercise } from '@/domain/types';
 import { createFakeOnlineApi } from '@/testing/fake-online-api';
 import { renderWithData } from '@/testing/render';
 
-const own: Exercise = { id: 'e1', userId: 'u', name: 'Remada', trackingType: 'weight_reps', primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra', archivedAt: null };
+const own: Exercise = { id: 'e1', userId: 'u', name: 'Remada', trackingType: 'weight_reps', primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra', archivedAt: null , imageUrl: null};
 
 describe('SuggestionSection', () => {
   it('envia sugestão com comentário e mostra pendente', async () => {

@@ -21,7 +21,7 @@ describe('buildStudentData', () => {
       workoutSets: [{ id: 'ws1', workout_exercise_id: 'we1', position: 0, set_type: 'normal', weight_kg: 60, reps: 8, duration_s: null, distance_m: null, rpe: 8.5, completed_at: '2026-11-29T10:30:00+00:00' }],
     });
 
-    expect(data.exercises[0]).toEqual({ id: 'e1', userId: null, name: 'Supino', trackingType: 'weight_reps', primaryMuscle: 'peito', secondaryMuscles: ['triceps'], equipment: 'barra', archivedAt: null });
+    expect(data.exercises[0]).toEqual({ id: 'e1', userId: null, name: 'Supino', trackingType: 'weight_reps', primaryMuscle: 'peito', secondaryMuscles: ['triceps'], equipment: 'barra', archivedAt: null , imageUrl: null});
     expect(data.routines.map((r) => r.id)).toEqual(['r1', 'r2']);
     expect(data.routineCoaches).toEqual({ r1: 'coach' });
     expect(data.routines[0].exercises[0]).toMatchObject({ id: 're1', exerciseId: 'e1', restSeconds: 90, notes: 'Pausa' });

@@ -55,7 +55,7 @@ export interface NewExercise {
 }
 
 /** Ver "Patches" no topo: `undefined` mantém. Chaves fora deste tipo são ignoradas. */
-export type ExercisePatch = Partial<Pick<Exercise, 'name' | 'trackingType' | 'primaryMuscle' | 'secondaryMuscles' | 'equipment'>>;
+export type ExercisePatch = Partial<Pick<Exercise, 'name' | 'trackingType' | 'primaryMuscle' | 'secondaryMuscles' | 'equipment' | 'imageUrl'>>;
 
 export interface ExerciseRepo {
   /**

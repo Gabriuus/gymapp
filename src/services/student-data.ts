@@ -53,6 +53,7 @@ export function buildStudentData(rows: StudentRows): StudentData {
     secondaryMuscles: list(r.secondary_muscles),
     equipment: str(r.equipment),
     archivedAt: ts(r.archived_at),
+    imageUrl: typeof r.image_url === 'string' && r.image_url ? r.image_url : null,
   }));
 
   const routineSets = groupBy(rows.routineSets, 'routine_exercise_id');

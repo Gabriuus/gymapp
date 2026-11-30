@@ -5,7 +5,7 @@ import { testRepos } from '@/testing/render';
 
 const theirs: Exercise = {
   id: 'their-ex', userId: 'other', name: 'Remada Pendlay', trackingType: 'weight_reps',
-  primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra', archivedAt: null,
+  primaryMuscle: 'costas', secondaryMuscles: ['biceps'], equipment: 'barra', archivedAt: null, imageUrl: null,
 };
 
 const source: RoutineDetail = {

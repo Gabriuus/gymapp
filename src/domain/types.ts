@@ -11,6 +11,8 @@ export interface Exercise {
   secondaryMuscles: string[];
   equipment: string;
   archivedAt: string | null;
+  /** Caminho relativo (imagem do site) ou URL do Storage; null sem imagem (spec §16.3). */
+  imageUrl: string | null;
 }
 
 /** Valores medidos de uma série. kg, segundos, metros. */

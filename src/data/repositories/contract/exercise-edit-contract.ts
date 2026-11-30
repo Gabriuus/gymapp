@@ -20,9 +20,17 @@ export function describeExerciseEditContract(name: string, makeRepos: ReposFacto
       expect(await repos.exercises.get(e.id)).toMatchObject({ trackingType: 'duration', equipment: 'halteres', primaryMuscle: 'costas' });
     });
 
+    it('grava e remove a imagem', async () => {
+      const e = await create();
+      await repos.exercises.update(e.id, { imageUrl: 'https://x/y.jpg' });
+      expect((await repos.exercises.get(e.id))?.imageUrl).toBe('https://x/y.jpg');
+      await repos.exercises.update(e.id, { imageUrl: null });
+      expect((await repos.exercises.get(e.id))?.imageUrl).toBeNull();
+    });
+
     it('ignora chaves extras', async () => {
       const e = await create();
-      const forged = { name: 'Novo', id: 'x', userId: 'y', archivedAt: '2026-01-01T00:00:00.000Z' };
+      const forged = { name: 'Novo', id: 'x', userId: 'y', archivedAt: '2026-01-01T00:00:00.000Z' , imageUrl: null};
       await repos.exercises.update(e.id, forged);
       expect(await repos.exercises.get(e.id)).toEqual({ ...e, name: 'Novo' });
     });

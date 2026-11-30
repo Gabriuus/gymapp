@@ -35,7 +35,7 @@ describe('ExerciseDetailView', () => {
     await repos.exerciseNotes.set(BENCH_ID, 'banco no furo 3');
     const view = await renderWithData(<ExerciseDetailView exerciseId={BENCH_ID} onClose={jest.fn()} />, { repos });
     expect(await screen.findByDisplayValue('banco no furo 3')).toBeTruthy();
-    view.unmount();
+    await view.unmount();
     await renderWithData(<ExerciseDetailView exerciseId={BENCH_ID} onClose={jest.fn()} />, { repos, readOnly: true });
     expect(await screen.findByText('Supino reto (barra)')).toBeTruthy();
     expect(screen.queryByLabelText('Minha nota')).toBeNull();

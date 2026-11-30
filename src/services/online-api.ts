@@ -113,6 +113,8 @@ export interface OnlineApi {
   personFeed(userId: string, opts: { limit: number; before?: FeedCursor }): Promise<FeedItem[]>;
   /** Rotinas da pessoa e os exercícios personalizados dela (o catálogo já está no aparelho). */
   personRoutines(userId: string): Promise<{ routines: RoutineDetail[]; exercises: Exercise[] }>;
+  /** Sobe a imagem (JPEG) no bucket exercise-images e devolve a URL pública (spec §16.3). */
+  uploadExerciseImage(path: string, image: Blob): Promise<string>;
 }
 
 /** Código `XXXX-XXXX` a partir de um UUID aleatório (hex em maiúsculas). */
@@ -294,6 +296,13 @@ export function supabaseOnlineApi(client: SupabaseClient): OnlineApi {
       });
       check(error);
       return ((data ?? []) as PgRow[]).map(toFeedItem);
+    },
+    async uploadExerciseImage(path, image) {
+      const bucket = client.storage.from('exercise-images');
+      const { error } = await bucket.upload(path, image, { upsert: true, contentType: 'image/jpeg' });
+      check(error);
+      // O ?v= muda a cada envio: a imagem nova não fica escondida atrás da antiga no cache.
+      return `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
     },
     async personRoutines(userId) {
       const own = (table: string) =>

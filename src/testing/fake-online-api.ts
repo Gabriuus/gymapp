@@ -29,6 +29,8 @@ export interface FakeOnlineApi extends OnlineApi {
   personFeedItems: Record<string, FeedItem[]>;
   /** userId → rotinas devolvidas por personRoutines. */
   personRoutineData: Record<string, { routines: RoutineDetail[]; exercises: Exercise[] }>;
+  /** caminho → imagem enviada por uploadExerciseImage. */
+  uploads: Record<string, Blob>;
 }
 
 export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnlineApi {
@@ -50,6 +52,7 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
     people: {},
     personFeedItems: {},
     personRoutineData: {},
+    uploads: {},
     async listInvites() {
       if (api.failWith) throw api.failWith;
       return [...api.invites].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
@@ -218,6 +221,11 @@ export function createFakeOnlineApi(now: () => Date = () => new Date()): FakeOnl
           if (item) item.commentCount -= 1;
         }
       }
+    },
+    async uploadExerciseImage(path, image) {
+      if (api.failWith) throw api.failWith;
+      api.uploads[path] = image;
+      return `https://fake.storage/${path}?v=1`;
     },
     async personProfile(userId) {
       if (api.failWith) throw api.failWith;

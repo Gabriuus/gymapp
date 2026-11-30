@@ -9,6 +9,7 @@ import { formatDistance, formatDuration, formatNumber, formatWeight } from '@/do
 import { historyDateLabel } from '@/features/history/history-data';
 import { formatSetValues } from '@/features/workout/set-fields';
 import { ExerciseImage } from './ExerciseImage';
+import { ExerciseImageActions } from './ExerciseImageActions';
 import { ExerciseNoteCard } from './ExerciseNoteCard';
 import { AppText, Button, Card, Chip, ConfirmDialog, EmptyState, IconButton, LineChart, ScreenContainer } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
@@ -107,6 +108,8 @@ export function ExerciseDetailView({ exerciseId, onClose, onEdit }: ExerciseDeta
       </View>
 
       {exercise.imageUrl ? <ExerciseImage url={exercise.imageUrl} width="100%" height={200} accessibilityLabel={`Imagem de ${exercise.name}`} /> : null}
+
+      {!readOnly ? <ExerciseImageActions exercise={exercise} isAdmin={isAdmin} /> : null}
 
       {/* Nota pessoal: some na área do aluno (somente leitura). */}
       {!readOnly ? <ExerciseNoteCard exerciseId={exerciseId} /> : null}

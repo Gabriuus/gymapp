@@ -79,3 +79,9 @@ Pontos levantados nas revisões do Plano 1 que o adaptador PowerSync, o conector
 - Offline: com o app aberto uma vez online, o treino foi iniciado e finalizado no modo avião e sincronizou ao voltar a rede. Confirmado pelo usuário.
 - Não testados: iPhone/Safari e a atualização automática depois de um novo deploy (o S8 foi reinstalado depois da correção).
 - Também entrou: Enter no login (email → senha → entrar).
+
+## Senha por código: verificação pausada (2026-11-30)
+- Publicado (spec §15). No painel: SMTP do Brevo configurado e IP do Supabase autorizado no Brevo (bloqueio de IP para SMTP desativado).
+- Último teste: o Brevo registrou "Error" com remetente `…@smtp-brevo.com` e assunto "Reset your password". Faltava salvar no Supabase o "Sender email address" com o email validado no Brevo e os templates (assunto e corpo com `{{ .Token }}`).
+- A Site URL do Supabase ainda estava em `http://localhost:3000`.
+- Retomar: salvar remetente e templates, testar "Esqueci minha senha", conta nova com confirmação e "Alterar senha".

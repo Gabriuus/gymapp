@@ -252,3 +252,20 @@ Aprovado em 2026-11-29. Objetivo: a pessoa recupera a senha sozinha e o cadastro
 - **Envio de email.** O Supabase só envia de verdade com um SMTP próprio; o servidor padrão entrega apenas para membros da organização, cerca de 2 por hora. O SMTP é o Brevo (gratuito, até 300 por dia), com o email do dono validado como remetente. A configuração é feita no painel do Supabase e a chave SMTP nunca entra no repositório.
 - **Templates.** Os textos em português dos emails "Confirm signup" e "Reset password" ficam versionados em `supabase/templates/`. O `config.jsonc` os usa no Supabase local (onde os emails aparecem no Mailpit) e o `docs/setup.md` explica como colá-los no painel.
 - **Fora do escopo:** login com Google, magic link e troca de email.
+
+## 16. v1.2 — rotinas, perfil de quem você segue, imagens e ajuda (2026-11-30)
+
+Aprovado em 2026-11-30, a partir de pedidos de quem usa o beta. Dividido em três planos.
+
+### 16.1 Rotinas e anotações (Plano 9)
+- **Faixa de repetições.** Cada série da rotina aceita um número ("10") ou uma faixa ("8-12"). O banco guarda `target_reps` (mínimo) e `target_reps_max` (máximo, nulo quando não é faixa). Faixa inválida (máximo menor que o mínimo) vira só o mínimo. No editor o campo mostra "8-12". No treino iniciado pela rotina, o campo de reps fica vazio e mostra a faixa como dica ("8–12"); com alvo único o comportamento atual não muda. Vale para a rotina própria e para a que o treinador cria para o aluno.
+- **Nota geral da rotina.** O campo `routines.notes` (já existente no banco) aparece no editor como "Anotações" e no topo do treino iniciado pela rotina. O treinador também a edita nas rotinas do aluno.
+- **Nota fixa do exercício.** Tabela `exercise_notes` (uma nota por pessoa e por exercício, inclusive do catálogo), sincronizada offline como os demais dados do usuário. É editada no detalhe do exercício e aparece em destaque no cartão do exercício durante o treino. Nota vazia apaga o registro. É pessoal: o treinador não a vê.
+
+### 16.2 Perfil de quem você segue (Plano 10)
+- Tocar numa pessoa (Feed, Pessoas) abre o perfil dela: nome, @, total de treinos, seguidores e histórico paginado; tocar num treino abre o detalhe social existente. A privacidade segue as regras do §13 (perfil privado só para seguidores aceitos).
+- Lista das rotinas da pessoa, com "Copiar para minhas rotinas": a cópia é independente. Exercícios personalizados dela usados na rotina viram personalizados seus (reaproveita um seu com o mesmo nome e tipo, se existir). Quem segue (aceito) passa a ler as rotinas de quem é seguido.
+
+### 16.3 Imagens e Ajuda (Plano 11)
+- **Imagens.** `exercises.image_url` (opcional). O catálogo recebe imagens do *free-exercise-db* (domínio público, Unlicense), servidas pelo próprio site (abrem offline depois da primeira vez), só onde houver correspondência. O admin pode trocar a imagem de exercícios do catálogo e cada pessoa pode pôr foto nos seus personalizados: a imagem é reduzida no aparelho e enviada ao Supabase Storage. Aparece no detalhe do exercício e em miniatura no seletor e no treino.
+- **Ajuda.** Tela no Perfil com guias curtos (treinar, rotinas, histórico, treinador, social, instalar no celular), embutida no app e disponível offline.

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 import { signIn, signUp } from '@/services/auth';
@@ -13,6 +13,7 @@ export default function SignInScreen() {
   const [invite, setInvite] = useState(typeof params.invite === 'string' ? params.invite : '');
   const [busy, setBusy] = useState(false);
   const passwordRef = useRef<TextInputInstance>(null);
+  const router = useRouter();
 
   async function submit(mode: 'signIn' | 'signUp') {
     const errors = validateCredentials(email, password);
@@ -72,6 +73,13 @@ export default function SignInScreen() {
       </Pressable>
       <Pressable style={[styles.secondary, busy && styles.disabled]} disabled={busy} onPress={() => submit('signUp')}>
         <Text style={styles.secondaryText}>Criar conta</Text>
+      </Pressable>
+      <Pressable
+        style={styles.secondary}
+        disabled={busy}
+        onPress={() => router.push({ pathname: '/reset-password', params: email.trim() ? { email: email.trim() } : {} })}
+      >
+        <Text style={styles.secondaryText}>Esqueci minha senha</Text>
       </Pressable>
     </View>
   );

@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type Ref } from 'react';
+import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 import { colors, fonts, radii, spacing } from '../theme';
 import { AppText } from './AppText';
 
 export interface TextFieldProps extends TextInputProps {
   label?: string;
   error?: string | null;
+  ref?: Ref<TextInputInstance>;
 }
 
 export function TextField({ label, error, style, onFocus, onBlur, accessibilityLabel, ...rest }: TextFieldProps) {
